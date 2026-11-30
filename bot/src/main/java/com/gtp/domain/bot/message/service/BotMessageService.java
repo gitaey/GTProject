@@ -710,6 +710,7 @@ public class BotMessageService {
                 .toList();
         if (names.stream().anyMatch(n -> n.equals("골드"))) return "골드";
         if (names.stream().anyMatch(n -> n.contains("카드 팩"))) return "카드";
+        if (names.stream().anyMatch(n -> n.contains("대양의 주화"))) return "대양의주화";
         if (names.stream().anyMatch(n -> n.equals("실링"))) return "실링";
         return null;
     }
