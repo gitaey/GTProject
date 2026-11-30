@@ -701,16 +701,23 @@ public class BotMessageService {
     /** 골드 → 카드 → 실링 우선순위로 핵심 보상 하나 반환. 없으면 null. */
     private String pickKeyReward(CalendarContent island) {
         if (island.getRewardItems() == null) return null;
+        String today = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Seoul")).toString();
         List<String> names = island.getRewardItems().stream()
                 .filter(r -> r.getItems() != null)
                 .flatMap(r -> r.getItems().stream())
+                .filter(e -> e.getName() != null && isTodayReward(e, today))
                 .map(CalendarRewardEntry::getName)
-                .filter(n -> n != null)
                 .toList();
         if (names.stream().anyMatch(n -> n.equals("골드"))) return "골드";
         if (names.stream().anyMatch(n -> n.contains("카드 팩"))) return "카드";
         if (names.stream().anyMatch(n -> n.equals("실링"))) return "실링";
         return null;
+    }
+
+    /** StartTimes가 null(항상)이거나 오늘 날짜를 포함하면 오늘 보상 */
+    private boolean isTodayReward(CalendarRewardEntry entry, String today) {
+        if (entry.getStartTimes() == null || entry.getStartTimes().isEmpty()) return true;
+        return entry.getStartTimes().stream().anyMatch(t -> t.startsWith(today));
     }
 
     private String buildHelp(String room) {
