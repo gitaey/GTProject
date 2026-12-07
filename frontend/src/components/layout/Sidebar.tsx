@@ -71,9 +71,19 @@ const menuItems: MenuItem[] = [
             { id: 'bot-room', label: '방 모니터링', href: '/admin/bot/room' },
         ],
     },
+    {
+        id: 'design',
+        label: '디자인 가이드',
+        children: [
+            { id: 'design-motion', label: '움직임', href: '/ui-guide/motion' },
+            { id: 'design-components', label: '컴포넌트', href: '/ui-guide/components' },
+            { id: 'design-layouts', label: '레이아웃 · 화면 패턴', href: '/ui-guide/layouts' },
+            { id: 'design-styles', label: '시각 스타일', href: '/ui-guide/styles' },
+        ],
+    },
 ]
 
-const ADMIN_ONLY_IDS = new Set(['map-admin', 'bot', 'geoserver', 'system'])
+const ADMIN_ONLY_IDS = new Set(['map-admin', 'bot', 'geoserver', 'system', 'design'])
 
 export default function Sidebar() {
     const pathname = usePathname()
