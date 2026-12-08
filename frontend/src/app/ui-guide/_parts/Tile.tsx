@@ -25,16 +25,16 @@ const Tile = forwardRef<HTMLButtonElement, TileProps>(function Tile({ entry, no,
             style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}
         >
             <Stage>{entry.preview}</Stage>
-            <div className="px-3.5 pb-3.5 pt-3">
-                <div className="flex items-baseline gap-1.5">
-                    <span className="text-[13px] font-bold tabular-nums" style={{ color: 'var(--accent)' }}>
+            <div className="px-2.5 pb-2.5 pt-2">
+                <div className="flex items-baseline gap-1">
+                    <span className="text-[11px] font-bold tabular-nums" style={{ color: 'var(--accent)' }}>
                         {String(no).padStart(2, '0')}
                     </span>
-                    <span className="truncate text-[15px] font-bold" style={{ color: 'var(--text-primary)' }}>
+                    <span className="truncate text-[13px] font-bold" style={{ color: 'var(--text-primary)' }}>
                         {entry.name}
                     </span>
                 </div>
-                <p className="mt-0.5 truncate text-xs" style={{ color: 'var(--text-faint)' }}>
+                <p className="truncate text-[11px]" style={{ color: 'var(--text-faint)' }}>
                     {entry.en}
                 </p>
             </div>

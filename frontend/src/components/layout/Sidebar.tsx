@@ -73,11 +73,16 @@ const menuItems: MenuItem[] = [
     },
     {
         id: 'design',
-        label: '디자인 가이드',
+        label: 'UI 도감',
         children: [
             { id: 'design-motion', label: '움직임', href: '/ui-guide/motion' },
             { id: 'design-components', label: '컴포넌트', href: '/ui-guide/components' },
+            { id: 'design-navigation', label: '내비게이션', href: '/ui-guide/navigation' },
+            { id: 'design-states', label: '상태 · 피드백', href: '/ui-guide/states' },
             { id: 'design-layouts', label: '레이아웃 · 화면 패턴', href: '/ui-guide/layouts' },
+            { id: 'design-data', label: '데이터 · 차트', href: '/ui-guide/data' },
+            { id: 'design-typography', label: '타이포그래피', href: '/ui-guide/typography' },
+            { id: 'design-color', label: '색 · 테마', href: '/ui-guide/color' },
             { id: 'design-styles', label: '시각 스타일', href: '/ui-guide/styles' },
         ],
     },

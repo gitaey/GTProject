@@ -1,5 +1,12 @@
 import type { CSSProperties } from 'react'
 import {
+    Bold,
+    CalendarDays,
+    FileText,
+    Italic,
+    Star,
+    Underline,
+    Upload,
     Camera,
     Check,
     ChevronDown,
@@ -1086,6 +1093,377 @@ fetch('/api/posts?page=2&size=10')`,
                                 <div className="ug-c-ind" />
                             </div>
                         </div>
+                    </div>
+                </div>
+            </div>
+        ),
+    },
+
+    /* ───── 추가: 입력 ───── */
+    {
+        id: 'date-picker',
+        group: '입력',
+        name: '데이트 피커',
+        en: 'Date picker',
+        aka: ['날짜 선택기', 'Calendar picker', '캘린더 팝업', 'Date range picker (기간 선택)'],
+        summary: '날짜 칸을 누르면 달력이 펼쳐지고, 날짜를 눌러 고르는 부품이에요. 시작일과 종료일을 이어서 고르면 "기간 선택"이 돼요.',
+        when: '예약일·생일·조회 기간처럼 날짜를 받을 때. 직접 숫자를 치면 틀리기 쉬워서 달력으로 고르게 해요.',
+        tip: '지난 날짜나 쉬는 날은 흐리게 막아 두면 실수를 줄일 수 있어요. 키보드로도 입력할 수 있게 해 주세요.',
+        code: `<!-- 가장 간단한 방법: 브라우저 기본 달력 -->
+<label for="d">예약일</label>
+<input id="d" type="date" min="2026-12-01" />
+
+<!-- 기간은 칸 두 개 -->
+<input type="date" name="from" />
+<input type="date" name="to" />
+
+/* 모양을 꾸미려면 라이브러리(react-day-picker 등)나 직접 만든 달력을 써요 */`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-pad">
+                    <div className="ug-c-sel focus">
+                        <span className="ug-c-val">
+                            <span className="old">날짜 선택</span>
+                            <span className="new">12/10 ~ 12/16</span>
+                        </span>
+                        <CalendarDays size={10} />
+                    </div>
+                </div>
+                <div className="ug-c-cal">
+                    <div className="hd">2026년 12월</div>
+                    <div className="grid">
+                        {Array.from({ length: 28 }, (_, i) => {
+                            const day = i + 1
+                            const cls = day === 10 ? 's' : day === 16 ? 'e' : day > 10 && day < 16 ? 'm' : ''
+                            return (
+                                <span key={day} className={`d ${cls}`}>
+                                    {day}
+                                </span>
+                            )
+                        })}
+                    </div>
+                </div>
+                <Cursor from={[140, 108]} to={[58, 70]} to2={[37, 84]} mode="two" />
+            </div>
+        ),
+    },
+    {
+        id: 'dropzone',
+        group: '입력',
+        name: '파일 업로드 영역',
+        en: 'Dropzone',
+        aka: ['드래그 앤 드롭 업로드', 'Drag & drop upload', '파일 끌어 놓기', 'File dropper'],
+        summary: '점선 상자 위로 파일을 끌어다 놓으면 올라가는 부품이에요. 놓는 순간 진행 막대가 차오르며 올라가는 중임을 알려 줘요.',
+        when: '사진·문서·엑셀을 올릴 때. "파일 선택" 버튼도 같이 두면 끌어 놓기가 어려운 사람도 쓸 수 있어요.',
+        tip: '파일을 끌고 오면 상자의 색이 바뀌어 "여기에 놓아도 돼요"를 알려 주세요. 올릴 수 있는 종류와 크기도 미리 적어 두면 좋아요.',
+        code: `<div id="drop" class="dropzone">파일을 끌어다 놓으세요</div>
+<input type="file" id="pick" hidden multiple />
+
+drop.addEventListener('dragover', (e) => {
+  e.preventDefault()                    // 놓기를 허락한다
+  drop.classList.add('over')            // 색을 바꿔 알려 준다
+})
+drop.addEventListener('drop', (e) => {
+  e.preventDefault()
+  upload(e.dataTransfer.files)
+})`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-dz">
+                    <Upload size={15} />
+                    <span>파일을 끌어다 놓으세요</span>
+                </div>
+                <div className="ug-c-dzfile">
+                    <FileText size={13} />
+                </div>
+                <div className="ug-c-dzrow">
+                    <FileText size={11} />
+                    <div className="col">
+                        <span>리포트.pdf</span>
+                        <div className="trk">
+                            <div className="fill" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'rating',
+        group: '입력',
+        name: '별점',
+        en: 'Rating',
+        aka: ['별 평가', 'Star rating', '평점 입력', 'Review stars'],
+        summary: '별 다섯 개 중 몇 개를 채울지 눌러서 점수를 매기는 부품이에요. 마우스를 올리면 그 별까지 미리 채워져 보여요.',
+        when: '상품 후기, 앱 평가, 만족도 조사. 숫자로 쓰게 하는 것보다 누르기 쉽고 직관적이에요.',
+        tip: '별만으로는 몇 점인지 알려 주지 못해서 "4점"처럼 글자도 함께 두면 좋아요. 반 개 별(0.5점)을 쓰면 더 세밀해져요.',
+        code: `<div class="rating" role="radiogroup" aria-label="별점">
+  <button role="radio" aria-checked="true">★</button>
+  <button role="radio">★</button>
+  <button role="radio">★</button>
+  <button role="radio">★</button>
+  <button role="radio">★</button>
+</div>
+
+/* 올린 별까지 채우기 */
+.rating:has(button:hover) button { color: #d1d5db; }
+.rating button:hover,
+.rating button:has(~ button:hover) { color: #f59e0b; }`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-pad">
+                    <div className="ug-c-lbl">이 책 어땠나요?</div>
+                    <div className="ug-c-stars">
+                        {[0, 1, 2, 3, 4].map((i) => (
+                            <span key={i} className="ug-c-star" style={{ '--i': i } as CSSProperties}>
+                                <Star size={18} className="bg" />
+                                <Star size={18} className={i === 4 ? 'fg off' : 'fg'} />
+                            </span>
+                        ))}
+                    </div>
+                    <div className="ug-c-lbl center">4점 · 좋아요</div>
+                </div>
+                <Cursor from={[140, 108]} to={[104, 36]} mode="hover" />
+            </div>
+        ),
+    },
+    {
+        id: 'tag-input',
+        group: '입력',
+        name: '태그 입력',
+        en: 'Tag input',
+        aka: ['토큰 필드', 'Token field', 'Chips input', '키워드 입력'],
+        summary: '글자를 치고 Enter(또는 쉼표)를 누르면 그 글자가 작은 칩(알약)으로 바뀌어 칸 안에 쌓이는 입력칸이에요.',
+        when: '관심 분야, 해시태그, 받는 사람 여러 명처럼 짧은 값을 여러 개 받을 때.',
+        tip: '칩마다 X 단추로 지울 수 있어야 해요. Backspace 로 마지막 칩을 지우게 하면 더 편해요.',
+        code: `<div class="tags">
+  <span class="chip">디자인 <button aria-label="지우기">×</button></span>
+  <input id="tag" placeholder="추가…" />
+</div>
+
+tag.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && tag.value.trim()) {
+    addChip(tag.value.trim())   // 칩으로 만든다
+    tag.value = ''
+  }
+})`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-pad">
+                    <div className="ug-c-lbl">관심 분야</div>
+                    <div className="ug-c-tagbox">
+                        <span className="ug-c-chip tag">
+                            디자인
+                            <X size={7} />
+                        </span>
+                        <span className="ug-c-chip tag">
+                            React
+                            <X size={7} />
+                        </span>
+                        <span className="ug-c-tslot">
+                            <span className="ug-c-chip tag tnew">
+                                지도
+                                <X size={7} />
+                            </span>
+                            <span className="ug-c-ttype">지도</span>
+                        </span>
+                    </div>
+                    <div className="ug-c-lbl">Enter 를 누르면 칩이 돼요</div>
+                </div>
+            </div>
+        ),
+    },
+
+    /* ───── 추가: 버튼 · 선택 ───── */
+    {
+        id: 'split-button',
+        group: '버튼 · 선택',
+        name: '스플릿 버튼',
+        en: 'Split button',
+        aka: ['분할 버튼', 'Dropdown button', '버튼 + 화살표', 'Menu button'],
+        summary: '버튼이 둘로 나뉜 모양이에요. 왼쪽은 자주 쓰는 기본 동작, 오른쪽 작은 화살표를 누르면 다른 선택지가 펼쳐져요.',
+        when: '"저장"이 기본이지만 "다른 이름으로 저장"도 필요할 때처럼, 대표 동작 하나와 비슷한 동작 몇 개를 같이 둘 때.',
+        tip: '왼쪽을 누르면 바로 기본 동작이 실행돼야 해요. 화살표 쪽에는 "더 보기" 같은 안내(aria-label)를 달아 주세요.',
+        code: `<div class="split">
+  <button class="main">저장</button>
+  <button class="arrow" aria-haspopup="menu" aria-label="저장 방법 더 보기">▾</button>
+  <ul class="menu" role="menu" hidden>
+    <li role="menuitem">다른 이름으로 저장</li>
+    <li role="menuitem">복사본 저장</li>
+  </ul>
+</div>
+
+.split { display: inline-flex; position: relative; }
+.arrow { border-left: 1px solid rgba(255,255,255,.4); }`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-spl">
+                    <span className="main">저장</span>
+                    <span className="arr">
+                        <ChevronDown size={10} />
+                    </span>
+                </div>
+                <div className="ug-c-menu select split">
+                    <div className="ug-c-opt">다른 이름으로 저장</div>
+                    <div className="ug-c-opt hl">복사본 저장</div>
+                    <div className="ug-c-opt">PDF 로 저장</div>
+                </div>
+                <Cursor from={[140, 108]} to={[120, 20]} to2={[70, 66]} mode="two" />
+            </div>
+        ),
+    },
+    {
+        id: 'button-group',
+        group: '버튼 · 선택',
+        name: '버튼 그룹 · 툴바',
+        en: 'Button group / Toolbar',
+        aka: ['도구 모음', '서식 툴바', 'Toolbar', 'Button bar'],
+        summary: '비슷한 일을 하는 버튼 여러 개를 한 줄로 딱 붙여 묶은 것이에요. 글쓰기 도구의 굵게·기울임 줄이 대표적이에요.',
+        when: '서로 관련 있는 동작을 모아 둘 때. 묶어 두면 "한 가족"이라는 게 보여서 찾기 쉬워요.',
+        tip: '아이콘만 있는 버튼은 글자 설명(툴팁·aria-label)을 꼭 달아 주세요. 세그먼트 컨트롤과 달리 여러 개를 동시에 켤 수 있어요.',
+        code: `<div class="toolbar" role="toolbar" aria-label="서식">
+  <button aria-pressed="true"  aria-label="굵게">B</button>
+  <button aria-pressed="false" aria-label="기울임">I</button>
+  <button aria-pressed="false" aria-label="밑줄">U</button>
+</div>
+
+.toolbar { display: inline-flex; border: 1px solid #ccc; border-radius: 8px; overflow: hidden; }
+.toolbar button + button { border-left: 1px solid #ccc; }
+.toolbar button[aria-pressed='true'] { background: #e0e7ff; }`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-tb">
+                    <span className="b b1">
+                        <Bold size={11} />
+                    </span>
+                    <span className="b b2">
+                        <Italic size={11} />
+                    </span>
+                    <span className="b">
+                        <Underline size={11} />
+                    </span>
+                </div>
+                <div className="ug-c-tbtext">안녕 Hello</div>
+                <Cursor from={[140, 108]} to={[40, 34]} to2={[80, 34]} mode="two" />
+            </div>
+        ),
+    },
+
+    /* ───── 추가: 겹쳐 뜨는 것 ───── */
+    {
+        id: 'context-menu',
+        group: '겹쳐 뜨는 것',
+        name: '컨텍스트 메뉴',
+        en: 'Context menu',
+        aka: ['우클릭 메뉴', 'Right-click menu', '바로가기 메뉴', 'Shortcut menu'],
+        summary: '마우스 오른쪽 버튼을 누른 바로 그 자리에 뜨는 작은 메뉴예요. 누른 대상에 맞는 동작만 모아서 보여 줘요.',
+        when: '파일 목록, 표의 행, 지도 위처럼 대상이 여러 개라 줄마다 단추를 두기 어려울 때. 휴대폰에서는 꾹 누르기로 대신해요.',
+        tip: '이 메뉴에만 있는 기능은 만들지 마세요. 우클릭을 모르는 사람도 같은 일을 할 수 있어야 해요. 바깥을 누르거나 Esc 로 닫혀야 해요.',
+        code: `el.addEventListener('contextmenu', (e) => {
+  e.preventDefault()                        // 브라우저 기본 메뉴를 막는다
+  menu.style.left = e.clientX + 'px'        // 누른 자리에
+  menu.style.top  = e.clientY + 'px'
+  menu.hidden = false
+})
+document.addEventListener('click', () => (menu.hidden = true))
+
+<ul id="menu" role="menu" hidden>
+  <li role="menuitem">복사</li><li role="menuitem">붙여넣기</li>
+</ul>`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-ctxbg">
+                    <div className="ug-line strong" style={{ width: '55%' }} />
+                    <div className="ug-line" style={{ width: '90%' }} />
+                    <div className="ug-line" style={{ width: '75%' }} />
+                    <div className="ug-line" style={{ width: '85%' }} />
+                </div>
+                <span className="ug-c-ripple" />
+                <div className="ug-c-menu select ctx">
+                    <div className="ug-c-opt">복사</div>
+                    <div className="ug-c-opt hl">붙여넣기</div>
+                    <div className="ug-c-opt del">삭제</div>
+                </div>
+                <Cursor from={[140, 108]} to={[56, 40]} to2={[66, 64]} mode="two" />
+            </div>
+        ),
+    },
+
+    /* ───── 추가: 보여 주기 ───── */
+    {
+        id: 'avatar-stack',
+        group: '보여 주기',
+        name: '아바타 · 아바타 그룹',
+        en: 'Avatar / Avatar stack',
+        aka: ['프로필 사진', 'Avatar group', '겹친 프로필', 'Facepile'],
+        summary: '사람을 동그란 사진이나 이름 첫 글자로 보여 주는 것이에요. 여러 명이면 겹쳐 쌓고, 넘치면 "+3"으로 줄여요.',
+        when: '댓글 작성자, 프로젝트 참여자, 공유한 사람 목록. 좁은 자리에 많은 사람을 보여 줄 때 좋아요.',
+        tip: '사진이 없으면 이름 첫 글자와 사람마다 다른 배경색으로 채워요. 겹친 아바타는 올리면 펼쳐지거나 눌러서 전체 목록을 보게 하면 좋아요.',
+        code: `<div class="avatars">
+  <span class="av">김</span>
+  <span class="av">이</span>
+  <span class="av">박</span>
+  <span class="av more">+3</span>
+</div>
+
+.avatars { display: flex; }
+.av { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; }
+.av + .av { margin-left: -9px; }        /* 겹치기 */
+.avatars:hover .av + .av { margin-left: 2px; }`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-pad">
+                    <div className="ug-c-lbl">프로젝트 팀</div>
+                    <div className="ug-c-avs">
+                        <span className="ug-c-av ug-bg-peach">김</span>
+                        <span className="ug-c-av ug-bg-blue">이</span>
+                        <span className="ug-c-av ug-bg-green">박</span>
+                        <span className="ug-c-av ug-bg-lavender">최</span>
+                        <span className="ug-c-av more">+3</span>
+                    </div>
+                    <div className="ug-c-lbl">올리면 펼쳐져요</div>
+                </div>
+                <Cursor from={[140, 108]} to={[56, 46]} mode="hover" />
+            </div>
+        ),
+    },
+    {
+        id: 'kbd',
+        group: '보여 주기',
+        name: '단축키 표시',
+        en: 'Keyboard key (kbd)',
+        aka: ['키캡', 'Keycap', 'Shortcut hint', '키보드 표시'],
+        summary: '"Ctrl + S"처럼 키보드 단축키를 진짜 키 모양으로 보여 주는 작은 표시예요. 눌리는 것처럼 움직이면 더 알기 쉬워요.',
+        when: '메뉴 항목 옆, 도움말, 툴팁에서 "이렇게 누르면 더 빨라요" 하고 알려 줄 때.',
+        tip: 'HTML 에는 이 일을 위한 <kbd> 태그가 있어요. Mac 은 Ctrl 대신 ⌘ 를 쓰니 사용자의 컴퓨터에 맞춰 보여 주면 친절해요.',
+        code: `<p>저장하려면 <kbd>Ctrl</kbd> + <kbd>S</kbd> 를 누르세요.</p>
+
+kbd {
+  display: inline-grid; place-items: center;
+  min-width: 22px; height: 20px; padding: 0 6px;
+  border: 1px solid #c9d0d9;
+  border-bottom-width: 3px;          /* 두툼한 키 아랫면 */
+  border-radius: 5px;
+  background: #f3f5f8;
+  font: 12px ui-monospace, monospace;
+}`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-pad kbdpad">
+                    <div className="ug-c-lbl">저장하기</div>
+                    <div className="ug-c-keys">
+                        <kbd className="ug-c-kbd k1">Ctrl</kbd>
+                        <span>+</span>
+                        <kbd className="ug-c-kbd k2">S</kbd>
+                    </div>
+                    <div className="ug-c-ksaved">
+                        <Check size={9} /> 저장됐어요
+                    </div>
+                    <div className="ug-c-keys small">
+                        <kbd className="ug-c-kbd">Ctrl</kbd>
+                        <span>+</span>
+                        <kbd className="ug-c-kbd">Z</kbd>
+                        <em>되돌리기</em>
                     </div>
                 </div>
             </div>

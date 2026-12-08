@@ -11,13 +11,23 @@ import { MOTION_ENTRIES } from '../_catalog/motion'
 import { COMPONENT_ENTRIES } from '../_catalog/components'
 import { LAYOUT_ENTRIES } from '../_catalog/layouts'
 import { STYLE_ENTRIES } from '../_catalog/styles'
+import { NAVIGATION_ENTRIES } from '../_catalog/navigation'
+import { STATE_ENTRIES } from '../_catalog/states'
+import { DATA_ENTRIES } from '../_catalog/data'
+import { TYPOGRAPHY_ENTRIES } from '../_catalog/typography'
+import { COLOR_ENTRIES } from '../_catalog/color'
 import Tile from './Tile'
 import DetailDialog from './DetailDialog'
 
 const ENTRIES: Record<GuideCategory, GuideEntry[]> = {
     motion: MOTION_ENTRIES,
     components: COMPONENT_ENTRIES,
+    navigation: NAVIGATION_ENTRIES,
+    states: STATE_ENTRIES,
     layouts: LAYOUT_ENTRIES,
+    data: DATA_ENTRIES,
+    typography: TYPOGRAPHY_ENTRIES,
+    color: COLOR_ENTRIES,
     styles: STYLE_ENTRIES,
 }
 
@@ -32,7 +42,7 @@ interface GalleryPageProps {
     category: GuideCategory
 }
 
-/** 디자인 가이드 한 묶음: 소개 · 검색 · 갈래별 타일 갤러리 · 상세 창 */
+/** UI 도감 한 묶음: 소개 · 검색 · 갈래별 타일 갤러리 · 상세 창 */
 export default function GalleryPage({ category }: GalleryPageProps) {
     const info = CATEGORY_INFO[category]
     const all = ENTRIES[category]
@@ -72,11 +82,11 @@ export default function GalleryPage({ category }: GalleryPageProps) {
         <div className="ug-root flex min-h-screen" style={{ background: 'var(--bg-page)' }}>
             <Sidebar />
             <div className="flex min-w-0 flex-1 flex-col">
-                <Header title={info.label} breadcrumb={['디자인 가이드', info.label]} />
+                <Header title={info.label} breadcrumb={['UI 도감', info.label]} />
 
-                <main className="flex-1 space-y-6 p-4 sm:p-6">
+                <main className="flex-1 space-y-4 p-4 sm:p-5">
                     {/* 다른 묶음으로 가기 */}
-                    <nav aria-label="디자인 가이드 묶음" className="flex flex-wrap gap-1.5">
+                    <nav aria-label="UI 도감 묶음" className="flex flex-wrap gap-1.5">
                         {CATEGORY_ORDER.map((key) => {
                             const c = CATEGORY_INFO[key]
                             const active = key === category
@@ -95,19 +105,19 @@ export default function GalleryPage({ category }: GalleryPageProps) {
                     </nav>
 
                     {/* 소개 */}
-                    <section className="space-y-4">
+                    <section className="space-y-3">
                         <span
-                            className="inline-block rounded-full px-3.5 py-1 text-sm font-bold"
+                            className="inline-block rounded-full px-3 py-0.5 text-xs font-bold"
                             style={{ background: 'var(--accent-bg)', color: 'var(--accent)' }}
                         >
                             {info.badge} {all.length}가지
                         </span>
-                        <h2 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+                        <h2 className="text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">
                             <span style={{ color: 'var(--text-primary)' }}>{info.headline[0]}</span>
                             <br />
                             <span style={{ color: 'var(--accent)' }}>{info.headline[1]}</span>
                         </h2>
-                        <p className="max-w-2xl text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                        <p className="max-w-2xl text-[13px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
                             {info.desc}
                         </p>
 
@@ -165,14 +175,14 @@ export default function GalleryPage({ category }: GalleryPageProps) {
                             const list = visible.filter((e) => e.group === g)
                             if (list.length === 0) return null
                             return (
-                                <section key={g} aria-label={g} className="space-y-3">
+                                <section key={g} aria-label={g} className="space-y-2">
                                     <h3 className="flex items-baseline gap-2 text-sm font-bold" style={{ color: 'var(--text-secondary)' }}>
                                         {g}
                                         <span className="text-xs font-medium" style={{ color: 'var(--text-faint)' }}>
                                             {list.length}
                                         </span>
                                     </h3>
-                                    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-4">
+                                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
                                         {list.map((e) => {
                                             const idx = ordered.indexOf(e)
                                             return (

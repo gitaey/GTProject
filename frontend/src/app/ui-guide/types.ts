@@ -1,6 +1,15 @@
 import type { ReactNode } from 'react'
 
-export type GuideCategory = 'motion' | 'components' | 'layouts' | 'styles'
+export type GuideCategory =
+    | 'motion'
+    | 'components'
+    | 'navigation'
+    | 'states'
+    | 'layouts'
+    | 'data'
+    | 'typography'
+    | 'color'
+    | 'styles'
 
 /** 갤러리 타일 하나 = 용어 하나 */
 export interface GuideEntry {
@@ -59,6 +68,24 @@ export const CATEGORY_INFO: Record<GuideCategory, GuideCategoryInfo> = {
         desc: '화면을 이루는 부품(컴포넌트)의 이름이에요. 디자이너·개발자와 같은 말로 이야기할 수 있어요.',
         groups: ['입력', '버튼 · 선택', '겹쳐 뜨는 것', '보여 주기'],
     },
+    navigation: {
+        key: 'navigation',
+        href: '/ui-guide/navigation',
+        label: '내비게이션',
+        badge: '내비게이션',
+        headline: ['길을 알려 주는 것에도', '이름이 다 달라요'],
+        desc: '사용자가 지금 어디 있는지, 어디로 갈 수 있는지 알려 주는 메뉴와 이동 장치의 이름이에요.',
+        groups: ['메뉴', '위치 · 이동', '찾기'],
+    },
+    states: {
+        key: 'states',
+        href: '/ui-guide/states',
+        label: '상태 · 피드백',
+        badge: '상태',
+        headline: ['같은 버튼인데', '상태마다 모습이 달라요'],
+        desc: '마우스를 올렸을 때, 눌렀을 때, 기다릴 때, 틀렸을 때 — 화면이 사용자에게 대답하는 방법의 이름이에요.',
+        groups: ['요소 상태', '결과 알리기', '기다리기 · 되돌리기'],
+    },
     layouts: {
         key: 'layouts',
         href: '/ui-guide/layouts',
@@ -67,6 +94,33 @@ export const CATEGORY_INFO: Record<GuideCategory, GuideCategoryInfo> = {
         headline: ['화면을 나누는 방법에도', '정해진 이름이 있어요'],
         desc: '요소를 어떻게 나누고 늘어놓는지, 자주 쓰는 화면 구성의 이름이에요.',
         groups: ['나누기', '늘어놓기', '화면 패턴'],
+    },
+    data: {
+        key: 'data',
+        href: '/ui-guide/data',
+        label: '데이터 · 차트',
+        badge: '데이터',
+        headline: ['숫자를 보여 주는 방법에도', '정해진 이름이 있어요'],
+        desc: '차트 · 표 · 숫자 카드처럼 데이터를 한눈에 보이게 하는 방법의 이름이에요.',
+        groups: ['차트', '표', '숫자 요약'],
+    },
+    typography: {
+        key: 'typography',
+        href: '/ui-guide/typography',
+        label: '타이포그래피',
+        badge: '타이포그래피',
+        headline: ['같은 글자인데', '느낌이 다 달라요'],
+        desc: '글꼴 종류, 글자 사이 · 줄 사이 간격, 글자 효과처럼 글을 보기 좋게 다루는 말들이에요.',
+        groups: ['글꼴', '글 배치', '글자 효과'],
+    },
+    color: {
+        key: 'color',
+        href: '/ui-guide/color',
+        label: '색 · 테마',
+        badge: '색',
+        headline: ['같은 색인데', '부르는 이름이 많아요'],
+        desc: '색을 고르고 섞는 방법, 색마다 맡는 역할, 테마를 만드는 말들이에요.',
+        groups: ['배색', '역할', '표현'],
     },
     styles: {
         key: 'styles',
@@ -79,4 +133,14 @@ export const CATEGORY_INFO: Record<GuideCategory, GuideCategoryInfo> = {
     },
 }
 
-export const CATEGORY_ORDER: GuideCategory[] = ['motion', 'components', 'layouts', 'styles']
+export const CATEGORY_ORDER: GuideCategory[] = [
+    'motion',
+    'components',
+    'navigation',
+    'states',
+    'layouts',
+    'data',
+    'typography',
+    'color',
+    'styles',
+]

@@ -551,7 +551,7 @@ document.startViewTransition(() => {
         en: 'Hover lift',
         aka: ['Hover elevation', '떠오르기'],
         summary: '마우스를 올리면 카드가 살짝 떠오르고 그림자가 짙어져요. "이건 누를 수 있어요"라고 알려 주는 신호예요.',
-        when: '눌러서 들어가는 카드·타일. 이 디자인 가이드 타일에도 쓰였어요.',
+        when: '눌러서 들어가는 카드·타일. 이 UI 도감 타일에도 쓰였어요.',
         tip: '휴대폰에는 마우스 올리기(hover)가 없어요. 호버에만 중요한 정보를 숨기지 마세요.',
         code: `.card {
   transition: transform .2s ease, box-shadow .2s ease;

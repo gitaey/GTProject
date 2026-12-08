@@ -74,6 +74,20 @@ const MENU_CATALOG: CatalogArea[] = [
                 ],
             },
             {
+                groupLabel: 'UI 도감',
+                items: [
+                    { id: 'sidebar.design-motion', label: '움직임' },
+                    { id: 'sidebar.design-components', label: '컴포넌트' },
+                    { id: 'sidebar.design-navigation', label: '내비게이션' },
+                    { id: 'sidebar.design-states', label: '상태 · 피드백' },
+                    { id: 'sidebar.design-layouts', label: '레이아웃 · 화면 패턴' },
+                    { id: 'sidebar.design-data', label: '데이터 · 차트' },
+                    { id: 'sidebar.design-typography', label: '타이포그래피' },
+                    { id: 'sidebar.design-color', label: '색 · 테마' },
+                    { id: 'sidebar.design-styles', label: '시각 스타일' },
+                ],
+            },
+            {
                 groupLabel: '시스템',
                 items: [
                     { id: 'sidebar.system-user', label: '사용자 관리' },

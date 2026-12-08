@@ -1,0 +1,908 @@
+/* 상태 · 피드백 미리보기 — 클래스는 ug-st- 로 시작한다 (화면 안쪽 170×126 기준 좌표) */
+
+/* ── 공용: 커서 (4초 한 바퀴. 18% 에 도착) ── */
+.ug-st-cur {
+    left: var(--x1);
+    top: var(--y1);
+    animation: ug-st-curh 4s ease-in-out infinite;
+}
+.ug-st-cur.click {
+    animation-name: ug-st-curc;
+}
+.ug-st-cur.hold {
+    animation-name: ug-st-curd;
+}
+@keyframes ug-st-curh {
+    0% { left: var(--x0); top: var(--y0); opacity: 0; }
+    6% { opacity: 1; }
+    18%, 82% { left: var(--x1); top: var(--y1); opacity: 1; }
+    92%, 100% { left: var(--x1); top: var(--y1); opacity: 0; }
+}
+@keyframes ug-st-curc {
+    0% { left: var(--x0); top: var(--y0); opacity: 0; transform: scale(1); }
+    6% { opacity: 1; }
+    18% { left: var(--x1); top: var(--y1); transform: scale(1); }
+    21% { transform: scale(0.82); }
+    24% { transform: scale(1); }
+    82% { left: var(--x1); top: var(--y1); opacity: 1; }
+    92%, 100% { left: var(--x1); top: var(--y1); opacity: 0; }
+}
+/* 누르고 있다가(20~38%) 뗀다 */
+@keyframes ug-st-curd {
+    0% { left: var(--x0); top: var(--y0); opacity: 0; transform: scale(1); }
+    6% { opacity: 1; }
+    18% { left: var(--x1); top: var(--y1); transform: scale(1); }
+    21%, 38% { transform: scale(0.82); }
+    42% { transform: scale(1); }
+    82% { left: var(--x1); top: var(--y1); opacity: 1; }
+    92%, 100% { left: var(--x1); top: var(--y1); opacity: 0; }
+}
+
+/* ── 공용 조각 ── */
+.ug-st-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+}
+.ug-st-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 16px;
+    border-radius: 7px;
+    background: var(--ug-accent);
+    color: #fff;
+    font-size: 8.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.ug-st-tag {
+    height: 12px;
+    font-size: 7px;
+    font-weight: 600;
+    color: var(--ug-text-soft);
+}
+.ug-st-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    height: 14px;
+    padding: 0 4px;
+    border-radius: 4px;
+    border: 1px solid var(--ug-line-strong);
+    border-bottom-width: 2px;
+    background: var(--ug-screen);
+    color: var(--ug-text);
+    font-size: 7px;
+    font-weight: 700;
+}
+.ug-st-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+.ug-st-col {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+}
+.ug-st-pad {
+    padding: 10px 10px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.ug-st-spin {
+    animation: ug-st-spin 0.8s linear infinite;
+}
+@keyframes ug-st-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ───────── 요소 상태 ───────── */
+
+/* 01 호버 — 올리면 색이 한 단계 진해진다 */
+.ug-st-hov {
+    filter: brightness(0.85);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+    animation: ug-st-hov 4s ease-in-out infinite;
+}
+.ug-st-hov-tag {
+    animation: ug-st-hov-tag 4s ease-in-out infinite;
+}
+@keyframes ug-st-hov {
+    0%, 18% { filter: none; transform: none; box-shadow: none; }
+    26%, 82% { filter: brightness(0.85); transform: translateY(-1px); box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18); }
+    94%, 100% { filter: none; transform: none; box-shadow: none; }
+}
+@keyframes ug-st-hov-tag {
+    0%, 18% { opacity: 0.4; }
+    26%, 82% { opacity: 1; color: var(--ug-accent); }
+    94%, 100% { opacity: 0.4; }
+}
+
+/* 02 눌림 — 꾹 누르는 동안 쑥 들어간다 */
+.ug-st-press {
+    box-shadow: 0 3px 0 rgba(15, 23, 42, 0.28);
+    animation: ug-st-press 4s ease-in-out infinite;
+}
+@keyframes ug-st-press {
+    0%, 19% { transform: none; box-shadow: 0 3px 0 rgba(15, 23, 42, 0.28); filter: none; }
+    22%, 37% { transform: translateY(3px) scale(0.96); box-shadow: 0 0 0 rgba(15, 23, 42, 0.28); filter: brightness(0.8); }
+    42%, 100% { transform: none; box-shadow: 0 3px 0 rgba(15, 23, 42, 0.28); filter: none; }
+}
+
+/* 03 포커스 링 — Tab 을 누를 때마다 칸을 옮겨 다닌다 */
+.ug-st-fields {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.ug-st-fld {
+    height: 22px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--ug-line-strong);
+    border-radius: 6px;
+    font-size: 7.5px;
+    font-weight: 600;
+    color: var(--ug-text-soft);
+}
+.ug-st-ring {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 10px;
+    height: 22px;
+    border-radius: 6px;
+    outline: 2px solid var(--ug-accent);
+    outline-offset: 2px;
+    transform: translateY(30px);
+    animation: ug-st-ring 4s ease-in-out infinite;
+}
+.ug-st-tab {
+    position: absolute;
+    right: 12px;
+    bottom: 8px;
+    animation: ug-st-tab 4s ease-in-out infinite;
+}
+@keyframes ug-st-ring {
+    0%, 20% { transform: translateY(0); opacity: 1; }
+    28%, 47% { transform: translateY(30px); }
+    53%, 72% { transform: translateY(60px); opacity: 1; }
+    80%, 100% { transform: translateY(60px); opacity: 0; }
+}
+@keyframes ug-st-tab {
+    0%, 19% { transform: none; }
+    21% { transform: translateY(1px); }
+    24%, 44% { transform: none; }
+    46% { transform: translateY(1px); }
+    49%, 69% { transform: none; }
+    71% { transform: translateY(1px); }
+    74%, 100% { transform: none; }
+}
+
+/* 04 비활성 — 눌러도 아무 일 없고, 커서도 금지 모양 */
+.ug-st-dis-row {
+    display: flex;
+    gap: 10px;
+}
+.ug-st-btn.dis {
+    background: var(--ug-line);
+    color: var(--ug-text-soft);
+    opacity: 0.8;
+    padding: 0 14px;
+}
+.ug-st-ban {
+    position: absolute;
+    left: 118px;
+    top: 50px;
+    z-index: 6;
+    display: flex;
+    color: var(--ug-danger);
+    animation: ug-st-ban 4s ease-in-out infinite;
+}
+@keyframes ug-st-ban {
+    0%, 20% { opacity: 0; transform: scale(0.6); }
+    28%, 82% { opacity: 1; transform: scale(1); }
+    92%, 100% { opacity: 0; }
+}
+
+/* 05 선택됨 — 누른 카드에 색 테두리와 체크 */
+.ug-st-opts {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.ug-st-opt {
+    height: 28px;
+    padding: 0 9px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1.5px solid var(--ug-line-strong);
+    border-radius: 8px;
+    font-size: 8px;
+    font-weight: 600;
+    color: var(--ug-text);
+}
+.ug-st-opt > svg {
+    margin-left: auto;
+    color: var(--ug-accent);
+}
+.ug-st-opt.s2 {
+    border-color: var(--ug-accent);
+    background: var(--ug-accent-soft);
+    animation: ug-st-sel 4s ease-in-out infinite;
+}
+.ug-st-opt.s2 > svg {
+    animation: ug-st-selck 4s ease-in-out infinite;
+}
+.ug-st-opt.s1 {
+    animation: ug-st-unsel 4s ease-in-out infinite;
+}
+.ug-st-opt.s1 > svg {
+    opacity: 0;
+    animation: ug-st-unselck 4s ease-in-out infinite;
+}
+@keyframes ug-st-sel {
+    0%, 22% { border-color: var(--ug-line-strong); background: transparent; }
+    28%, 82% { border-color: var(--ug-accent); background: var(--ug-accent-soft); }
+    94%, 100% { border-color: var(--ug-line-strong); background: transparent; }
+}
+@keyframes ug-st-selck {
+    0%, 22% { opacity: 0; transform: scale(0.5); }
+    30%, 82% { opacity: 1; transform: scale(1); }
+    94%, 100% { opacity: 0; }
+}
+@keyframes ug-st-unsel {
+    0%, 20% { border-color: var(--ug-accent); background: var(--ug-accent-soft); }
+    28%, 94% { border-color: var(--ug-line-strong); background: transparent; }
+    100% { border-color: var(--ug-accent); background: var(--ug-accent-soft); }
+}
+@keyframes ug-st-unselck {
+    0%, 20% { opacity: 1; }
+    28%, 94% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+/* ───────── 결과 알리기 ───────── */
+
+/* 06 인라인 검증 — 치자마자 틀림 · 맞음을 알려 준다 */
+.ug-st-vwrap {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: 30px;
+}
+.ug-st-lab {
+    margin-bottom: 4px;
+    font-size: 7.5px;
+    font-weight: 700;
+    color: var(--ug-text);
+}
+.ug-st-input {
+    position: relative;
+    height: 26px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    border: 1.5px solid var(--ug-success);
+    border-radius: 7px;
+    font-size: 8.5px;
+    animation: ug-st-vborder 4s ease-in-out infinite;
+}
+.ug-st-v {
+    position: absolute;
+    left: 8px;
+    white-space: nowrap;
+}
+.ug-st-v-a {
+    color: var(--ug-text-soft);
+    opacity: 0;
+    animation: ug-st-va 4s steps(1, end) infinite;
+}
+.ug-st-v-b {
+    opacity: 0;
+    animation: ug-st-vb 4s steps(1, end) infinite;
+}
+.ug-st-ico {
+    position: absolute;
+    right: 7px;
+    top: 50%;
+    margin-top: -6px;
+    display: flex;
+}
+.ug-st-ico.x {
+    color: var(--ug-danger);
+    opacity: 0;
+    animation: ug-st-vx 4s ease-in-out infinite;
+}
+.ug-st-ico.ok {
+    color: var(--ug-success);
+    animation: ug-st-vok 4s ease-in-out infinite;
+}
+.ug-st-msgs {
+    position: relative;
+    height: 12px;
+    margin-top: 4px;
+    font-size: 7.5px;
+    font-weight: 600;
+}
+.ug-st-msg {
+    position: absolute;
+    left: 2px;
+    top: 0;
+}
+.ug-st-msg.bad {
+    color: var(--ug-danger);
+    opacity: 0;
+    animation: ug-st-vx 4s ease-in-out infinite;
+}
+.ug-st-msg.good {
+    color: var(--ug-success);
+    animation: ug-st-vok 4s ease-in-out infinite;
+}
+@keyframes ug-st-vborder {
+    0%, 10% { border-color: var(--ug-line-strong); }
+    14%, 44% { border-color: var(--ug-danger); }
+    50%, 90% { border-color: var(--ug-success); }
+    96%, 100% { border-color: var(--ug-line-strong); }
+}
+@keyframes ug-st-va {
+    0%, 10% { opacity: 1; }
+    11%, 94% { opacity: 0; }
+    95%, 100% { opacity: 1; }
+}
+@keyframes ug-st-vb {
+    0%, 11% { opacity: 0; }
+    12%, 46% { opacity: 1; }
+    47%, 100% { opacity: 0; }
+}
+@keyframes ug-st-vx {
+    0%, 13% { opacity: 0; transform: translateY(2px); }
+    20%, 44% { opacity: 1; transform: none; }
+    50%, 100% { opacity: 0; }
+}
+@keyframes ug-st-vok {
+    0%, 49% { opacity: 0; transform: translateY(2px); }
+    56%, 88% { opacity: 1; transform: none; }
+    96%, 100% { opacity: 0; }
+}
+
+/* 07 성공 체크 — 동그라미와 체크가 그려진다 */
+.ug-st-okwrap {
+    animation: ug-st-okwrap 4s ease-out infinite;
+}
+.ug-st-ok-c,
+.ug-st-ok-p {
+    fill: none;
+    stroke: var(--ug-success);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+}
+.ug-st-ok-c {
+    transform: rotate(-90deg);
+    transform-origin: 28px 28px;
+    animation: ug-st-okc 4s ease-out infinite;
+}
+.ug-st-ok-p {
+    animation: ug-st-okp 4s ease-out infinite;
+}
+.ug-st-ok-txt {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--ug-text);
+    animation: ug-st-oktxt 4s ease-out infinite;
+}
+@keyframes ug-st-okwrap {
+    0%, 4% { transform: scale(0.8); opacity: 0; }
+    12%, 86% { transform: scale(1); opacity: 1; }
+    96%, 100% { opacity: 0; transform: scale(1); }
+}
+@keyframes ug-st-okc {
+    0%, 6% { stroke-dashoffset: 1; }
+    30%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes ug-st-okp {
+    0%, 28% { stroke-dashoffset: 1; }
+    44%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes ug-st-oktxt {
+    0%, 36% { opacity: 0; transform: translateY(6px); }
+    48%, 100% { opacity: 1; transform: none; }
+}
+
+/* 08 경고 배너 — 위쪽에 내려와 머물며 눈에 띈다 */
+.ug-st-ban-bar {
+    flex: none;
+    height: 26px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    overflow: hidden;
+    border-left: 3px solid var(--ug-sun);
+    background: var(--ug-yellow);
+    color: var(--ug-text);
+    font-size: 7.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    animation: ug-st-banner 4s ease-in-out infinite;
+}
+.ug-st-ban-bar b {
+    margin-left: auto;
+    color: var(--ug-accent);
+}
+@keyframes ug-st-banner {
+    0%, 8% { height: 0; opacity: 0; }
+    18%, 84% { height: 26px; opacity: 1; }
+    94%, 100% { height: 0; opacity: 0; }
+}
+
+/* 09 확인 대화상자 — 지우기를 누르면 한 번 더 묻는다 */
+.ug-st-conf-del {
+    flex: none;
+    height: 16px;
+    padding: 0 7px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    border-radius: 5px;
+    background: var(--ug-danger);
+    color: #fff;
+    font-size: 7px;
+    font-weight: 700;
+}
+.ug-st-conf-dim {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: rgba(15, 23, 42, 0.38);
+    animation: ug-st-conf-dim 4s ease-in-out infinite;
+}
+.ug-st-conf-box {
+    position: absolute;
+    left: 24px;
+    top: 30px;
+    z-index: 4;
+    width: 122px;
+    height: 66px;
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--ug-screen);
+    box-shadow: var(--ug-shadow);
+    animation: ug-st-conf-box 4s ease-out infinite;
+}
+.ug-st-conf-box .t {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--ug-text);
+}
+.ug-st-conf-box .s {
+    margin-top: 3px;
+    font-size: 7px;
+    color: var(--ug-text-soft);
+}
+.ug-st-conf-btns {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 8px;
+    display: flex;
+    gap: 6px;
+}
+.ug-st-conf-btns span {
+    flex: 1;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    background: var(--ug-row);
+    font-size: 7.5px;
+    font-weight: 700;
+    color: var(--ug-text);
+}
+.ug-st-conf-btns .danger {
+    background: var(--ug-danger);
+    color: #fff;
+}
+.ug-st-conf-cur {
+    left: 56px;
+    top: 76px;
+    animation: ug-st-conf-cur 4s ease-in-out infinite;
+}
+@keyframes ug-st-conf-dim {
+    0%, 22% { opacity: 0; }
+    30%, 54% { opacity: 1; }
+    62%, 100% { opacity: 0; }
+}
+@keyframes ug-st-conf-box {
+    0%, 22% { opacity: 0; transform: scale(0.9); }
+    30%, 54% { opacity: 1; transform: scale(1); }
+    62%, 100% { opacity: 0; transform: scale(0.95); }
+}
+@keyframes ug-st-conf-cur {
+    0% { left: 120px; top: 108px; opacity: 0; transform: scale(1); }
+    6% { opacity: 1; }
+    18% { left: 132px; top: 20px; transform: scale(1); }
+    21% { transform: scale(0.82); }
+    24%, 38% { left: 132px; top: 20px; transform: scale(1); }
+    50% { left: 56px; top: 76px; transform: scale(1); }
+    53% { transform: scale(0.82); }
+    56% { transform: scale(1); }
+    82% { left: 56px; top: 76px; opacity: 1; }
+    92%, 100% { left: 56px; top: 76px; opacity: 0; }
+}
+
+/* 10 404 화면 — 숫자가 툭툭 떨어져 자리를 잡는다 */
+.ug-st-404 {
+    display: flex;
+    gap: 3px;
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--ug-accent);
+}
+.ug-st-404 span {
+    display: inline-block;
+    animation: ug-st-drop 4s ease-out infinite both;
+}
+.ug-st-404 span:nth-child(2) {
+    color: var(--ug-text);
+    animation-delay: 0.12s;
+}
+.ug-st-404 span:nth-child(3) {
+    animation-delay: 0.24s;
+}
+.ug-st-404-t {
+    font-size: 8px;
+    font-weight: 600;
+    color: var(--ug-text-soft);
+    animation: ug-st-404t 4s ease-out infinite both;
+}
+.ug-st-404-b {
+    animation: ug-st-404t 4s ease-out infinite both;
+}
+@keyframes ug-st-drop {
+    0%, 4% { opacity: 0; transform: translateY(-22px); }
+    14% { opacity: 1; transform: translateY(3px); }
+    20%, 86% { opacity: 1; transform: none; }
+    96%, 100% { opacity: 0; transform: none; }
+}
+@keyframes ug-st-404t {
+    0%, 22% { opacity: 0; transform: translateY(5px); }
+    34%, 86% { opacity: 1; transform: none; }
+    96%, 100% { opacity: 0; }
+}
+
+/* ───────── 기다리기 · 되돌리기 ───────── */
+
+/* 11 낙관적 업데이트 — 서버 대답 전에 먼저 보여 준다 */
+.ug-st-chat {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.ug-st-bub {
+    align-self: flex-start;
+    width: 90px;
+    padding: 6px 8px;
+    border-radius: 9px 9px 9px 2px;
+    background: var(--ug-row);
+}
+.ug-st-bub.me {
+    align-self: flex-end;
+    width: auto;
+    border-radius: 9px 9px 2px 9px;
+    background: var(--ug-accent);
+    color: #fff;
+    font-size: 8px;
+    font-weight: 600;
+    animation: ug-st-bub 4s ease-out infinite;
+}
+.ug-st-state {
+    position: relative;
+    align-self: flex-end;
+    height: 10px;
+    width: 70px;
+    font-size: 7px;
+    color: var(--ug-text-soft);
+}
+.ug-st-state span {
+    position: absolute;
+    right: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+.ug-st-state .wait {
+    opacity: 0;
+    animation: ug-st-wait 4s ease-in-out infinite;
+}
+.ug-st-state .done {
+    color: var(--ug-success);
+    animation: ug-st-done 4s ease-in-out infinite;
+}
+.ug-st-send {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 8px;
+    height: 24px;
+    padding: 0 4px 0 8px;
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--ug-line-strong);
+    border-radius: 12px;
+    background: var(--ug-screen);
+}
+.ug-st-send i {
+    margin-left: auto;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--ug-accent);
+    color: #fff;
+}
+@keyframes ug-st-bub {
+    0%, 22% { opacity: 0; transform: translateY(8px); }
+    28%, 50% { opacity: 0.55; transform: none; }
+    58%, 88% { opacity: 1; transform: none; }
+    96%, 100% { opacity: 0; }
+}
+@keyframes ug-st-wait {
+    0%, 26% { opacity: 0; }
+    30%, 52% { opacity: 1; }
+    56%, 100% { opacity: 0; }
+}
+@keyframes ug-st-done {
+    0%, 56% { opacity: 0; }
+    62%, 88% { opacity: 1; }
+    96%, 100% { opacity: 0; }
+}
+
+/* 12 실행 취소 — 지우면 아래에 되돌리기 안내가 뜬다 */
+.ug-st-undo-list {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 8px;
+}
+.ug-st-undo-list .ug-row {
+    margin-bottom: 6px;
+    overflow: hidden;
+}
+.ug-st-undo-list .ug-row.gone {
+    animation: ug-st-gone 4s ease-in-out infinite;
+}
+.ug-st-undo-list .ug-row > svg {
+    flex: none;
+    color: var(--ug-text-soft);
+}
+.ug-st-snack {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    height: 24px;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    border-radius: 7px;
+    background: var(--ug-text);
+    color: var(--ug-screen);
+    font-size: 7.5px;
+    font-weight: 600;
+    animation: ug-st-snack 4s ease-in-out infinite;
+}
+.ug-st-snack b {
+    margin-left: auto;
+    text-decoration: underline;
+}
+@keyframes ug-st-gone {
+    0%, 24% { height: 26px; opacity: 1; margin-bottom: 6px; }
+    32%, 60% { height: 0; opacity: 0; margin-bottom: 0; }
+    70%, 100% { height: 26px; opacity: 1; margin-bottom: 6px; }
+}
+@keyframes ug-st-snack {
+    0%, 26% { opacity: 0; transform: translateY(30px); }
+    34%, 60% { opacity: 1; transform: none; }
+    68%, 100% { opacity: 0; transform: translateY(30px); }
+}
+.ug-st-undo-cur {
+    left: 126px;
+    top: 102px;
+    animation: ug-st-undo-cur 4s ease-in-out infinite;
+}
+@keyframes ug-st-undo-cur {
+    0% { left: 120px; top: 112px; opacity: 0; transform: scale(1); }
+    6% { opacity: 1; }
+    18% { left: 142px; top: 50px; transform: scale(1); }
+    21% { transform: scale(0.82); }
+    24%, 38% { left: 142px; top: 50px; transform: scale(1); }
+    54% { left: 126px; top: 102px; transform: scale(1); }
+    57% { transform: scale(0.82); }
+    60% { transform: scale(1); }
+    84% { left: 126px; top: 102px; opacity: 1; }
+    92%, 100% { left: 126px; top: 102px; opacity: 0; }
+}
+
+/* 13 버튼 안 로딩 — 누르면 글자 대신 빙글빙글, 끝나면 체크 */
+.ug-st-lb-form {
+    position: absolute;
+    left: 25px;
+    right: 25px;
+    top: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.ug-st-lbtn {
+    position: absolute;
+    left: 25px;
+    right: 25px;
+    top: 80px;
+    height: 26px;
+    border-radius: 7px;
+    background: var(--ug-accent);
+    color: #fff;
+    font-size: 8.5px;
+    font-weight: 700;
+    animation: ug-st-lbtn 4s ease-in-out infinite;
+}
+.ug-st-l-idle {
+    opacity: 0;
+    animation: ug-st-l-idle 4s ease-in-out infinite;
+}
+.ug-st-l-load {
+    opacity: 0;
+    animation: ug-st-l-load 4s ease-in-out infinite;
+}
+.ug-st-l-done {
+    animation: ug-st-l-done 4s ease-in-out infinite;
+}
+@keyframes ug-st-lbtn {
+    0%, 22% { filter: none; }
+    26%, 58% { filter: saturate(0.6) brightness(1.05); }
+    64%, 88% { filter: none; }
+    100% { filter: none; }
+}
+@keyframes ug-st-l-idle {
+    0%, 22% { opacity: 1; }
+    26%, 94% { opacity: 0; }
+    100% { opacity: 1; }
+}
+@keyframes ug-st-l-load {
+    0%, 22% { opacity: 0; }
+    26%, 56% { opacity: 1; }
+    60%, 100% { opacity: 0; }
+}
+@keyframes ug-st-l-done {
+    0%, 58% { opacity: 0; }
+    64%, 90% { opacity: 1; }
+    96%, 100% { opacity: 0; }
+}
+
+/* 14 오프라인 표시 — 끊기면 알리고, 돌아오면 초록으로 바뀐다 */
+.ug-st-net {
+    position: relative;
+    flex: none;
+    height: 22px;
+    overflow: hidden;
+    background: var(--ug-text);
+    color: var(--ug-screen);
+    font-size: 7.5px;
+    font-weight: 600;
+    animation: ug-st-net 4s ease-in-out infinite;
+}
+.ug-st-net-on {
+    opacity: 0;
+    animation: ug-st-net-on 4s ease-in-out infinite;
+}
+.ug-st-net-off {
+    animation: ug-st-net-off 4s ease-in-out infinite;
+}
+@keyframes ug-st-net {
+    0%, 8% { height: 0; background: var(--ug-text); }
+    16%, 46% { height: 22px; background: var(--ug-text); }
+    52%, 74% { height: 22px; background: var(--ug-success); }
+    84%, 100% { height: 0; background: var(--ug-success); }
+}
+@keyframes ug-st-net-off {
+    0%, 48% { opacity: 1; }
+    52%, 100% { opacity: 0; }
+}
+@keyframes ug-st-net-on {
+    0%, 48% { opacity: 0; }
+    54%, 76% { opacity: 1; }
+    84%, 100% { opacity: 0; }
+}
+
+/* 15 자동 저장 표시 — 고치면 "저장 중", 끝나면 "저장됨" */
+.ug-st-doc-head {
+    flex: none;
+    height: 26px;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--ug-line);
+}
+.ug-st-chip {
+    position: relative;
+    margin-left: auto;
+    width: 52px;
+    height: 12px;
+    font-size: 7px;
+    font-weight: 600;
+    color: var(--ug-text-soft);
+}
+.ug-st-chip span {
+    position: absolute;
+    right: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+}
+.ug-st-chip .saved {
+    color: var(--ug-success);
+    animation: ug-st-saved 4s ease-in-out infinite;
+}
+.ug-st-chip .saving {
+    opacity: 0;
+    animation: ug-st-saving 4s ease-in-out infinite;
+}
+.ug-st-typing {
+    width: 75%;
+    animation: ug-st-typing 4s ease-in-out infinite;
+}
+@keyframes ug-st-saved {
+    0%, 10% { opacity: 1; }
+    14%, 62% { opacity: 0; }
+    68%, 100% { opacity: 1; }
+}
+@keyframes ug-st-saving {
+    0%, 40% { opacity: 0; }
+    44%, 60% { opacity: 1; }
+    64%, 100% { opacity: 0; }
+}
+@keyframes ug-st-typing {
+    0%, 10% { width: 25%; }
+    38%, 100% { width: 75%; }
+}

@@ -1,0 +1,661 @@
+/* 타이포그래피 미리보기 — 클래스는 ug-t- 로 시작한다 */
+
+/* 공용: 맨바닥 무대에 글꼴 견본을 크게 놓을 때 */
+.ug-t-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+.ug-t-stage.col {
+    flex-direction: column;
+    gap: 6px;
+}
+.ug-t-stage.wide {
+    align-items: stretch;
+    justify-content: center;
+    gap: 10px;
+}
+.ug-t-tag {
+    font-size: 7px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ug-text-soft);
+    white-space: nowrap;
+}
+
+/* 공용: 작은 화면 안쪽 여백 상자 */
+.ug-t-pad {
+    position: absolute;
+    inset: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+}
+.ug-t-pad p {
+    margin: 0;
+}
+
+/* ───────── 글꼴 ───────── */
+
+/* 세리프 vs 산세리프 — 두 카드가 번갈아 떠오른다 */
+.ug-t-ss-card {
+    width: 88px;
+    height: 104px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1.5px solid var(--ug-line);
+    border-radius: 12px;
+    background: var(--ug-screen);
+    animation: ug-t-turn 4s ease-in-out infinite;
+}
+.ug-t-ss-card.sans {
+    animation-delay: -2s;
+}
+.ug-t-ss-card b {
+    font-size: 46px;
+    line-height: 1;
+    font-weight: 700;
+}
+.ug-t-ss-card.serif b {
+    font-family: Georgia, 'Noto Serif KR', 'Batang', 'Times New Roman', serif;
+}
+.ug-t-ss-card.sans b {
+    font-family: inherit;
+}
+.ug-t-ss-card span {
+    font-size: 7.5px;
+    color: var(--ug-text-soft);
+}
+@keyframes ug-t-turn {
+    0%,
+    4% {
+        transform: none;
+        border-color: var(--ug-line);
+        box-shadow: none;
+    }
+    12%,
+    42% {
+        transform: translateY(-5px);
+        border-color: var(--ug-accent);
+        box-shadow: var(--ug-shadow);
+    }
+    50%,
+    100% {
+        transform: none;
+        border-color: var(--ug-line);
+        box-shadow: none;
+    }
+}
+
+/* 고정폭 — 같은 글을 두 글꼴로, 한 칸 막대가 훑고 지나간다 */
+.ug-t-mo-line {
+    position: relative;
+    width: max-content;
+    font-size: 12px;
+    line-height: 1.5;
+    background: repeating-linear-gradient(to right, var(--ug-line) 0 1px, transparent 1px 1ch);
+}
+.ug-t-mo-line.mono {
+    font-family: ui-monospace, 'SFMono-Regular', Consolas, 'Courier New', monospace;
+    margin-bottom: 0;
+}
+.ug-t-pad .ug-t-tag:nth-of-type(2) {
+    margin-top: 6px;
+}
+.ug-t-mo-box {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 1ch;
+    background: var(--ug-accent);
+    opacity: 0.3;
+    animation: ug-t-scan-box 4s infinite;
+}
+@keyframes ug-t-scan-box {
+    0%,
+    8% {
+        left: 0;
+        opacity: 0.3;
+    }
+    75% {
+        left: 13ch;
+        opacity: 0.3;
+        animation-timing-function: steps(13);
+    }
+    92%,
+    100% {
+        left: 13ch;
+        opacity: 0;
+    }
+}
+
+/* 디스플레이 서체 — 같은 낱말이 서체마다 다른 얼굴로 바뀐다 */
+.ug-t-disp {
+    font-family: Impact, 'Arial Black', sans-serif;
+    font-size: 38px;
+    line-height: 1.1;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    animation: ug-t-disp 4.5s linear infinite;
+}
+@keyframes ug-t-disp {
+    0%,
+    30% {
+        font-family: Impact, 'Arial Black', sans-serif;
+        font-style: normal;
+        font-weight: 400;
+        letter-spacing: 0.03em;
+    }
+    34%,
+    63% {
+        font-family: 'Segoe Script', 'Brush Script MT', cursive;
+        font-style: normal;
+        font-weight: 400;
+        letter-spacing: 0;
+    }
+    67%,
+    97% {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-style: italic;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+    }
+    100% {
+        font-family: Impact, 'Arial Black', sans-serif;
+        font-style: normal;
+        font-weight: 400;
+        letter-spacing: 0.03em;
+    }
+}
+
+/* 가변 폰트 — 굵기가 스르르 변하고 아래 슬라이더가 따라간다 */
+.ug-t-var {
+    font-family: 'Inter var', Inter, 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+    font-size: 32px;
+    line-height: 1.1;
+    font-weight: 700;
+    animation: ug-t-wght 4s ease-in-out infinite alternate;
+}
+.ug-t-axis {
+    position: relative;
+    width: 120px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--ug-line-strong);
+}
+.ug-t-axis i {
+    position: absolute;
+    top: -3px;
+    left: 70px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ug-accent);
+    animation: ug-t-axis 4s ease-in-out infinite alternate;
+}
+@keyframes ug-t-wght {
+    0%,
+    12% {
+        font-weight: 200;
+    }
+    88%,
+    100% {
+        font-weight: 900;
+    }
+}
+@keyframes ug-t-axis {
+    0%,
+    12% {
+        left: 0;
+    }
+    88%,
+    100% {
+        left: 111px;
+    }
+}
+
+/* 굵기 단계 — 한 줄씩 차례로 짚는다 */
+.ug-t-ws-row {
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 10px;
+    line-height: 1.3;
+    animation: ug-t-ws 4.2s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 0.7s - 4.2s);
+}
+@keyframes ug-t-ws {
+    0%,
+    4% {
+        background: transparent;
+        color: var(--ug-text);
+    }
+    9%,
+    20% {
+        background: var(--ug-accent-soft);
+        color: var(--ug-accent);
+    }
+    26%,
+    100% {
+        background: transparent;
+        color: var(--ug-text);
+    }
+}
+
+/* ───────── 글 배치 ───────── */
+
+/* 행간 — 줄 사이가 좁아졌다 넓어진다 */
+.ug-t-lh {
+    padding-left: 7px;
+    border-left: 2px solid var(--ug-accent);
+    font-size: 10px;
+    line-height: 1.6;
+    word-break: keep-all;
+    animation: ug-t-lh 4s ease-in-out infinite alternate;
+}
+@keyframes ug-t-lh {
+    0%,
+    15% {
+        line-height: 1;
+    }
+    85%,
+    100% {
+        line-height: 2.1;
+    }
+}
+
+/* 자간 — 글자 사이가 오므라들었다 벌어진다 */
+.ug-t-ls {
+    font-size: 22px;
+    line-height: 1.1;
+    font-weight: 800;
+    white-space: nowrap;
+    letter-spacing: 0.1em;
+    animation: ug-t-ls 4s ease-in-out infinite alternate;
+}
+.ug-t-ls.ko {
+    font-size: 14px;
+    color: var(--ug-accent);
+}
+@keyframes ug-t-ls {
+    0%,
+    15% {
+        letter-spacing: -0.06em;
+    }
+    85%,
+    100% {
+        letter-spacing: 0.35em;
+    }
+}
+
+/* 글자 크기 단계 — 모두 같은 크기에서 단계별 크기로 자란다 */
+.ug-t-sc {
+    font-size: var(--s);
+    line-height: 1.25;
+    white-space: nowrap;
+    animation: ug-t-sc 4.4s ease-in-out infinite;
+}
+@keyframes ug-t-sc {
+    0%,
+    8% {
+        font-size: 10px;
+    }
+    32%,
+    86% {
+        font-size: var(--s);
+    }
+    100% {
+        font-size: 10px;
+    }
+}
+
+/* 정렬 — 왼쪽 → 가운데 → 오른쪽 → 양쪽 */
+.ug-t-ta {
+    font-size: 9px;
+    line-height: 1.5;
+    word-break: keep-all;
+    animation: ug-t-ta 5.2s linear infinite;
+}
+.ug-t-ta-tag {
+    align-self: flex-start;
+    margin-bottom: 6px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--ug-accent-soft);
+    color: var(--ug-accent);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 7px;
+    font-weight: 700;
+    animation: ug-t-ta-tag 5.2s linear infinite;
+}
+.ug-t-ta-tag::after {
+    content: 'text-align: left';
+    animation: ug-t-ta-label 5.2s linear infinite;
+}
+@keyframes ug-t-ta {
+    0%,
+    23% {
+        text-align: left;
+    }
+    25%,
+    48% {
+        text-align: center;
+    }
+    50%,
+    73% {
+        text-align: right;
+    }
+    75%,
+    98% {
+        text-align: justify;
+    }
+    100% {
+        text-align: left;
+    }
+}
+@keyframes ug-t-ta-tag {
+    0%,
+    100% {
+        opacity: 1;
+    }
+}
+@keyframes ug-t-ta-label {
+    0%,
+    23% {
+        content: 'text-align: left';
+    }
+    25%,
+    48% {
+        content: 'text-align: center';
+    }
+    50%,
+    73% {
+        content: 'text-align: right';
+    }
+    75%,
+    98% {
+        content: 'text-align: justify';
+    }
+    100% {
+        content: 'text-align: left';
+    }
+}
+
+/* 말줄임 — 전체 글과 두 줄로 줄인 글이 번갈아 나타난다 */
+.ug-t-cl-card {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 8px;
+    border-radius: 8px;
+    background: var(--ug-row);
+}
+.ug-t-cl-body {
+    position: relative;
+    height: 58px;
+}
+.ug-t-cl-full,
+.ug-t-cl-cut {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    margin: 0;
+    font-size: 8.5px;
+    line-height: 1.4;
+    word-break: keep-all;
+}
+.ug-t-cl-cut {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    animation: ug-t-cl-cut 4.4s ease-in-out infinite;
+}
+.ug-t-cl-full {
+    opacity: 0;
+    animation: ug-t-cl-full 4.4s ease-in-out infinite;
+}
+.ug-t-cl-more {
+    position: absolute;
+    left: 0;
+    top: 28px;
+    font-size: 7.5px;
+    font-weight: 700;
+    color: var(--ug-accent);
+    animation: ug-t-cl-cut 4.4s ease-in-out infinite;
+}
+@keyframes ug-t-cl-full {
+    0%,
+    38% {
+        opacity: 1;
+    }
+    46%,
+    88% {
+        opacity: 0;
+    }
+    96%,
+    100% {
+        opacity: 1;
+    }
+}
+@keyframes ug-t-cl-cut {
+    0%,
+    38% {
+        opacity: 0;
+    }
+    46%,
+    88% {
+        opacity: 1;
+    }
+    96%,
+    100% {
+        opacity: 0;
+    }
+}
+
+/* 줄바꿈 — 칸이 좁아지면 break-all 은 단어가 반 토막 나고 keep-all 은 단어째 내려간다 */
+.ug-t-kp {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+.ug-t-kp-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    width: 76px;
+}
+.ug-t-kp-col code {
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--ug-accent-soft);
+    color: var(--ug-accent);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 7px;
+    font-weight: 700;
+}
+.ug-t-kp-box {
+    margin: 0;
+    width: 76px;
+    padding: 5px 4px;
+    border-radius: 6px;
+    background: var(--ug-row);
+    font-size: 9px;
+    line-height: 1.45;
+    animation: ug-t-kp-w 4.4s ease-in-out infinite;
+}
+.ug-t-kp-box.all {
+    word-break: break-all;
+}
+.ug-t-kp-box.keep {
+    word-break: keep-all;
+}
+@keyframes ug-t-kp-w {
+    0%,
+    12% {
+        width: 76px;
+    }
+    40%,
+    80% {
+        width: 56px;
+    }
+    100% {
+        width: 76px;
+    }
+}
+
+/* ───────── 글자 효과 ───────── */
+
+/* 타자기 — 한 글자씩 쳐지고 막대가 깜박인다 */
+.ug-t-tw {
+    width: 13ch;
+    overflow: hidden;
+    white-space: nowrap;
+    font-family: ui-monospace, 'SFMono-Regular', Consolas, 'Courier New', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    border-right: 2px solid var(--ug-accent);
+    animation: ug-t-type 4s linear infinite, ug-t-blink 0.8s steps(1) infinite;
+}
+@keyframes ug-t-type {
+    0%,
+    8% {
+        width: 0;
+    }
+    55% {
+        width: 13ch;
+        animation-timing-function: steps(13);
+    }
+    92%,
+    100% {
+        width: 13ch;
+    }
+}
+@keyframes ug-t-blink {
+    50% {
+        border-right-color: transparent;
+    }
+}
+
+/* 마키 — 두 띠가 서로 반대로 흐른다 */
+.ug-t-mq {
+    overflow: hidden;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.ug-t-mq.a {
+    background: var(--ug-accent);
+    color: #fff;
+}
+.ug-t-mq.b {
+    background: var(--ug-row);
+    color: var(--ug-text);
+    font-weight: 600;
+}
+.ug-t-mq-track {
+    display: inline-flex;
+    animation: ug-t-flow 5s linear infinite;
+}
+.ug-t-mq.b .ug-t-mq-track {
+    animation-direction: reverse;
+}
+@keyframes ug-t-flow {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+/* 하이라이트 — 형광펜이 칠해지고 밑줄이 그어진다 */
+.ug-t-hl-line {
+    font-size: 11px;
+    line-height: 1.6;
+    font-weight: 700;
+}
+.ug-t-hl-line.soft {
+    font-size: 8px;
+    font-weight: 400;
+    color: var(--ug-text-soft);
+}
+.ug-t-mark {
+    padding: 0 2px;
+    background: linear-gradient(transparent 55%, var(--ug-sun) 55%) no-repeat 0 0 / 100% 100%;
+    animation: ug-t-mark 4s ease-in-out infinite;
+}
+.ug-t-under {
+    background: linear-gradient(var(--ug-accent), var(--ug-accent)) no-repeat 0 100% / 100% 2px;
+    animation: ug-t-under 4s ease-in-out infinite;
+    animation-delay: -3.5s;
+}
+@keyframes ug-t-mark {
+    0%,
+    10% {
+        background-size: 0% 100%;
+    }
+    35%,
+    85% {
+        background-size: 100% 100%;
+    }
+    100% {
+        background-size: 0% 100%;
+    }
+}
+@keyframes ug-t-under {
+    0%,
+    10% {
+        background-size: 0% 2px;
+    }
+    35%,
+    85% {
+        background-size: 100% 2px;
+    }
+    100% {
+        background-size: 0% 2px;
+    }
+}
+
+/* 글자 외곽선 — 속 빈 글자에 속이 왼쪽부터 찬다 */
+.ug-t-outline {
+    font-size: 36px;
+    line-height: 1.1;
+    font-weight: 900;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--ug-accent);
+    background: linear-gradient(var(--ug-accent), var(--ug-accent)) no-repeat 0 0 / 45% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: ug-t-fill 4s ease-in-out infinite;
+}
+.ug-t-outline.ko {
+    font-size: 22px;
+    animation-delay: -3.7s;
+}
+@keyframes ug-t-fill {
+    0%,
+    10% {
+        background-size: 0% 100%;
+    }
+    50%,
+    86% {
+        background-size: 100% 100%;
+    }
+    100% {
+        background-size: 0% 100%;
+    }
+}
