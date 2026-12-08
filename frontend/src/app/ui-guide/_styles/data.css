@@ -722,7 +722,7 @@
 /* KPI 카드 — 숫자가 올라가고 증감 배지가 톡 나타난다 */
 @property --ug-d-n {
     syntax: '<integer>';
-    inherits: false;
+    inherits: true;
     initial-value: 0;
 }
 .ug-d-kpi {
@@ -1053,5 +1053,891 @@
     88%,
     100% {
         opacity: 0.4;
+    }
+}
+
+/* ───────── 새로 추가: 차트 ───────── */
+
+/* 파이 — 조각이 차례로 그려진다 */
+.ug-d-pie {
+    fill: none;
+    stroke: var(--ug-accent);
+    stroke-opacity: var(--o);
+    stroke-width: 50;
+    stroke-dasharray: var(--len) 100;
+    stroke-dashoffset: var(--off);
+    animation: ug-d-pie-in 4.4s ease-out infinite;
+    animation-delay: calc(var(--i, 0) * 0.14s - 4.4s);
+}
+@keyframes ug-d-pie-in {
+    0%,
+    6% {
+        stroke-dasharray: 0 100;
+    }
+    34%,
+    88% {
+        stroke-dasharray: var(--len) 100;
+    }
+    100% {
+        stroke-dasharray: 0 100;
+    }
+}
+
+/* 레이더 — 안쪽에서 바깥으로 펼쳐진다 */
+.ug-d-radar-grid {
+    fill: none;
+    stroke: var(--ug-line);
+    stroke-width: 1;
+}
+.ug-d-radar-fill {
+    fill: var(--ug-accent);
+    fill-opacity: 0.25;
+    stroke: var(--ug-accent);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+}
+.ug-d-radar-dot {
+    fill: var(--ug-screen);
+    stroke: var(--ug-accent);
+    stroke-width: 1.5;
+}
+.ug-d-radar-data {
+    transform-box: view-box;
+    transform-origin: 85px 63px;
+    animation: ug-d-radar 4.6s ease-out infinite;
+}
+@keyframes ug-d-radar {
+    0%,
+    8% {
+        transform: scale(0);
+        opacity: 0;
+    }
+    36%,
+    86% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(0);
+        opacity: 0;
+    }
+}
+
+/* 깔때기 — 위 단계부터 차례로 나타난다 */
+.ug-d-fn {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: ug-d-fn-in 4.4s ease-out infinite;
+    animation-delay: calc(var(--i, 0) * 0.2s - 4.4s);
+}
+@keyframes ug-d-fn-in {
+    0%,
+    6% {
+        opacity: 0;
+        transform: scaleX(0.3);
+    }
+    28%,
+    86% {
+        opacity: 1;
+        transform: scaleX(1);
+    }
+    100% {
+        opacity: 0;
+        transform: scaleX(0.3);
+    }
+}
+
+/* 히스토그램 — 막대 차트 애니메이션을 그대로 쓰고 막대 사이 가는 선만 더한다 */
+.ug-d-hbar {
+    stroke: var(--ug-screen);
+    stroke-width: 1;
+}
+
+/* 범례 끄기 — 커서가 범례를 눌러 둘째 계열이 꺼졌다 켜진다 */
+.ug-d-lt-b {
+    animation: ug-d-lt-off 4.6s ease-in-out infinite;
+}
+@keyframes ug-d-lt-off {
+    0%,
+    26% {
+        opacity: 1;
+    }
+    32%,
+    66% {
+        opacity: 0.15;
+    }
+    74%,
+    100% {
+        opacity: 1;
+    }
+}
+.ug-d-lt-cursor {
+    left: 128px;
+    top: 100px;
+    animation: ug-d-lt-cur 4.6s ease-in-out infinite;
+}
+@keyframes ug-d-lt-cur {
+    0%,
+    6% {
+        left: 128px;
+        top: 100px;
+        transform: scale(1);
+    }
+    20% {
+        left: 70px;
+        top: 14px;
+        transform: scale(1);
+    }
+    24% {
+        left: 70px;
+        top: 14px;
+        transform: scale(0.8);
+    }
+    28%,
+    62% {
+        left: 70px;
+        top: 14px;
+        transform: scale(1);
+    }
+    68% {
+        left: 70px;
+        top: 14px;
+        transform: scale(0.8);
+    }
+    72%,
+    76% {
+        left: 70px;
+        top: 14px;
+        transform: scale(1);
+    }
+    92%,
+    100% {
+        left: 128px;
+        top: 100px;
+        transform: scale(1);
+    }
+}
+
+/* ───────── 새로 추가: 표 ───────── */
+
+/* 줄 선택 — 두 줄이 차례로 골라지고 아래에 처리 줄이 올라온다 */
+.ug-d-rs {
+    position: absolute;
+    inset: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.ug-d-rs-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 14px;
+    padding: 0 7px;
+}
+.ug-d-rs-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 18px;
+    padding: 0 7px;
+    border-radius: 6px;
+    background: var(--ug-row);
+}
+.ug-d-rs-box {
+    flex: none;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    border: 1.3px solid var(--ug-line-strong);
+    background: var(--ug-screen);
+    color: var(--ug-screen);
+}
+.ug-d-rs-box svg {
+    opacity: 0;
+}
+.ug-d-rs-box.head,
+.ug-d-rs-row.s1 .ug-d-rs-box,
+.ug-d-rs-row.s2 .ug-d-rs-box {
+    background: var(--ug-accent);
+    border-color: var(--ug-accent);
+}
+.ug-d-rs-box.head svg,
+.ug-d-rs-row.s1 .ug-d-rs-box svg,
+.ug-d-rs-row.s2 .ug-d-rs-box svg {
+    opacity: 1;
+}
+.ug-d-rs-row.s1,
+.ug-d-rs-row.s2 {
+    background: var(--ug-accent-soft);
+    animation: ug-d-rs-bg 4.6s ease-out infinite;
+    animation-delay: var(--d);
+}
+.ug-d-rs-row.s1 {
+    --d: -4.6s;
+}
+.ug-d-rs-row.s2 {
+    --d: -3.8s;
+}
+.ug-d-rs-row.s1 .ug-d-rs-box,
+.ug-d-rs-row.s2 .ug-d-rs-box {
+    animation: ug-d-rs-bx 4.6s ease-out infinite;
+    animation-delay: var(--d);
+}
+.ug-d-rs-row.s1 .ug-d-rs-box svg,
+.ug-d-rs-row.s2 .ug-d-rs-box svg {
+    animation: ug-d-rs-ck 4.6s ease-out infinite;
+    animation-delay: var(--d);
+}
+.ug-d-rs-name {
+    flex: 1;
+    font-size: 7.5px;
+    font-weight: 600;
+}
+.ug-d-rs-val {
+    font-size: 7.5px;
+    font-weight: 600;
+    color: var(--ug-text-soft);
+    font-variant-numeric: tabular-nums;
+}
+@keyframes ug-d-rs-bg {
+    0%,
+    16% {
+        background: var(--ug-row);
+    }
+    22%,
+    66% {
+        background: var(--ug-accent-soft);
+    }
+    74%,
+    100% {
+        background: var(--ug-row);
+    }
+}
+@keyframes ug-d-rs-bx {
+    0%,
+    16% {
+        background: var(--ug-screen);
+        border-color: var(--ug-line-strong);
+    }
+    22%,
+    66% {
+        background: var(--ug-accent);
+        border-color: var(--ug-accent);
+    }
+    74%,
+    100% {
+        background: var(--ug-screen);
+        border-color: var(--ug-line-strong);
+    }
+}
+@keyframes ug-d-rs-ck {
+    0%,
+    16% {
+        opacity: 0;
+    }
+    22%,
+    66% {
+        opacity: 1;
+    }
+    74%,
+    100% {
+        opacity: 0;
+    }
+}
+.ug-d-rs-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 13px;
+    display: flex;
+    align-items: center;
+    padding: 0 4px 0 7px;
+    border-radius: 6px;
+    background: var(--ug-text);
+    color: var(--ug-screen);
+    font-size: 7px;
+    font-weight: 600;
+    animation: ug-d-rs-bar 4.6s ease-out infinite;
+}
+.ug-d-rs-n1,
+.ug-d-rs-n2 {
+    position: absolute;
+    left: 7px;
+    white-space: nowrap;
+}
+.ug-d-rs-n1 {
+    opacity: 0;
+    animation: ug-d-rs-n1 4.6s linear infinite;
+}
+.ug-d-rs-n2 {
+    animation: ug-d-rs-n2 4.6s linear infinite;
+}
+.ug-d-rs-del {
+    margin-left: auto;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--ug-danger);
+    color: var(--ug-screen);
+    font-size: 6.5px;
+    font-weight: 700;
+}
+@keyframes ug-d-rs-bar {
+    0%,
+    20% {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    28%,
+    86% {
+        opacity: 1;
+        transform: none;
+    }
+    94%,
+    100% {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+}
+@keyframes ug-d-rs-n1 {
+    0%,
+    22% {
+        opacity: 0;
+    }
+    26%,
+    36% {
+        opacity: 1;
+    }
+    40%,
+    72% {
+        opacity: 0;
+    }
+    76%,
+    86% {
+        opacity: 1;
+    }
+    90%,
+    100% {
+        opacity: 0;
+    }
+}
+@keyframes ug-d-rs-n2 {
+    0%,
+    38% {
+        opacity: 0;
+    }
+    42%,
+    70% {
+        opacity: 1;
+    }
+    74%,
+    100% {
+        opacity: 0;
+    }
+}
+
+/* 칸 바로 고치기 — 칸이 입력창이 되고 값이 바뀐 뒤 저장 표시가 뜬다 */
+.ug-d-ie {
+    position: absolute;
+    inset: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.ug-d-ie-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 7px;
+    border-radius: 7px;
+    background: var(--ug-row);
+}
+.ug-d-ie-row.head {
+    height: 14px;
+    background: none;
+}
+.ug-d-ie-name {
+    flex: 1;
+    font-size: 8px;
+    font-weight: 600;
+}
+.ug-d-ie-val {
+    font-size: 8px;
+    font-weight: 700;
+    color: var(--ug-text-soft);
+    font-variant-numeric: tabular-nums;
+}
+.ug-d-ie-cell {
+    position: relative;
+    box-sizing: border-box;
+    display: grid;
+    align-items: center;
+    min-width: 46px;
+    height: 17px;
+    padding: 0 4px;
+    border: 1.3px solid transparent;
+    border-radius: 4px;
+    font-size: 8px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    animation: ug-d-ie-box 4.6s ease-in-out infinite;
+}
+.ug-d-ie-old,
+.ug-d-ie-new {
+    grid-area: 1 / 1;
+    justify-self: end;
+    white-space: nowrap;
+}
+.ug-d-ie-old {
+    opacity: 0;
+    animation: ug-d-ie-old 4.6s linear infinite;
+}
+.ug-d-ie-caret {
+    display: inline-block;
+    width: 1px;
+    height: 8px;
+    margin-left: 1px;
+    vertical-align: middle;
+    background: var(--ug-accent);
+    opacity: 0;
+    animation: ug-d-ie-caret 4.6s linear infinite;
+}
+.ug-d-ie-ok {
+    position: absolute;
+    left: -12px;
+    top: 3px;
+    color: var(--ug-success);
+    animation: ug-d-ie-ok 4.6s ease-out infinite;
+}
+@keyframes ug-d-ie-box {
+    0%,
+    20% {
+        border-color: transparent;
+        background: transparent;
+        box-shadow: none;
+    }
+    26%,
+    60% {
+        border-color: var(--ug-accent);
+        background: var(--ug-screen);
+        box-shadow: 0 0 0 2px var(--ug-accent-soft);
+    }
+    66% {
+        border-color: transparent;
+        background: var(--ug-green);
+        box-shadow: none;
+    }
+    86%,
+    100% {
+        border-color: transparent;
+        background: transparent;
+        box-shadow: none;
+    }
+}
+@keyframes ug-d-ie-old {
+    0%,
+    32% {
+        opacity: 1;
+    }
+    36%,
+    90% {
+        opacity: 0;
+    }
+    96%,
+    100% {
+        opacity: 1;
+    }
+}
+@keyframes ug-d-ie-caret {
+    0%,
+    34% {
+        opacity: 0;
+    }
+    36% {
+        opacity: 1;
+    }
+    42% {
+        opacity: 0;
+    }
+    48% {
+        opacity: 1;
+    }
+    54% {
+        opacity: 0;
+    }
+    58% {
+        opacity: 1;
+    }
+    62%,
+    100% {
+        opacity: 0;
+    }
+}
+@keyframes ug-d-ie-ok {
+    0%,
+    64% {
+        opacity: 0;
+    }
+    68%,
+    88% {
+        opacity: 1;
+    }
+    94%,
+    100% {
+        opacity: 0;
+    }
+}
+
+/* ───────── 새로 추가: 숫자 요약 ───────── */
+
+/* 진행 링 — 띠가 차오르고 가운데 숫자가 올라간다 */
+@property --ug-d-pn {
+    syntax: '<integer>';
+    inherits: true;
+    initial-value: 0;
+}
+.ug-d-pr-track,
+.ug-d-pr-val {
+    fill: none;
+    stroke-width: 10;
+}
+.ug-d-pr-track {
+    stroke: var(--ug-line);
+}
+.ug-d-pr-val {
+    stroke: var(--ug-accent);
+    stroke-linecap: round;
+    stroke-dasharray: 72 100;
+    animation: ug-d-pr-fill 4.4s ease-out infinite;
+}
+@keyframes ug-d-pr-fill {
+    0%,
+    6% {
+        stroke-dasharray: 0 100;
+        opacity: 0;
+    }
+    8% {
+        stroke-dasharray: 0 100;
+        opacity: 1;
+    }
+    40%,
+    88% {
+        stroke-dasharray: 72 100;
+        opacity: 1;
+    }
+    100% {
+        stroke-dasharray: 72 100;
+        opacity: 0;
+    }
+}
+.ug-d-pr-num {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+}
+.ug-d-pr-num b {
+    --ug-d-pn: 72;
+    font-size: 19px;
+    line-height: 1.1;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    animation: ug-d-pr-count 4.4s ease-out infinite;
+}
+.ug-d-pr-num b::after {
+    counter-reset: ug-d-pc var(--ug-d-pn);
+    content: counter(ug-d-pc) '%';
+}
+.ug-d-pr-num span {
+    font-size: 7px;
+    font-weight: 600;
+    color: var(--ug-text-soft);
+}
+@keyframes ug-d-pr-count {
+    0%,
+    8% {
+        --ug-d-pn: 0;
+    }
+    40%,
+    100% {
+        --ug-d-pn: 72;
+    }
+}
+
+/* 증감 표시 — 배지가 차례로 톡 나타나고 화살표가 살짝 움직인다 */
+.ug-d-td {
+    position: absolute;
+    inset: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.ug-d-td-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 7px;
+    border-radius: 7px;
+    background: var(--ug-row);
+}
+.ug-d-td-label {
+    flex: 1;
+    font-size: 7.5px;
+    font-weight: 600;
+    color: var(--ug-text-soft);
+    white-space: nowrap;
+}
+.ug-d-td-val {
+    font-size: 10px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+.ug-d-td-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    min-width: 34px;
+    padding: 1px 5px 1px 3px;
+    border-radius: 8px;
+    font-size: 7.5px;
+    font-weight: 700;
+    animation: ug-d-td-pop 4.4s ease-out infinite;
+    animation-delay: calc(var(--i, 0) * 0.25s - 4.4s);
+}
+.ug-d-td-pill.up {
+    background: var(--ug-green);
+    color: #15803d;
+}
+.ug-d-td-pill.down {
+    background: var(--ug-pink);
+    color: #b91c1c;
+}
+.ug-d-td-pill.flat {
+    background: var(--ug-line);
+    color: var(--ug-text-soft);
+}
+.dark .ug-root .ug-d-td-pill.up {
+    color: #86efac;
+}
+.dark .ug-root .ug-d-td-pill.down {
+    color: #fca5a5;
+}
+.ug-d-td-pill.up svg {
+    animation: ug-d-td-up 2.2s ease-in-out infinite;
+}
+.ug-d-td-pill.down svg {
+    animation: ug-d-td-down 2.2s ease-in-out infinite;
+}
+@keyframes ug-d-td-pop {
+    0%,
+    10% {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+    22%,
+    88% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    96%,
+    100% {
+        opacity: 0;
+        transform: scale(1);
+    }
+}
+@keyframes ug-d-td-up {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-1.5px);
+    }
+}
+@keyframes ug-d-td-down {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(1.5px);
+    }
+}
+
+/* ───────── 새로 추가: 지도 · 공간 ───────── */
+
+/* 바탕 지도 — 여섯 구역 */
+.ug-d-reg {
+    fill: var(--ug-row);
+    stroke: var(--ug-line-strong);
+    stroke-width: 1;
+    stroke-linejoin: round;
+}
+
+/* 단계구분도 — 구역이 차례로 칠해진다 */
+.ug-d-reg-ch {
+    fill: var(--ug-accent);
+    fill-opacity: var(--o);
+    stroke: var(--ug-screen);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    animation: ug-d-m-fade 4.4s ease-out infinite;
+    animation-delay: calc(var(--i, 0) * 0.15s - 4.4s);
+}
+@keyframes ug-d-m-fade {
+    0%,
+    6% {
+        fill-opacity: 0.08;
+    }
+    32%,
+    86% {
+        fill-opacity: var(--o);
+    }
+    100% {
+        fill-opacity: 0.08;
+    }
+}
+
+/* 점 지도 — 점이 톡톡 찍힌다 */
+.ug-d-mdot {
+    fill: var(--ug-accent);
+    fill-opacity: 0.85;
+    stroke: var(--ug-screen);
+    stroke-width: 0.8;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ug-d-m-pop 4.4s ease-out infinite;
+    animation-delay: calc(var(--i, 0) * 0.2s - 4.4s);
+}
+@keyframes ug-d-m-pop {
+    0%,
+    8% {
+        transform: scale(0);
+    }
+    20%,
+    88% {
+        transform: scale(1);
+    }
+    100% {
+        transform: scale(0);
+    }
+}
+
+/* 마커 묶음 — 숫자 원이 풀려 낱개 점이 된다 (확대하는 모습) */
+.ug-d-cl-big {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ug-d-cl-big 4.6s ease-in-out infinite;
+}
+.ug-d-cl-text {
+    fill: var(--ug-screen);
+    font-size: 9px;
+    font-weight: 800;
+    text-anchor: middle;
+}
+.ug-d-cl-dots {
+    opacity: 0;
+    animation: ug-d-cl-dots 4.6s ease-in-out infinite;
+}
+.ug-d-cl-dot {
+    fill: var(--ug-accent);
+    stroke: var(--ug-screen);
+    stroke-width: 0.8;
+}
+@keyframes ug-d-cl-big {
+    0%,
+    30% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    42%,
+    70% {
+        opacity: 0;
+        transform: scale(1.7);
+    }
+    82%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+@keyframes ug-d-cl-dots {
+    0%,
+    34% {
+        opacity: 0;
+    }
+    46%,
+    66% {
+        opacity: 1;
+    }
+    78%,
+    100% {
+        opacity: 0;
+    }
+}
+
+/* 크기 원 지도 — 원이 값만큼 커진다 */
+.ug-d-ps {
+    fill: var(--ug-accent);
+    fill-opacity: 0.35;
+    stroke: var(--ug-accent);
+    stroke-width: 1.5;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ug-d-ps-in 4.4s ease-out infinite;
+    animation-delay: calc(var(--i, 0) * 0.15s - 4.4s);
+}
+.ug-d-ps-key {
+    fill: none;
+    stroke: var(--ug-line-strong);
+    stroke-width: 1;
+}
+@keyframes ug-d-ps-in {
+    0%,
+    8% {
+        transform: scale(0);
+    }
+    30%,
+    86% {
+        transform: scale(1);
+    }
+    100% {
+        transform: scale(0);
+    }
+}
+
+/* 이동 화살표 지도 — 점선이 도착지 쪽으로 흘러간다 */
+.ug-d-flow {
+    fill: none;
+    stroke: var(--ug-accent);
+    stroke-linecap: round;
+    stroke-dasharray: 5 3;
+    animation: ug-d-flow 3s linear infinite;
+}
+.ug-d-flow-head {
+    fill: var(--ug-accent);
+}
+.ug-d-flow-from {
+    fill: var(--ug-accent);
+    stroke: var(--ug-screen);
+    stroke-width: 1;
+}
+@keyframes ug-d-flow {
+    from {
+        stroke-dashoffset: 16;
+    }
+    to {
+        stroke-dashoffset: 0;
     }
 }

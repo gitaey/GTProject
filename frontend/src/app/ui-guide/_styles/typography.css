@@ -659,3 +659,868 @@
         background-size: 0% 100%;
     }
 }
+
+/* ───────── 추가: 글꼴 ───────── */
+
+/* 숫자 폭 맞춤 — 두 칸을 비교하고 훑는 띠가 내려간다 */
+.ug-t-tn-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+.ug-t-tn-box {
+    position: relative;
+    width: 84px;
+    padding: 6px 8px;
+    box-sizing: border-box;
+    border: 1.5px solid var(--ug-line);
+    border-radius: 10px;
+    background: var(--ug-screen);
+    overflow: hidden;
+}
+.ug-t-tn-row {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin: 0;
+    height: 22px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ug-text);
+}
+.ug-t-tn-row i {
+    display: inline-block;
+    width: 8px;
+    font-style: normal;
+    text-align: center;
+}
+.ug-t-tn-col.prop .ug-t-tn-row i.w1 {
+    width: 4px;
+}
+.ug-t-tn-row i.c {
+    width: 3px;
+}
+.ug-t-tn-col.tab .ug-t-tn-box {
+    border-color: var(--accent-border);
+}
+.ug-t-tn-scan {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 6px;
+    height: 22px;
+    background: var(--ug-accent-soft);
+    opacity: 0;
+    animation: ug-t-tn-scan 3.6s ease-in-out infinite;
+}
+@keyframes ug-t-tn-scan {
+    0%,
+    8% {
+        transform: translateY(0);
+        opacity: 0;
+    }
+    18% {
+        opacity: 0.9;
+    }
+    70% {
+        transform: translateY(44px);
+        opacity: 0.9;
+    }
+    82%,
+    100% {
+        transform: translateY(44px);
+        opacity: 0;
+    }
+}
+
+/* 글꼴 바뀜 — 빈칸 → 임시 글꼴 → 진짜 글꼴 */
+.ug-t-fl-text {
+    display: block;
+    width: 110px;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--ug-text);
+    animation: ug-t-fl-font 4.5s step-end infinite;
+}
+@keyframes ug-t-fl-font {
+    0%,
+    14% {
+        color: transparent;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 11px;
+        font-weight: 400;
+    }
+    15%,
+    49% {
+        color: var(--ug-text);
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 11px;
+        font-weight: 400;
+    }
+    50%,
+    100% {
+        color: var(--ug-text);
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        font-size: 13px;
+        font-weight: 800;
+    }
+}
+.ug-t-fl-btn {
+    align-self: flex-start;
+    margin-top: 2px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: var(--ug-accent);
+    color: #fff;
+    font-size: 8px;
+    font-weight: 700;
+}
+.ug-t-fl-steps {
+    display: flex;
+    gap: 4px;
+    margin-top: 5px;
+}
+.ug-t-fl-steps span {
+    padding: 2px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--ug-line);
+    background: var(--ug-row);
+    color: var(--ug-text-soft);
+    font-size: 6.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.ug-t-fl-steps .c {
+    background: var(--ug-accent-soft);
+    border-color: var(--accent-border);
+    color: var(--ug-text);
+}
+.ug-t-fl-steps .a {
+    animation: ug-t-fl-a 4.5s step-end infinite;
+}
+.ug-t-fl-steps .b {
+    animation: ug-t-fl-b 4.5s step-end infinite;
+}
+.ug-t-fl-steps .c {
+    animation: ug-t-fl-c 4.5s step-end infinite;
+}
+@keyframes ug-t-fl-a {
+    0%,
+    14% {
+        background: var(--ug-accent-soft);
+        border-color: var(--accent-border);
+        color: var(--ug-text);
+    }
+    15%,
+    100% {
+        background: var(--ug-row);
+        border-color: var(--ug-line);
+        color: var(--ug-text-soft);
+    }
+}
+@keyframes ug-t-fl-b {
+    0%,
+    14% {
+        background: var(--ug-row);
+        border-color: var(--ug-line);
+        color: var(--ug-text-soft);
+    }
+    15%,
+    49% {
+        background: var(--ug-accent-soft);
+        border-color: var(--accent-border);
+        color: var(--ug-text);
+    }
+    50%,
+    100% {
+        background: var(--ug-row);
+        border-color: var(--ug-line);
+        color: var(--ug-text-soft);
+    }
+}
+@keyframes ug-t-fl-c {
+    0%,
+    49% {
+        background: var(--ug-row);
+        border-color: var(--ug-line);
+        color: var(--ug-text-soft);
+    }
+    50%,
+    100% {
+        background: var(--ug-accent-soft);
+        border-color: var(--accent-border);
+        color: var(--ug-text);
+    }
+}
+
+/* ───────── 추가: 글 배치 ───────── */
+
+/* 제목·본문 위계 — 단계가 차례로 짚인다 */
+.ug-t-hi-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 3px 6px;
+    border-radius: 7px;
+    animation: ug-t-hi-on 4.5s step-end infinite;
+    animation-delay: calc(-4.5s + var(--i, 0) * 1.5s);
+}
+.ug-t-hi-row .h1 {
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+.ug-t-hi-row .h2 {
+    font-size: 9.5px;
+    font-weight: 700;
+}
+.ug-t-hi-row .h3 {
+    font-size: 7.5px;
+    font-weight: 400;
+    color: var(--ug-text-soft);
+}
+.ug-t-hi-tag {
+    flex: none;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--ug-line);
+    color: var(--ug-text-soft);
+    font-size: 7px;
+    font-style: normal;
+    font-weight: 800;
+    line-height: 11px;
+    text-align: center;
+}
+@keyframes ug-t-hi-on {
+    0%,
+    32% {
+        background: var(--ug-accent-soft);
+    }
+    33%,
+    100% {
+        background: transparent;
+    }
+}
+
+/* 줄 길이 고르게 — 같은 너비에서 기본은 끝 줄에 한 단어, balance 는 고르게.
+   너비가 바뀌면 줄바꿈이 같아지는 구간이 있어 너비는 고정하고, 두 상자를 번갈아 강조한다 */
+.ug-t-wb-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: 98px;
+}
+.ug-t-wb-box {
+    width: 98px;
+    margin: 0;
+    box-sizing: border-box;
+    padding: 6px 7px;
+    border: 1.5px solid var(--ug-line);
+    border-radius: 8px;
+    background: var(--ug-screen);
+    font-size: 9.5px;
+    font-weight: 800;
+    line-height: 1.35;
+    color: var(--ug-text);
+}
+.ug-t-wb-box.plain {
+    text-wrap: wrap;
+    animation: ug-t-wb-plain 4s ease-in-out infinite;
+}
+.ug-t-wb-box.bal {
+    text-wrap: balance;
+    border-color: var(--ug-accent);
+    animation: ug-t-wb-bal 4s ease-in-out infinite;
+}
+.ug-t-wb-box em {
+    font-style: normal;
+    border-radius: 3px;
+    animation: ug-t-wb-orphan 4s ease-in-out infinite;
+}
+@keyframes ug-t-wb-plain {
+    0%, 45% { border-color: var(--ug-danger); }
+    55%, 100% { border-color: var(--ug-line); }
+}
+@keyframes ug-t-wb-bal {
+    0%, 45% { border-color: var(--ug-line); }
+    55%, 100% { border-color: var(--ug-accent); }
+}
+@keyframes ug-t-wb-orphan {
+    0%, 45% { background: color-mix(in srgb, var(--ug-danger) 22%, transparent); }
+    55%, 100% { background: transparent; }
+}
+
+/* 한 줄 길이 — 글 상자 너비가 알맞음 → 긺 → 알맞음 → 짧음 */
+.ug-t-me-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 96px;
+    animation: ug-t-me-w 6s ease-in-out infinite;
+}
+.ug-t-me-box .ug-line.last {
+    width: 55%;
+}
+.ug-t-me-ruler {
+    display: block;
+    height: 5px;
+    margin-top: 2px;
+    border: 1.5px solid var(--ug-accent);
+    border-top: 0;
+}
+@keyframes ug-t-me-w {
+    0%,
+    14% {
+        width: 96px;
+    }
+    26%,
+    38% {
+        width: 170px;
+    }
+    50%,
+    60% {
+        width: 96px;
+    }
+    74%,
+    88% {
+        width: 44px;
+    }
+    100% {
+        width: 96px;
+    }
+}
+.ug-t-me-chips {
+    display: flex;
+    gap: 4px;
+    margin-top: 6px;
+}
+.ug-t-me-chip {
+    padding: 2px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--ug-line);
+    background: var(--ug-row);
+    color: var(--ug-text-soft);
+    font-size: 6.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.ug-t-me-chip.ok {
+    background: var(--ug-accent-soft);
+    border-color: var(--accent-border);
+    color: var(--ug-text);
+    animation: ug-t-me-ok 6s step-end infinite;
+}
+.ug-t-me-chip.short {
+    animation: ug-t-me-short 6s step-end infinite;
+}
+.ug-t-me-chip.long {
+    animation: ug-t-me-long 6s step-end infinite;
+}
+@keyframes ug-t-me-ok {
+    0%,
+    24% {
+        background: var(--ug-accent-soft);
+        border-color: var(--accent-border);
+        color: var(--ug-text);
+    }
+    25%,
+    49% {
+        background: var(--ug-row);
+        border-color: var(--ug-line);
+        color: var(--ug-text-soft);
+    }
+    50%,
+    61% {
+        background: var(--ug-accent-soft);
+        border-color: var(--accent-border);
+        color: var(--ug-text);
+    }
+    62%,
+    99% {
+        background: var(--ug-row);
+        border-color: var(--ug-line);
+        color: var(--ug-text-soft);
+    }
+    100% {
+        background: var(--ug-accent-soft);
+        border-color: var(--accent-border);
+        color: var(--ug-text);
+    }
+}
+@keyframes ug-t-me-long {
+    0%,
+    24% {
+        background: var(--ug-row);
+        border-color: var(--ug-line);
+        color: var(--ug-text-soft);
+    }
+    25%,
+    49% {
+        background: var(--ug-pink);
+        border-color: var(--ug-danger);
+        color: var(--ug-text);
+    }
+    50%,
+    100% {
+        background: var(--ug-row);
+        border-color: var(--ug-line);
+        color: var(--ug-text-soft);
+    }
+}
+@keyframes ug-t-me-short {
+    0%,
+    61% {
+        background: var(--ug-row);
+        border-color: var(--ug-line);
+        color: var(--ug-text-soft);
+    }
+    62%,
+    99% {
+        background: var(--ug-yellow);
+        border-color: var(--ug-sun);
+        color: var(--ug-text);
+    }
+    100% {
+        background: var(--ug-row);
+        border-color: var(--ug-line);
+        color: var(--ug-text-soft);
+    }
+}
+
+/* 화면 따라 커지는 글자 — 창 너비에 맞춰 글자가 큰다 */
+.ug-t-fc-frame {
+    box-sizing: border-box;
+    width: 140px;
+    height: 84px;
+    padding: 8px;
+    border: 1.5px solid var(--ug-line-strong);
+    border-radius: 8px;
+    background: var(--ug-screen);
+    container-type: inline-size;
+    overflow: hidden;
+    animation: ug-t-fc-w 5s ease-in-out infinite;
+}
+.ug-t-fc-frame b {
+    display: block;
+    margin-bottom: 6px;
+    font-size: clamp(8px, 9cqw, 17px);
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--ug-text);
+}
+.ug-t-fc-frame .ug-line {
+    display: block;
+    margin-bottom: 4px;
+}
+.ug-t-fc-frame .ug-line.short {
+    width: 55%;
+}
+@keyframes ug-t-fc-w {
+    0%,
+    10% {
+        width: 70px;
+    }
+    50%,
+    62% {
+        width: 190px;
+    }
+    100% {
+        width: 70px;
+    }
+}
+
+/* rem · em — 부모 글자 크기가 커지면 em 만 따라간다 */
+.ug-t-re-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+.ug-t-re-parent {
+    box-sizing: border-box;
+    width: 92px;
+    height: 80px;
+    padding: 6px 8px;
+    border: 1.5px solid var(--ug-line);
+    border-radius: 10px;
+    background: var(--ug-screen);
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 3px;
+    animation: ug-t-re-fs 4s ease-in-out infinite;
+}
+.ug-t-re-parent b {
+    font-size: 1em;
+    line-height: 1;
+    color: var(--ug-text);
+}
+.ug-t-re-sq {
+    display: block;
+    border-radius: 4px;
+    background: var(--ug-accent);
+}
+.ug-t-re-sq.em {
+    width: 2em;
+    height: 1em;
+}
+.ug-t-re-sq.rem {
+    width: 1.5rem;
+    height: 1em;
+    background: var(--ug-sun);
+}
+@keyframes ug-t-re-fs {
+    0%,
+    10% {
+        font-size: 10px;
+    }
+    50%,
+    62% {
+        font-size: 20px;
+    }
+    100% {
+        font-size: 10px;
+    }
+}
+
+/* 첫 글자 크게 */
+.ug-t-dc {
+    position: absolute;
+    inset: 10px;
+}
+.ug-t-dc p {
+    margin: 0;
+    font-size: 7.5px;
+    line-height: 1.55;
+    word-break: keep-all;
+    color: var(--ug-text-soft);
+}
+.ug-t-dc-cap {
+    float: left;
+    margin: 1px 4px 0 0;
+    font-size: 30px;
+    font-weight: 900;
+    line-height: 0.9;
+    color: var(--ug-accent);
+    transform-origin: 0 0;
+    animation: ug-t-dc-pop 4s ease-out infinite;
+}
+@keyframes ug-t-dc-pop {
+    0% {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+    12%,
+    88% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+}
+
+/* ───────── 추가: 글자 효과 ───────── */
+
+/* 글자 그림자 */
+.ug-t-sh-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 6px;
+}
+.ug-t-sh {
+    font-size: 17px;
+    font-weight: 900;
+    line-height: 1.2;
+    color: var(--ug-text);
+}
+.ug-t-sh.soft {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    animation: ug-t-sh-soft 3.6s ease-in-out infinite;
+}
+.ug-t-sh.hard {
+    text-shadow: 1px 1px 0 var(--ug-accent);
+    animation: ug-t-sh-hard 3.6s ease-in-out infinite;
+}
+.ug-t-sh.emboss {
+    color: var(--ug-line-strong);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8), 0 -1px 0 rgba(0, 0, 0, 0.3);
+    animation: ug-t-sh-emboss 3.6s ease-in-out infinite;
+}
+@keyframes ug-t-sh-soft {
+    0%,
+    100% {
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+    50% {
+        text-shadow: 0 5px 8px rgba(0, 0, 0, 0.35);
+    }
+}
+@keyframes ug-t-sh-hard {
+    0%,
+    100% {
+        text-shadow: 1px 1px 0 var(--ug-accent);
+    }
+    50% {
+        text-shadow: 4px 4px 0 var(--ug-accent);
+    }
+}
+@keyframes ug-t-sh-emboss {
+    0%,
+    100% {
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8), 0 -1px 0 rgba(0, 0, 0, 0.3);
+    }
+    50% {
+        text-shadow: 0 2px 0 rgba(255, 255, 255, 0.9), 0 -2px 0 rgba(0, 0, 0, 0.35);
+    }
+}
+
+/* 글자 섞였다 맞춰짐 — 글자마다 기호 3개가 번갈아 보이다 진짜 글자가 나온다 */
+.ug-t-scr {
+    display: flex;
+    font-family: ui-monospace, 'SFMono-Regular', Consolas, 'Courier New', monospace;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--ug-text);
+}
+.ug-t-scr-ch {
+    position: relative;
+    display: inline-block;
+    width: 0.62em;
+    height: 1.25em;
+    text-align: center;
+}
+.ug-t-scr-ch b {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    font-weight: inherit;
+    animation-duration: 4s;
+    animation-iteration-count: infinite;
+    animation-timing-function: step-end;
+    animation-delay: calc(-4s + var(--i, 0) * 0.25s);
+}
+.ug-t-scr-ch .g {
+    opacity: 0;
+    color: var(--ug-accent);
+}
+.ug-t-scr-ch .real {
+    animation-name: ug-t-scr-real;
+}
+.ug-t-scr-ch .g0 {
+    animation-name: ug-t-scr-g0;
+}
+.ug-t-scr-ch .g1 {
+    animation-name: ug-t-scr-g1;
+}
+.ug-t-scr-ch .g2 {
+    animation-name: ug-t-scr-g2;
+}
+@keyframes ug-t-scr-real {
+    0% {
+        opacity: 1;
+    }
+    6% {
+        opacity: 0;
+    }
+    42%,
+    100% {
+        opacity: 1;
+    }
+}
+@keyframes ug-t-scr-g0 {
+    0% {
+        opacity: 0;
+    }
+    6% {
+        opacity: 1;
+    }
+    12% {
+        opacity: 0;
+    }
+    24% {
+        opacity: 1;
+    }
+    30%,
+    100% {
+        opacity: 0;
+    }
+}
+@keyframes ug-t-scr-g1 {
+    0% {
+        opacity: 0;
+    }
+    12% {
+        opacity: 1;
+    }
+    18% {
+        opacity: 0;
+    }
+    30% {
+        opacity: 1;
+    }
+    36%,
+    100% {
+        opacity: 0;
+    }
+}
+@keyframes ug-t-scr-g2 {
+    0% {
+        opacity: 0;
+    }
+    18% {
+        opacity: 1;
+    }
+    24% {
+        opacity: 0;
+    }
+    36% {
+        opacity: 1;
+    }
+    42%,
+    100% {
+        opacity: 0;
+    }
+}
+
+/* 글자별 등장 */
+.ug-t-spl {
+    display: flex;
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1.15;
+    color: var(--ug-text);
+}
+.ug-t-spl.ko {
+    font-size: 20px;
+    color: var(--ug-accent);
+}
+.ug-t-spl-ch {
+    display: inline-block;
+    animation: ug-t-spl 4s cubic-bezier(0.2, 0.8, 0.3, 1) infinite;
+    animation-delay: calc(-4s + var(--i, 0) * 0.1s);
+}
+@keyframes ug-t-spl {
+    0% {
+        opacity: 0;
+        transform: translateY(14px) rotate(8deg);
+    }
+    14%,
+    80% {
+        opacity: 1;
+        transform: translateY(0) rotate(0);
+    }
+    92%,
+    100% {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+}
+
+/* 글리치 — 가끔 짧게만 튄다 */
+.ug-t-gl {
+    position: relative;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    color: var(--ug-text);
+    animation: ug-t-gl-main 3s steps(1) infinite;
+}
+.ug-t-gl::before,
+.ug-t-gl::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+}
+.ug-t-gl::before {
+    color: #06b6d4;
+    transform: translate(-1.5px, 0);
+    clip-path: inset(0 0 55% 0);
+    animation: ug-t-gl-a 3s steps(1) infinite;
+}
+.ug-t-gl::after {
+    color: #ec4899;
+    transform: translate(1.5px, 0);
+    clip-path: inset(55% 0 0 0);
+    animation: ug-t-gl-b 3s steps(1) infinite;
+}
+@keyframes ug-t-gl-main {
+    0%,
+    70% {
+        transform: translate(0, 0);
+    }
+    72% {
+        transform: translate(2px, 0);
+    }
+    74% {
+        transform: translate(-2px, 1px);
+    }
+    76%,
+    100% {
+        transform: translate(0, 0);
+    }
+}
+@keyframes ug-t-gl-a {
+    0%,
+    70% {
+        transform: translate(-1.5px, 0);
+        clip-path: inset(0 0 55% 0);
+    }
+    72% {
+        transform: translate(-6px, 1px);
+        clip-path: inset(15% 0 45% 0);
+    }
+    74% {
+        transform: translate(5px, -1px);
+        clip-path: inset(40% 0 20% 0);
+    }
+    76% {
+        transform: translate(-3px, 0);
+        clip-path: inset(0 0 70% 0);
+    }
+    78%,
+    100% {
+        transform: translate(-1.5px, 0);
+        clip-path: inset(0 0 55% 0);
+    }
+}
+@keyframes ug-t-gl-b {
+    0%,
+    70% {
+        transform: translate(1.5px, 0);
+        clip-path: inset(55% 0 0 0);
+    }
+    72% {
+        transform: translate(6px, -1px);
+        clip-path: inset(50% 0 10% 0);
+    }
+    74% {
+        transform: translate(-5px, 1px);
+        clip-path: inset(10% 0 55% 0);
+    }
+    76% {
+        transform: translate(3px, 0);
+        clip-path: inset(70% 0 0 0);
+    }
+    78%,
+    100% {
+        transform: translate(1.5px, 0);
+        clip-path: inset(55% 0 0 0);
+    }
+}

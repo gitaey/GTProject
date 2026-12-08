@@ -57,7 +57,7 @@ export const CATEGORY_INFO: Record<GuideCategory, GuideCategoryInfo> = {
         badge: '움직임',
         headline: ['같은 움직임인데', '이름이 다 달라요'],
         desc: '스크롤할 때, 화면이 바뀔 때, 누르거나 기다릴 때 생기는 움직임의 이름이에요. 타일을 누르면 설명과 코드가 나와요.',
-        groups: ['스크롤', '등장 · 전환', '반응', '로딩'],
+        groups: ['스크롤', '등장 · 전환', '반응', '로딩', '속도 · 곡선'],
     },
     components: {
         key: 'components',
@@ -102,7 +102,7 @@ export const CATEGORY_INFO: Record<GuideCategory, GuideCategoryInfo> = {
         badge: '데이터',
         headline: ['숫자를 보여 주는 방법에도', '정해진 이름이 있어요'],
         desc: '차트 · 표 · 숫자 카드처럼 데이터를 한눈에 보이게 하는 방법의 이름이에요.',
-        groups: ['차트', '표', '숫자 요약'],
+        groups: ['차트', '표', '숫자 요약', '지도 · 공간'],
     },
     typography: {
         key: 'typography',

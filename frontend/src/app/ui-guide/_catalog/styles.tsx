@@ -1,4 +1,4 @@
-import { Moon, Plus, Power, Sun } from 'lucide-react'
+import { ArrowRight, Moon, Plus, Power, Sun } from 'lucide-react'
 import type { GuideEntry } from '../types'
 
 /* ── 미리보기 조각 ── */
@@ -23,6 +23,8 @@ function DarkLayer({ mode }: DarkLayerProps) {
         </div>
     )
 }
+
+const PIXEL_HEART: string[] = ['01100110', '11111111', '11111111', '11111111', '01111110', '00111100', '00011000']
 
 /* ── 용어 목록 ── */
 
@@ -419,6 +421,426 @@ body { background: var(--bg); color: var(--text); }
             <div className="ug-s-bg ug-s-gtxt">
                 <div className="ug-s-gtxt-big">디자인</div>
                 <div className="ug-line" style={{ width: 90 }} />
+            </div>
+        ),
+    },
+    /* ───── 스타일 (추가) ───── */
+    {
+        id: 'style-minimal',
+        group: '스타일',
+        name: '미니멀',
+        en: 'Minimal',
+        aka: ['Minimalism', '여백 디자인', '덜어내기'],
+        summary: '꼭 필요한 것만 남기고 나머지는 비워 두는 스타일이에요. 넓은 여백과 얇은 선, 한두 가지 색이 전부예요.',
+        when: '포트폴리오·브랜드 소개처럼 내용 하나하나를 또렷하게 보여 주고 싶을 때.',
+        tip: '비어 있다고 아무렇게나 두면 안 돼요. 여백의 크기를 일정한 규칙(8px 단위 등)으로 맞춰야 깔끔해 보여요.',
+        code: `.page { padding: 96px 24px; background: #fff; color: #111; }
+.title { font-size: 28px; font-weight: 500; letter-spacing: -0.02em; }
+.rule { width: 32px; height: 1px; background: #111; margin: 24px 0; }
+.link { color: #111; border-bottom: 1px solid #111; }`,
+        preview: (
+            <div className="ug-s-bg ug-s-min">
+                <div className="ug-s-min-title">Studio</div>
+                <div className="ug-s-min-rule" />
+                <div className="ug-line" style={{ width: 80 }} />
+                <div className="ug-line" style={{ width: 52 }} />
+                <div className="ug-s-min-link">
+                    더 보기 <ArrowRight size={9} />
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'style-swiss',
+        group: '스타일',
+        name: '스위스 스타일 (그리드)',
+        en: 'Swiss style / Grid',
+        aka: ['International Typographic Style', '그리드 디자인', '스위스 디자인'],
+        summary: '보이지 않는 칸(그리드)에 글과 도형을 딱딱 맞춰 놓는 스타일이에요. 큰 글자와 한 가지 강조색이 특징이에요.',
+        when: '정보가 많아도 질서 있게 보여야 하는 포스터·문서·대시보드.',
+        tip: '그리드 칸 수(12칸 등)와 간격을 먼저 정하고, 모든 요소를 그 칸에 맞추면 돼요.',
+        code: `.grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: 16px;
+}
+.headline { grid-column: 1 / span 8; font-size: 64px; font-weight: 700; }
+.note { grid-column: 9 / span 4; }
+.mark { background: #e11d48; aspect-ratio: 1; }`,
+        preview: (
+            <div className="ug-s-bg ug-s-swiss">
+                <div className="ug-s-swiss-big">Aa</div>
+                <div className="ug-s-swiss-mark" />
+                <div className="ug-s-swiss-lines">
+                    <div className="ug-line strong" style={{ width: 100 }} />
+                    <div className="ug-line" style={{ width: 66 }} />
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'style-memphis',
+        group: '스타일',
+        name: '멤피스 스타일',
+        en: 'Memphis design',
+        aka: ['멤피스', '80년대 팝 스타일'],
+        summary: '알록달록한 도형, 물결선, 점 무늬를 아무렇게나 흩뿌린 듯한 80년대 풍 스타일이에요. 굵은 검은 테두리가 어울려요.',
+        when: '재미있고 발랄한 이벤트 페이지·어린이·패션 브랜드.',
+        tip: '색과 도형을 너무 많이 쓰면 정신없어요. 장식은 가장자리에 두고 글은 깨끗한 면 위에 놓으세요.',
+        code: `.memphis { background: #fde68a; }
+.card {
+  background: #fff;
+  border: 3px solid #111;
+  box-shadow: 6px 6px 0 #ec4899;
+}
+.triangle {
+  border-left: 14px solid transparent;
+  border-right: 14px solid transparent;
+  border-bottom: 24px solid #14b8a6;
+}
+.dots { background: radial-gradient(#111 1.5px, transparent 2px) 0 0 / 8px 8px; }`,
+        preview: (
+            <div className="ug-s-bg ug-s-memp">
+                <span className="ug-s-memp-tri" />
+                <span className="ug-s-memp-ring" />
+                <span className="ug-s-memp-dots" />
+                <svg className="ug-s-memp-wave" viewBox="0 0 60 12" width="60" height="12" aria-hidden="true">
+                    <path d="M2 6 Q9 -1 16 6 T30 6 T44 6 T58 6" fill="none" stroke="#111" strokeWidth="2.5" />
+                </svg>
+                <div className="ug-s-memp-card">WOW!</div>
+            </div>
+        ),
+    },
+    {
+        id: 'style-cyberpunk-neon',
+        group: '스타일',
+        name: '사이버펑크 네온',
+        en: 'Cyberpunk neon',
+        aka: ['Cyberpunk', '네온 시티', '글리치 스타일'],
+        summary: '어두운 밤 도시에 분홍·청록 네온 불빛이 번지는 미래 풍 스타일이에요. 글자가 가끔 지직거리는 글리치 효과를 써요.',
+        when: '게임·음악·기술 행사처럼 강하고 미래적인 인상을 주고 싶을 때.',
+        tip: '네온은 어두운 배경에서만 살아요. 글리치는 아주 잠깐만 보여야 눈이 안 아파요. 미리보기의 지직거림은 한 바퀴 중 짧은 순간에만 나와요.',
+        code: `.cyber { background: #0a0618; color: #22d3ee; }
+.title {
+  font-weight: 800;
+  text-shadow: 2px 0 #f0abfc, -2px 0 #22d3ee, 0 0 12px #d946ef;
+}
+.glitch { animation: glitch 3s steps(1) infinite; }
+@keyframes glitch {
+  92% { transform: translate(-2px, 1px) skewX(8deg); }
+  96% { transform: translate(2px, -1px); }
+}`,
+        preview: (
+            <div className="ug-s-bg ug-s-cyb">
+                <div className="ug-s-cyb-grid" />
+                <div className="ug-s-cyb-title">NEON</div>
+                <div className="ug-s-cyb-sub">CITY 2077</div>
+                <div className="ug-s-cyb-bar" />
+            </div>
+        ),
+    },
+    {
+        id: 'style-aurora',
+        group: '스타일',
+        name: '오로라 배경',
+        en: 'Aurora background',
+        aka: ['Aurora UI', '오로라 그라데이션', '북극광 배경'],
+        summary: '어두운 밤하늘에 초록·보라 빛이 천천히 일렁이는 배경이에요. 흐릿한 색 덩어리를 겹쳐서 만들어요.',
+        when: '서비스 소개 첫 화면(히어로)이나 로그인 화면 뒤 배경으로 분위기를 낼 때.',
+        tip: '움직임이 크면 글자가 안 읽혀요. 아주 느리게, 글 뒤에는 어두운 막을 한 겹 깔아 주세요.',
+        code: `.aurora { position: relative; background: #070b1e; overflow: hidden; }
+.aurora::before {
+  content: '';
+  position: absolute; inset: -20%;
+  background:
+    radial-gradient(40% 50% at 30% 40%, #34d399aa, transparent),
+    radial-gradient(40% 50% at 70% 50%, #8b5cf6aa, transparent);
+  filter: blur(30px);
+  animation: drift 12s ease-in-out infinite alternate;
+}
+@keyframes drift { to { transform: translateX(10%) rotate(8deg); } }`,
+        preview: (
+            <div className="ug-s-bg ug-s-aur">
+                <span className="ug-s-aur-blob a" />
+                <span className="ug-s-aur-blob b" />
+                <span className="ug-s-aur-blob c" />
+                <span className="ug-s-aur-star" style={{ left: 30, top: 20 }} />
+                <span className="ug-s-aur-star" style={{ left: 120, top: 14 }} />
+                <span className="ug-s-aur-star" style={{ left: 180, top: 40 }} />
+                <div className="ug-s-aur-hill" />
+            </div>
+        ),
+    },
+    {
+        id: 'style-isometric',
+        group: '스타일',
+        name: '아이소메트릭',
+        en: 'Isometric',
+        aka: ['등각 투영', '아이소 스타일', '2.5D'],
+        summary: '위에서 비스듬히 내려다본 것처럼 입체 상자를 그리는 스타일이에요. 멀어져도 크기가 안 줄어서 블록 장난감 같아요.',
+        when: '서버·도시·물류 같은 구조를 설명하는 일러스트, 게임 화면.',
+        tip: '윗면·왼쪽·오른쪽 세 면의 밝기를 다르게 칠하면 입체로 보여요. 보통 윗면이 가장 밝아요.',
+        code: `.iso-wrap { transform: rotateX(60deg) rotateZ(-45deg); transform-style: preserve-3d; }
+.iso-cube { width: 60px; height: 60px; background: #3b82f6; }
+/* 또는 SVG: 마름모 윗면 + 두 옆면 */
+/* <polygon points="30,0 60,15 30,30 0,15" fill="#93c5fd"/> */`,
+        preview: (
+            <div className="ug-s-bg ug-s-iso">
+                <svg viewBox="0 0 220 160" width="220" height="160" aria-hidden="true">
+                    <polygon className="ug-s-iso-floor" points="110,98 158,122 110,146 62,122" />
+                    <g>
+                        <polygon fill="#60a5fa" points="110,86 134,100 110,114 86,100" />
+                        <polygon fill="#2563eb" points="86,100 110,114 110,138 86,124" />
+                        <polygon fill="#1d4ed8" points="110,114 134,100 134,124 110,138" />
+                    </g>
+                    <g className="ug-s-iso-top">
+                        <polygon fill="#fde68a" points="110,62 134,76 110,90 86,76" />
+                        <polygon fill="#f59e0b" points="86,76 110,90 110,114 86,100" />
+                        <polygon fill="#d97706" points="110,90 134,76 134,100 110,114" />
+                    </g>
+                </svg>
+            </div>
+        ),
+    },
+    {
+        id: 'style-pixel-art',
+        group: '스타일',
+        name: '픽셀 아트',
+        en: 'Pixel art',
+        aka: ['8비트 스타일', '도트 그래픽', 'Retro game'],
+        summary: '네모난 점(픽셀)을 하나하나 찍어서 그림을 만드는 옛날 게임 스타일이에요. 모서리가 계단처럼 보여요.',
+        when: '레트로 게임·이벤트·귀여운 캐릭터 느낌을 줄 때.',
+        tip: '이미지를 늘릴 때 image-rendering: pixelated를 주지 않으면 흐릿하게 뭉개져요.',
+        code: `.pixel-img { image-rendering: pixelated; }
+.pixel-btn {
+  font-family: monospace;
+  border: 0;
+  background: #ef4444;
+  color: #fff;
+  /* 둥근 모서리 대신 계단 모양 테두리 */
+  box-shadow: 0 -4px 0 0 #ef4444, 0 4px 0 0 #ef4444,
+    -4px 0 0 0 #ef4444, 4px 0 0 0 #ef4444;
+}
+.sprite { animation: hop .6s steps(2) infinite; }`,
+        preview: (
+            <div className="ug-s-bg ug-s-pix">
+                <svg
+                    className="ug-s-pix-heart"
+                    viewBox="0 0 8 7"
+                    width="56"
+                    height="49"
+                    shapeRendering="crispEdges"
+                    aria-hidden="true"
+                >
+                    {PIXEL_HEART.map((row, y) =>
+                        row
+                            .split('')
+                            .map((c, x) =>
+                                c === '1' ? (
+                                    <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill="#ef4444" />
+                                ) : null,
+                            ),
+                    )}
+                </svg>
+                <div className="ug-s-pix-btn">START</div>
+            </div>
+        ),
+    },
+    {
+        id: 'style-bauhaus',
+        group: '스타일',
+        name: '바우하우스',
+        en: 'Bauhaus',
+        aka: ['바우하우스 스타일', '기하학 도형 디자인'],
+        summary: '동그라미·네모·세모 같은 기본 도형과 빨강·파랑·노랑 세 가지 원색으로 만드는 스타일이에요.',
+        when: '단순하지만 힘 있는 포스터·표지·소개 화면.',
+        tip: '도형은 크게, 색은 세 가지 원색과 검정·크림색으로만 제한하면 바우하우스 느낌이 나요.',
+        code: `.bauhaus { background: #f2e8d5; }
+.circle   { width: 60px; height: 60px; border-radius: 50%; background: #d62d20; }
+.square   { width: 60px; height: 60px; background: #1f4e9c; }
+.triangle { width: 60px; height: 60px; background: #f2b705;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%); }`,
+        preview: (
+            <div className="ug-s-bg ug-s-bau">
+                <span className="ug-s-bau-circle" />
+                <span className="ug-s-bau-square" />
+                <span className="ug-s-bau-tri" />
+                <span className="ug-s-bau-bar" />
+            </div>
+        ),
+    },
+    /* ───── 효과 (추가) ───── */
+    {
+        id: 'style-elevation-levels',
+        group: '효과',
+        name: '그림자 높이 단계',
+        en: 'Elevation levels',
+        aka: ['Shadow scale', '엘리베이션', '그림자 단계표'],
+        summary: '그림자를 낮음·중간·높음처럼 몇 단계로 미리 정해 두는 방법이에요. 높이 뜬 것일수록 그림자가 크고 퍼져요.',
+        when: '카드는 낮게, 메뉴는 중간, 모달(팝업)은 높게처럼 겹치는 순서를 보여 줄 때.',
+        tip: '그림자 값을 변수(--shadow-1, --shadow-2 …)로 만들어 두면 화면마다 일정하게 쓸 수 있어요.',
+        code: `:root {
+  --shadow-1: 0 1px 2px rgba(0,0,0,.12);
+  --shadow-2: 0 4px 8px rgba(0,0,0,.14);
+  --shadow-3: 0 12px 24px rgba(0,0,0,.18);
+}
+.card { box-shadow: var(--shadow-1); }
+.menu { box-shadow: var(--shadow-2); }
+.modal { box-shadow: var(--shadow-3); }`,
+        preview: (
+            <div className="ug-s-bg ug-s-elev">
+                <div className="ug-s-elev-card l1" style={{ animationDelay: '0s' }}>
+                    <span className="ug-s-lbl">1</span>
+                </div>
+                <div className="ug-s-elev-card l2" style={{ animationDelay: '1.4s' }}>
+                    <span className="ug-s-lbl">2</span>
+                </div>
+                <div className="ug-s-elev-card l3" style={{ animationDelay: '2.8s' }}>
+                    <span className="ug-s-lbl">3</span>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'style-inner-shadow',
+        group: '효과',
+        name: '안쪽 그림자',
+        en: 'Inner shadow',
+        aka: ['Inset shadow', '오목 효과', 'box-shadow inset'],
+        summary: '상자 안쪽에 드리운 그림자예요. 표면이 쏙 들어간 것처럼 보여서 입력칸이나 스위치 홈에 잘 어울려요.',
+        when: '입력창·눌린 버튼·슬라이더 길처럼 "파인 곳"을 표현할 때.',
+        tip: 'inset 그림자는 바깥 그림자와 함께 쓸 수 있어요. 쉼표로 이어 쓰면 돼요.',
+        code: `.input {
+  background: #eef1f5;
+  border-radius: 8px;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.25);
+}
+.input:focus { box-shadow: inset 0 2px 5px rgba(0,0,0,.25), 0 0 0 2px #3b82f6; }`,
+        preview: (
+            <div className="ug-s-bg ug-s-insh">
+                <div className="ug-s-insh-well">
+                    <span className="ug-s-sub">검색어를 쓰세요</span>
+                </div>
+                <div className="ug-s-insh-track">
+                    <span className="ug-s-insh-knob" />
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'style-gradient-border',
+        group: '효과',
+        name: '그라데이션 테두리',
+        en: 'Gradient border',
+        aka: ['Rainbow border', '색 번지는 테두리'],
+        summary: '테두리 선이 한 가지 색이 아니라 여러 색으로 서서히 변하는 효과예요. 배경을 두 겹 깔아서 만들어요.',
+        when: '요금제의 추천 카드, 프로필 사진 테두리처럼 눈에 띄게 만들고 싶을 때.',
+        tip: 'border-image는 둥근 모서리와 같이 못 써요. 배경 두 겹(padding-box / border-box) 방법을 쓰세요.',
+        code: `.gradient-border {
+  border: 3px solid transparent;
+  border-radius: 14px;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(90deg, #6366f1, #ec4899, #f59e0b) border-box;
+}`,
+        preview: (
+            <div className="ug-s-bg ug-s-gbd">
+                <div className="ug-s-gbd-card">
+                    <span className="ug-s-lbl">추천 요금제</span>
+                    <div className="ug-line" style={{ width: '85%' }} />
+                    <div className="ug-line" style={{ width: '55%' }} />
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'style-pattern-bg',
+        group: '효과',
+        name: '무늬 배경 (점·격자)',
+        en: 'Pattern background',
+        aka: ['Dot grid', '도트 배경', '모눈 배경'],
+        summary: '이미지 파일 없이 CSS만으로 점이나 모눈 무늬를 깔아 주는 배경이에요. 가볍고 어떤 크기에도 맞아요.',
+        when: '노트·캔버스·에디터 화면처럼 칸 느낌이 필요한 배경, 심심한 빈 화면을 채울 때.',
+        tip: '무늬 색은 배경과 아주 조금만 다르게 하세요. 진하면 글이 안 읽혀요.',
+        code: `.dots {
+  background: radial-gradient(#cbd5e1 1px, transparent 1.5px) 0 0 / 12px 12px;
+}
+.grid {
+  background-image:
+    linear-gradient(#e2e8f0 1px, transparent 1px),
+    linear-gradient(90deg, #e2e8f0 1px, transparent 1px);
+  background-size: 16px 16px;
+}`,
+        preview: (
+            <div className="ug-s-bg ug-s-pat">
+                <div className="ug-s-pat-card">
+                    <span className="ug-s-lbl">모눈 노트</span>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'style-spotlight',
+        group: '효과',
+        name: '스포트라이트',
+        en: 'Spotlight / Cursor glow',
+        aka: ['커서 따라 빛', 'Radial glow hover', '손전등 효과'],
+        summary: '마우스가 있는 곳만 손전등으로 비추듯 은은하게 밝아지는 효과예요. 카드마다 빛이 따라 움직여요.',
+        when: '기능 소개 카드 모음, 어두운 배경의 랜딩 페이지.',
+        tip: '마우스 위치는 JS로 CSS 변수(--x, --y)에 담아 radial-gradient의 중심에 쓰면 돼요.',
+        code: `.card { position: relative; background: #111827; }
+.card::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(
+    120px circle at var(--x) var(--y),
+    rgba(255, 255, 255, 0.18), transparent 70%
+  );
+  pointer-events: none;
+}`,
+        preview: (
+            <div className="ug-s-bg ug-s-spot">
+                <div className="ug-s-spot-grid">
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                </div>
+                <div className="ug-s-spot-mover">
+                    <span className="ug-s-spot-light" />
+                    <div className="ug-cursor" style={{ left: 0, top: 0 }} />
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'style-shimmer-border',
+        group: '효과',
+        name: '빛이 도는 테두리',
+        en: 'Shimmer border',
+        aka: ['Border beam', '회전 테두리 빛', 'Conic gradient border'],
+        summary: '카드 테두리를 따라 밝은 빛 한 줄기가 빙글빙글 도는 효과예요. 큰 도형을 돌리고 안쪽을 덮어서 만들어요.',
+        when: '"새 기능", "프로" 같은 배지·카드를 은근히 반짝여 주목시킬 때.',
+        tip: '빛이 도는 영역은 overflow: hidden으로 잘라야 해요. 너무 빠르면 정신 사나우니 3~6초에 한 바퀴가 좋아요.',
+        code: `.shimmer { position: relative; overflow: hidden; border-radius: 12px; }
+.shimmer::before {
+  content: '';
+  position: absolute; inset: -50%;
+  background: conic-gradient(from 0deg, transparent 70%, #38bdf8, transparent);
+  animation: spin 4s linear infinite;
+}
+.shimmer > .body { position: absolute; inset: 2px; border-radius: 10px; background: #0f172a; }
+@keyframes spin { to { transform: rotate(360deg); } }`,
+        preview: (
+            <div className="ug-s-bg ug-s-shim">
+                <div className="ug-s-shim-ring">
+                    <div className="ug-s-shim-body">
+                        <span className="ug-s-lbl">PRO</span>
+                        <div className="ug-line" style={{ width: 60 }} />
+                    </div>
+                </div>
             </div>
         ),
     },

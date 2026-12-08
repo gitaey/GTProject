@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { Heart, Loader2, RefreshCw, Shirt } from 'lucide-react'
+import { ChevronDown, Heart, Loader2, RefreshCw, Shirt } from 'lucide-react'
 import type { GuideEntry } from '../types'
 
 /* ── 미리보기 조각 ── */
@@ -51,6 +51,27 @@ function TextLines({ widths }: TextLinesProps) {
 }
 
 const cursor = (cls: string) => <span className={`ug-cursor ${cls}`} />
+
+interface ConfettiPiece {
+    tone: string
+    x: number
+    y: number
+    r: number
+}
+
+/** 꽃가루 조각: 가운데에서 터져 나가는 끝 위치(x, y)와 회전(r) */
+const CONFETTI: ConfettiPiece[] = [
+    { tone: 'ug-bg-peach', x: -60, y: -34, r: 120 },
+    { tone: 'ug-bg-accent', x: -36, y: -50, r: -80 },
+    { tone: 'ug-bg-yellow', x: -12, y: -42, r: 200 },
+    { tone: 'ug-bg-pink', x: 16, y: -52, r: 60 },
+    { tone: 'ug-bg-green', x: 40, y: -38, r: -140 },
+    { tone: 'ug-bg-lavender', x: 62, y: -22, r: 90 },
+    { tone: 'ug-bg-accent', x: -56, y: -6, r: 40 },
+    { tone: 'ug-bg-sky', x: 58, y: 0, r: -60 },
+    { tone: 'ug-bg-yellow', x: -30, y: -20, r: 160 },
+    { tone: 'ug-bg-pink', x: 30, y: -18, r: -20 },
+]
 
 /* ── 용어 목록 ── */
 
@@ -788,6 +809,525 @@ list.addEventListener('touchend', (e) => {
                     {SHOP_ROWS.slice(0, 4).map((r) => (
                         <Row key={r.label} {...r} />
                     ))}
+                </div>
+            </div>
+        ),
+    },
+
+    /* ───── 등장 · 전환 (추가) ───── */
+    {
+        id: 'slide-in',
+        group: '등장 · 전환',
+        name: '슬라이드 인',
+        en: 'Slide in',
+        aka: ['옆에서 밀려 들어오기', 'Slide from side'],
+        summary: '내용이 화면 옆에서 미끄러지듯 밀려 들어오는 움직임이에요. 어느 쪽에서 오는지로 방향감을 줘요.',
+        when: '사이드 패널이 열릴 때, 알림이 나타날 때, 줄이 하나씩 들어오는 목록에서.',
+        tip: '들어오는 방향과 사라지는 방향을 같게 하면 "왔던 곳으로 돌아간다"는 느낌이 나요.',
+        code: `.panel {
+  transform: translateX(100%);
+  transition: transform .35s ease-out;
+}
+.panel.is-open { transform: translateX(0); }
+
+/* 한 번 재생하는 키프레임 버전 */
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(40px); }
+  to   { opacity: 1; transform: none; }
+}
+.item { animation: slide-in .4s ease-out both; }`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-m-pad ug-m-slin">
+                    <div className="ug-title">새 소식</div>
+                    {SHOP_ROWS.slice(0, 3).map((r) => (
+                        <Row key={r.label} {...r} />
+                    ))}
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'card-flip',
+        group: '등장 · 전환',
+        name: '카드 뒤집기',
+        en: 'Card flip',
+        aka: ['3D 플립', 'Flip card'],
+        summary: '카드가 앞면에서 뒷면으로 팽그르르 뒤집혀요. 한 카드에 두 가지 내용을 담을 수 있어요.',
+        when: '단어 카드, 상품 앞면과 상세 설명, 퀴즈 정답 확인처럼 앞뒤 정보를 번갈아 보여 줄 때.',
+        tip: '뒷면에는 backface-visibility: hidden 을 꼭 넣어야 뒤집히는 순간 거울처럼 비치지 않아요.',
+        code: `.flip { perspective: 600px; }
+.flip-inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform .6s;
+}
+.flip:hover .flip-inner { transform: rotateY(180deg); }
+.face { position: absolute; inset: 0; backface-visibility: hidden; }
+.back { transform: rotateY(180deg); }`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-m-flip">
+                    <div className="ug-m-flip-in">
+                        <div className="ug-m-flip-face ug-bg-peach">
+                            <span className="ug-title">apple</span>
+                            <span className="ug-line strong" style={{ width: 30 }} />
+                        </div>
+                        <div className="ug-m-flip-face ug-m-flip-back ug-bg-blue">
+                            <span className="ug-title">사과</span>
+                            <span className="ug-line strong" style={{ width: 30 }} />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'collapse-expand',
+        group: '등장 · 전환',
+        name: '접기 · 펼치기',
+        en: 'Collapse / Expand',
+        aka: ['아코디언 움직임', 'Accordion', 'Height transition'],
+        summary: '제목을 누르면 내용이 부드럽게 늘어나며 펼쳐지고, 다시 누르면 줄어들며 접혀요.',
+        when: '자주 묻는 질문, 필터 목록, 긴 설명을 접어 두었다가 필요할 때만 보여 줄 때.',
+        tip: 'height: auto 는 애니메이션이 안 돼요. grid-template-rows 를 0fr 에서 1fr 로 바꾸면 쉽게 해결돼요.',
+        code: `.body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .3s ease;
+}
+.body > div { overflow: hidden; }
+.item.is-open .body { grid-template-rows: 1fr; }`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-m-pad" style={{ gap: 4 }}>
+                    <div className="ug-m-coll-head">
+                        <span className="ug-title">배송은 얼마나 걸려요?</span>
+                        <span className="ug-m-coll-icon">
+                            <ChevronDown size={11} strokeWidth={2.5} />
+                        </span>
+                    </div>
+                    <div className="ug-m-coll-body">
+                        <TextLines widths={[90, 70, 80]} />
+                    </div>
+                    <div className="ug-m-coll-head">
+                        <span className="ug-title">환불할 수 있나요?</span>
+                        <ChevronDown size={11} strokeWidth={2.5} />
+                    </div>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'list-reorder',
+        group: '등장 · 전환',
+        name: '순서 바꾸기 움직임',
+        en: 'List reorder (FLIP)',
+        aka: ['FLIP 애니메이션', '목록 재정렬', 'Layout animation'],
+        summary: '목록의 순서가 바뀔 때 줄이 휙 순간이동하지 않고 제자리로 미끄러져 가요. 어디로 갔는지 눈으로 따라갈 수 있어요.',
+        when: '정렬 기준을 바꿀 때, 순위가 바뀔 때, 드래그로 순서를 옮길 때.',
+        tip: 'FLIP 은 First(처음 위치)·Last(나중 위치)·Invert(되돌려 놓기)·Play(재생)의 약자예요. framer-motion 의 layout 속성이 대신해 줘요.',
+        code: `// 1) 처음 위치 기록  2) 순서 바꾸기  3) 차이만큼 되돌리고  4) 0 으로 재생
+const first = el.getBoundingClientRect()
+reorder()
+const last = el.getBoundingClientRect()
+el.animate(
+  [{ transform: \`translateY(\${first.top - last.top}px)\` }, { transform: 'none' }],
+  { duration: 300, easing: 'ease-in-out' },
+)`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-m-pad">
+                    <div className="ug-title">인기 순위</div>
+                    <div className="ug-m-ro">
+                        <div className="ug-m-ro-a">
+                            <Row tone="peach" label="1위 의자" />
+                        </div>
+                        <div className="ug-m-ro-b">
+                            <Row tone="blue" label="2위 책상" />
+                        </div>
+                        <div className="ug-m-ro-c">
+                            <Row tone="green" label="3위 헬멧" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        ),
+    },
+
+    /* ───── 반응 (추가) ───── */
+    {
+        id: 'tilt-3d',
+        group: '반응',
+        name: '기울어지는 카드',
+        en: '3D tilt',
+        aka: ['틸트 효과', 'Tilt card', 'Perspective tilt'],
+        summary: '마우스를 따라 카드가 입체적으로 살짝 기울어져요. 카드가 공중에 떠 있는 것처럼 느껴져요.',
+        when: '포트폴리오 카드, 상품 카드, 게임 카드처럼 눈길을 끌고 싶은 큰 카드.',
+        tip: '기울기는 10~15도 안쪽이 좋아요. 터치 화면에는 마우스가 없으니 꼭 필요한 정보는 기울기에 기대지 마세요.',
+        code: `.wrap { perspective: 800px; }
+.card { transition: transform .1s; }
+
+card.addEventListener('mousemove', (e) => {
+  const r = card.getBoundingClientRect()
+  const x = (e.clientX - r.left) / r.width - 0.5
+  const y = (e.clientY - r.top) / r.height - 0.5
+  card.style.transform = \`rotateY(\${x * 20}deg) rotateX(\${-y * 20}deg)\`
+})
+card.addEventListener('mouseleave', () => { card.style.transform = '' })`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-m-tilt">
+                    <div className="ug-m-tilt-card ug-bg-lavender">
+                        <span className="ug-title">한정판</span>
+                        <TextLines widths={[90, 60]} />
+                    </div>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'press-scale',
+        group: '반응',
+        name: '누르면 작아지기',
+        en: 'Press scale',
+        aka: ['Active scale', '눌림 효과', 'Tap feedback'],
+        summary: '버튼을 누르는 동안 살짝 작아졌다가 떼면 돌아와요. 진짜로 눌린 것 같은 손맛이 나요.',
+        when: '버튼·카드·아이콘처럼 눌러 보는 모든 것. 눌렀다는 걸 바로 알려 줘요.',
+        tip: '0.95~0.97 배 정도가 적당해요. 너무 작아지면 장난스러워 보여요.',
+        code: `.btn {
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.btn:active {
+  transform: scale(0.95);
+}
+
+/* Tailwind */
+<button className="transition active:scale-95">저장</button>`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-m-pscale-wrap">
+                    <span className="ug-btn ug-m-pscale-btn">구매하기</span>
+                </div>
+                {cursor('ug-m-pscale-cur')}
+            </div>
+        ),
+    },
+    {
+        id: 'magnetic-button',
+        group: '반응',
+        name: '자석 버튼',
+        en: 'Magnetic button',
+        aka: ['마그네틱 버튼', 'Magnetic hover'],
+        summary: '마우스가 가까이 다가오면 버튼이 자석처럼 커서 쪽으로 살짝 끌려와요.',
+        when: '랜딩 페이지의 큰 행동 유도 버튼(CTA)처럼 사용자의 눈길을 모으고 싶은 곳.',
+        tip: '이동 거리는 8~12px 정도로 작게 해요. 터치 기기에서는 효과가 없으니 장식으로만 생각하세요.',
+        code: `btn.addEventListener('mousemove', (e) => {
+  const r = btn.getBoundingClientRect()
+  const dx = e.clientX - (r.left + r.width / 2)
+  const dy = e.clientY - (r.top + r.height / 2)
+  btn.style.transform = \`translate(\${dx * 0.3}px, \${dy * 0.3}px)\`
+})
+btn.addEventListener('mouseleave', () => { btn.style.transform = '' })
+/* CSS: transition: transform .2s ease-out; */`,
+        preview: (
+            <div className="ug-screen">
+                <span className="ug-btn ug-m-mag-btn">시작하기</span>
+                {cursor('ug-m-mag-cur')}
+            </div>
+        ),
+    },
+    {
+        id: 'confetti',
+        group: '반응',
+        name: '축하 꽃가루',
+        en: 'Confetti',
+        aka: ['컨페티', '폭죽 효과', 'Celebration'],
+        summary: '목표를 이뤘을 때 알록달록한 조각이 사방으로 터져 나왔다가 떨어지는 효과예요.',
+        when: '결제 완료, 미션 성공, 가입 환영처럼 기쁜 순간을 크게 축하하고 싶을 때.',
+        tip: '정말 기쁜 순간에만 쓰세요. 자주 터지면 금방 지겨워져요. canvas-confetti 라이브러리가 편해요.',
+        code: `/* 간단한 방법: 라이브러리 */
+import confetti from 'canvas-confetti'
+confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } })
+
+/* CSS 조각 하나 */
+.piece { animation: burst 1.2s ease-out forwards; }
+@keyframes burst {
+  from { transform: translate(0, 0) scale(.3); }
+  to   { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; }
+}`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-m-conf">
+                    {CONFETTI.map((c, i) => (
+                        <i
+                            key={i}
+                            className={c.tone}
+                            style={{ '--x': `${c.x}px`, '--y': `${c.y}px`, '--r': `${c.r}deg` } as CSSProperties}
+                        />
+                    ))}
+                </div>
+                <div className="ug-m-conf-msg ug-title">주문 완료!</div>
+            </div>
+        ),
+    },
+
+    /* ───── 로딩 (추가) ───── */
+    {
+        id: 'spinner',
+        group: '로딩',
+        name: '스피너',
+        en: 'Spinner',
+        aka: ['로딩 아이콘', 'Loading spinner', '빙글빙글'],
+        summary: '동그란 고리가 빙글빙글 돌면서 "지금 불러오는 중이에요"라고 알려 줘요.',
+        when: '얼마나 걸릴지 모르는 짧은 기다림. 버튼 안이나 화면 가운데에 써요.',
+        tip: '3초 이상 걸리면 진행 막대나 스켈레톤으로 바꿔 주는 게 좋아요. 스크린리더용으로 role="status" 도 달아요.',
+        code: `.spinner {
+  width: 32px; height: 32px;
+  border: 4px solid #e5e7eb;
+  border-top-color: #3b82f6;
+  border-radius: 50%;
+  animation: spin .9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+<div class="spinner" role="status" aria-label="불러오는 중"></div>`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-m-ring-wrap">
+                    <span className="ug-m-ring" />
+                    <span className="ug-title">불러오는 중</span>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'dots-loader',
+        group: '로딩',
+        name: '점 로더',
+        en: 'Dots loader',
+        aka: ['점 세 개 로딩', 'Bouncing dots', 'Three dots'],
+        summary: '점 세 개가 차례로 커졌다 작아지며 물결처럼 움직여요. 부드럽고 가벼운 느낌이에요.',
+        when: '버튼 안이나 짧은 문장 옆에서 "잠시만요"를 알려 줄 때.',
+        tip: '점마다 animation-delay 를 조금씩 다르게 주면 물결이 생겨요.',
+        code: `.dots { display: flex; gap: 6px; }
+.dots i {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: currentColor;
+  animation: pulse 1.2s ease-in-out infinite both;
+}
+.dots i:nth-child(2) { animation-delay: .15s; }
+.dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes pulse {
+  0%, 70%, 100% { transform: scale(.5); opacity: .4; }
+  35% { transform: scale(1.15); opacity: 1; }
+}`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-m-dl-wrap">
+                    <span className="ug-m-dl">
+                        <i />
+                        <i />
+                        <i />
+                    </span>
+                    <span className="ug-title">잠시만요</span>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'top-loading-bar',
+        group: '로딩',
+        name: '상단 로딩 막대',
+        en: 'Top loading bar',
+        aka: ['페이지 로딩 바', 'NProgress', 'Progress bar on top'],
+        summary: '화면 맨 위에 얇은 막대가 쭉 차오르며 페이지가 바뀌는 중이라는 걸 알려 줘요. 유튜브·깃허브에서 볼 수 있어요.',
+        when: '페이지를 이동하거나 데이터를 불러올 때, 화면을 가리지 않고 조용히 알리고 싶을 때.',
+        tip: '실제 진행률을 모르면 80%까지는 천천히 올리고, 끝나면 100%로 채운 뒤 사라지게 해요. NProgress 같은 라이브러리가 있어요.',
+        code: `.top-bar {
+  position: fixed; top: 0; left: 0;
+  height: 3px; width: 0;
+  background: #3b82f6;
+  transition: width .3s ease, opacity .3s;
+}
+
+// 시작: 80% 까지 / 끝: 100% 로 채우고 숨기기
+bar.style.width = '80%'
+await load()
+bar.style.width = '100%'
+bar.style.opacity = '0'`,
+        preview: (
+            <div className="ug-screen">
+                <span className="ug-m-topbar" />
+                <div className="ug-m-pad" style={{ top: 16 }}>
+                    <div className="ug-title">내 주문</div>
+                    <TextLines widths={[90, 75, 85, 60]} />
+                    <div className="ug-block ug-bg-sky" style={{ height: 40 }} />
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'progressive-image',
+        group: '로딩',
+        name: '점점 선명한 이미지',
+        en: 'Progressive image (blur-up)',
+        aka: ['흐릿하다 선명해지는 이미지', '블러 업', 'Blur-up', 'LQIP'],
+        summary: '큰 사진이 도착하기 전에 아주 작고 흐릿한 사진을 먼저 보여 주고, 도착하면 선명하게 바뀌어요.',
+        when: '사진이 많은 블로그·갤러리·쇼핑몰에서 빈 칸 없이 자연스럽게 사진을 띄우고 싶을 때.',
+        tip: 'Next.js 의 Image 는 placeholder="blur" 옵션으로 이걸 해 줘요.',
+        code: `.photo {
+  filter: blur(12px);
+  transform: scale(1.1);
+  transition: filter .5s ease-out, transform .5s ease-out;
+}
+.photo.is-loaded { filter: none; transform: none; }
+
+<img src={big} onLoad={(e) => e.currentTarget.classList.add('is-loaded')} />
+
+/* Next.js */
+<Image src={photo} alt="" placeholder="blur" />`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-m-prog">
+                    <div className="ug-m-prog-img ug-bg-sky">
+                        <span className="ug-m-prog-sun" />
+                        <span className="ug-m-prog-hill ug-bg-green" />
+                        <span className="ug-m-prog-hill2 ug-bg-lavender" />
+                    </div>
+                </div>
+                <div className="ug-m-pad" style={{ top: 86 }}>
+                    <div className="ug-title">제주 해변</div>
+                    <TextLines widths={[80]} />
+                </div>
+            </div>
+        ),
+    },
+
+    /* ───── 속도 · 곡선 ───── */
+    {
+        id: 'easing-curves',
+        group: '속도 · 곡선',
+        name: '이징 곡선',
+        en: 'Easing',
+        aka: ['가속 곡선', 'ease-in / ease-out', 'Timing function'],
+        summary: '같은 거리를 같은 시간에 가도 "처음에 느리게 출발할지, 끝에서 천천히 멈출지"가 달라요. 그 속도 변화를 정하는 것이 이징이에요.',
+        when: '모든 움직임에서. 나타날 때는 ease-out, 사라질 때는 ease-in, 화면 안에서 옮길 때는 ease-in-out 이 자연스러워요.',
+        tip: 'linear 는 기계 같아서 화면 요소에는 잘 안 맞아요. 돌아가는 로딩 아이콘 같은 반복 움직임에만 써요.',
+        code: `.box { transition: transform .4s ease-out; }
+
+/* 이름 */
+ease-in      /* 느리게 시작, 빠르게 끝 */
+ease-out     /* 빠르게 시작, 느리게 끝 */
+ease-in-out  /* 양쪽 모두 천천히 */
+linear       /* 일정한 속도 */
+
+/* 직접 만들기 */
+transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-m-pad" style={{ gap: 10, top: 16 }}>
+                    <div className="ug-m-ease-lane">
+                        <b>ease-in</b>
+                        <span className="ug-m-ease-track">
+                            <i className="ug-m-ease-in" />
+                        </span>
+                    </div>
+                    <div className="ug-m-ease-lane">
+                        <b>ease-out</b>
+                        <span className="ug-m-ease-track">
+                            <i className="ug-m-ease-out" />
+                        </span>
+                    </div>
+                    <div className="ug-m-ease-lane">
+                        <b>in-out</b>
+                        <span className="ug-m-ease-track">
+                            <i className="ug-m-ease-io" />
+                        </span>
+                    </div>
+                    <div className="ug-m-ease-lane">
+                        <b>linear</b>
+                        <span className="ug-m-ease-track">
+                            <i className="ug-m-ease-lin" />
+                        </span>
+                    </div>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'spring-bounce',
+        group: '속도 · 곡선',
+        name: '스프링 · 튕김',
+        en: 'Spring / Overshoot',
+        aka: ['오버슈트', 'Bounce', '탄성 효과'],
+        summary: '목표 지점을 살짝 지나쳤다가 용수철처럼 되돌아와 멈추는 움직임이에요. 생동감 있고 장난기 있는 느낌을 줘요.',
+        when: '좋아요·알림 배지·팝업이 톡 튀어나올 때처럼 가볍고 재미있는 반응이 필요할 때.',
+        tip: '진짜 스프링은 framer-motion 의 type: "spring" 이 쉬워요. CSS 는 cubic-bezier 의 값을 1 보다 크게 하면 흉내 낼 수 있어요.',
+        code: `/* CSS: 1 보다 큰 값으로 살짝 지나쳤다가 돌아오기 */
+.pop { transition: transform .5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.pop:hover { transform: scale(1.2); }
+
+/* framer-motion */
+<motion.div
+  animate={{ x: 80 }}
+  transition={{ type: 'spring', stiffness: 300, damping: 12 }}
+/>`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-m-pad" style={{ top: 12 }}>
+                    <div className="ug-m-spr">
+                        <span className="ug-m-spr-line" />
+                        <span className="ug-m-spr-box ug-m-spr-a ug-bg-blue" />
+                        <span className="ug-m-spr-tag" style={{ top: 24 }}>ease</span>
+                        <span className="ug-m-spr-box ug-m-spr-b ug-bg-accent" />
+                        <span className="ug-m-spr-tag" style={{ top: 66 }}>spring</span>
+                    </div>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'duration-delay',
+        group: '속도 · 곡선',
+        name: '지속시간 · 지연',
+        en: 'Duration & Delay',
+        aka: ['duration', 'delay', '움직이는 시간'],
+        summary: 'duration 은 움직임이 걸리는 시간, delay 는 시작하기 전에 기다리는 시간이에요. 둘을 조절해서 빠르고 느린 느낌을 만들어요.',
+        when: '작은 변화(버튼 색)는 0.1~0.2초, 패널이 열리는 큰 변화는 0.3~0.5초. 여러 개를 차례로 보여 줄 때 delay 를 늘려요.',
+        tip: '0.1초보다 짧으면 안 보이고, 1초가 넘으면 답답해요. 사용자가 기다리게 되는 움직임은 0.5초 안쪽으로 해요.',
+        code: `.box {
+  transition-property: transform, opacity;
+  transition-duration: .3s;   /* 걸리는 시간 */
+  transition-delay: .1s;      /* 시작 전 기다림 */
+}
+
+/* 한 줄로 */
+.box { transition: transform .3s ease-out .1s; }
+
+/* 목록을 차례로 */
+.item:nth-child(2) { animation-delay: .1s; }`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-m-pad" style={{ gap: 9, top: 14 }}>
+                    <div className="ug-m-dur-lane">
+                        <b>짧게</b>
+                        <span className="ug-m-dur-track">
+                            <i className="ug-m-dur-fast ug-bg-accent" />
+                        </span>
+                    </div>
+                    <div className="ug-m-dur-lane">
+                        <b>길게</b>
+                        <span className="ug-m-dur-track">
+                            <i className="ug-m-dur-slow ug-bg-accent" />
+                        </span>
+                    </div>
+                    <div className="ug-m-dur-lane">
+                        <b>늦게 시작</b>
+                        <span className="ug-m-dur-track">
+                            <i className="ug-m-dur-late ug-bg-accent" />
+                        </span>
+                    </div>
                 </div>
             </div>
         ),

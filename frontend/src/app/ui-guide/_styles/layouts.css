@@ -678,3 +678,670 @@
     75%, 92% { opacity: 1; transform: none; }
     97%, 100% { opacity: 0; transform: translateY(-26px); }
 }
+
+/* ───────── 새로 추가 ───────── */
+
+/* ── 컨테이너 — 화면 폭이 줄고 늘어도 내용 폭은 그대로 ── */
+.ug-l-ct-vp {
+    position: absolute;
+    left: 50%;
+    top: 6px;
+    bottom: 6px;
+    width: 158px;
+    transform: translateX(-50%);
+    border: 1px dashed var(--ug-line-strong);
+    border-radius: 4px;
+    animation: ug-l-ct-w 4.6s ease-in-out infinite;
+}
+.ug-l-ct-in {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 84px;
+    height: 100%;
+    margin: 0 auto;
+    padding: 8px 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    border-radius: 5px;
+}
+@keyframes ug-l-ct-w {
+    0%, 15% { width: 158px; }
+    45%, 60% { width: 62px; }
+    90%, 100% { width: 158px; }
+}
+
+/* ── 꽉 찬 배경 — 띠가 가운데 틀에서 양끝까지 번진다 ── */
+.ug-l-fb {
+    position: absolute;
+    inset: 0;
+}
+.ug-l-fb-guide {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    width: 0;
+    border-left: 1px dashed var(--ug-line-strong);
+}
+.ug-l-fb-guide.a { left: 30px; }
+.ug-l-fb-guide.b { right: 30px; }
+.ug-l-fb-top,
+.ug-l-fb-bot {
+    position: absolute;
+    left: 34px;
+    right: 34px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.ug-l-fb-top { top: 12px; }
+.ug-l-fb-bot { top: 90px; }
+.ug-l-fb-band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 44px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    font-weight: 700;
+    color: var(--ug-text);
+    animation: ug-l-fb-band 4.6s ease-in-out infinite;
+}
+@keyframes ug-l-fb-band {
+    0%, 14% { left: 30px; right: 30px; border-radius: 6px; }
+    40%, 76% { left: 0; right: 0; border-radius: 0; }
+    100% { left: 30px; right: 30px; border-radius: 6px; }
+}
+
+/* ── 바닥에 붙는 푸터 — 내용이 짧아도 푸터는 맨 아래 ── */
+.ug-l-sf {
+    position: absolute;
+    inset: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.ug-l-sf-h,
+.ug-l-sf-f {
+    flex: none;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    font-size: 7.5px;
+    font-weight: 600;
+}
+.ug-l-sf-main {
+    flex: 1;
+    box-sizing: border-box;
+    padding: 3px;
+    border: 1px dashed var(--ug-line-strong);
+    border-radius: 6px;
+}
+.ug-l-sf-c {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 24px;
+    border-radius: 5px;
+    font-size: 7.5px;
+    font-weight: 600;
+    animation: ug-l-sf-h 4.6s ease-in-out infinite;
+}
+@keyframes ug-l-sf-h {
+    0%, 12% { height: 18px; }
+    40%, 60% { height: 62px; }
+    88%, 100% { height: 18px; }
+}
+
+/* ── 끌어서 나누는 분할 — 손잡이를 끌면 칸 폭이 바뀐다 ── */
+.ug-l-rz {
+    position: absolute;
+    inset: 4px;
+    display: flex;
+}
+.ug-l-rz-pane {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    overflow: hidden;
+    font-size: 9px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.ug-l-rz-a {
+    flex: 0 0 46%;
+    animation: ug-l-rz-w 4.6s ease-in-out infinite;
+}
+.ug-l-rz-b {
+    flex: 1;
+    min-width: 0;
+}
+.ug-l-rz-bar {
+    flex: none;
+    position: relative;
+    width: 6px;
+    margin: 0 2px;
+    border-radius: 3px;
+    background: var(--ug-accent);
+    animation: ug-l-rz-hl 4.6s ease-in-out infinite;
+}
+.ug-l-rz-bar::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 2px;
+    height: 16px;
+    transform: translate(-50%, -50%);
+    background: repeating-linear-gradient(var(--ug-screen) 0 2px, transparent 2px 4px);
+}
+.ug-l-rz-bar .ug-cursor {
+    left: 0;
+    top: 62px;
+}
+@keyframes ug-l-rz-w {
+    0%, 10% { flex-basis: 46%; }
+    32%, 46% { flex-basis: 26%; }
+    70%, 84% { flex-basis: 66%; }
+    100% { flex-basis: 46%; }
+}
+@keyframes ug-l-rz-hl {
+    0%, 6% { background: var(--ug-line-strong); }
+    12%, 88% { background: var(--ug-accent); }
+    96%, 100% { background: var(--ug-line-strong); }
+}
+
+/* ── 8px 간격 규칙 — 간격 띠가 차례로 반짝인다 ── */
+.ug-l-sp {
+    position: absolute;
+    inset: 0;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    background-image:
+        linear-gradient(var(--ug-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--ug-line) 1px, transparent 1px);
+    background-size: 8px 8px;
+}
+.ug-l-sp-card {
+    flex: none;
+    height: 22px;
+    border-radius: 5px;
+}
+.ug-l-sp-gap {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--ug-accent) 38%, transparent);
+    color: var(--ug-text);
+    font-size: 6.5px;
+    font-weight: 700;
+    line-height: 1;
+    overflow: hidden;
+    animation: ug-l-sp-flash 4.6s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 1.2s - 4.6s);
+}
+@keyframes ug-l-sp-flash {
+    0%, 10% { opacity: 0.2; }
+    22%, 42% { opacity: 1; }
+    56%, 100% { opacity: 0.2; }
+}
+
+/* ── 목록 / 카드 보기 전환 ── */
+.ug-l-tg-title {
+    position: absolute;
+    left: 8px;
+    top: 9px;
+}
+.ug-l-tg-seg {
+    position: absolute;
+    left: 132px;
+    top: 6px;
+    width: 30px;
+    height: 15px;
+    display: flex;
+    border-radius: 5px;
+    background: var(--ug-row);
+    color: var(--ug-text);
+    overflow: hidden;
+}
+.ug-l-tg-seg svg {
+    position: relative;
+    flex: none;
+    box-sizing: border-box;
+    width: 15px;
+    height: 15px;
+    padding: 3px;
+}
+.ug-l-tg-hl {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 15px;
+    height: 15px;
+    border-radius: 5px;
+    background: var(--ug-accent-soft);
+    box-shadow: inset 0 0 0 1px var(--ug-accent);
+    animation: ug-l-tg-hl 4.6s ease-in-out infinite;
+}
+.ug-l-tg-item {
+    position: absolute;
+    box-sizing: border-box;
+    left: var(--lx);
+    top: var(--ly);
+    width: 158px;
+    height: 20px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    border-radius: 6px;
+    animation: ug-l-tg-move 4.6s ease-in-out infinite;
+}
+@keyframes ug-l-tg-hl {
+    0%, 18% { transform: translateX(0); }
+    26%, 62% { transform: translateX(15px); }
+    70%, 100% { transform: translateX(0); }
+}
+@keyframes ug-l-tg-move {
+    0%, 18% { left: var(--lx); top: var(--ly); width: 158px; height: 20px; }
+    28%, 60% { left: var(--gx); top: var(--gy); width: 77px; height: 42px; }
+    70%, 100% { left: var(--lx); top: var(--ly); width: 158px; height: 20px; }
+}
+
+/* ── 칸반 보드 — 카드를 들어서 다음 칸으로 옮긴다 ── */
+.ug-l-kb-col {
+    position: absolute;
+    top: 4px;
+    width: 50px;
+    height: 118px;
+    box-sizing: border-box;
+    padding: 5px 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-radius: 6px;
+    background: var(--ug-row);
+}
+.ug-l-kb-head {
+    flex: none;
+    font-size: 6.5px;
+    color: var(--ug-text-soft);
+}
+.ug-l-kb-card {
+    flex: none;
+    box-sizing: border-box;
+    height: 18px;
+    border-radius: 4px;
+    border: 1px solid var(--ug-line);
+    border-left: 3px solid var(--ug-line-strong);
+    background: var(--ug-screen);
+}
+.ug-l-kb-mv {
+    position: relative;
+    z-index: 3;
+    border-left-color: var(--ug-accent);
+    animation: ug-l-kb-mv 4.6s ease-in-out infinite;
+}
+@keyframes ug-l-kb-mv {
+    0%, 10% { transform: translate(-54px, 22px); box-shadow: none; opacity: 1; }
+    16% { transform: translate(-54px, 22px) rotate(-3deg) scale(1.08); box-shadow: 0 5px 10px rgba(15, 23, 42, 0.2); }
+    38% { transform: translate(0, 0) rotate(-3deg) scale(1.08); box-shadow: 0 5px 10px rgba(15, 23, 42, 0.2); }
+    44%, 86% { transform: translate(0, 0) rotate(0) scale(1); box-shadow: none; opacity: 1; }
+    91% { transform: translate(0, 0); opacity: 0; }
+    92% { transform: translate(-54px, 22px); opacity: 0; }
+    100% { transform: translate(-54px, 22px); opacity: 1; }
+}
+
+/* ── 메일함 3단 — 목록에서 고르면 오른쪽 읽는 칸이 바뀐다 ── */
+.ug-l-ib-item {
+    position: absolute;
+    left: 42px;
+    width: 52px;
+    height: 26px;
+    box-sizing: border-box;
+    padding: 0 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    border-radius: 6px;
+    background: var(--ug-row);
+}
+.ug-l-ib-hl {
+    position: absolute;
+    left: 42px;
+    top: 4px;
+    width: 52px;
+    height: 26px;
+    box-sizing: border-box;
+    border: 1.5px solid var(--ug-accent);
+    border-radius: 6px;
+    animation: ug-l-ib-hl 4.6s steps(1, end) infinite;
+}
+.ug-l-ib-read {
+    position: absolute;
+    left: 98px;
+    top: 4px;
+    width: 68px;
+    height: 118px;
+    border-radius: 6px;
+    background: var(--ug-green);
+}
+.ug-l-ib-r {
+    position: absolute;
+    inset: 9px 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    opacity: 0;
+    animation: ug-l-ib-show 4.6s linear infinite;
+    animation-delay: var(--d);
+}
+.ug-l-ib-r.r1 { opacity: 1; --d: -4.6s; }
+.ug-l-ib-r.r2 { --d: -3.067s; }
+.ug-l-ib-r.r3 { --d: -1.533s; }
+@keyframes ug-l-ib-hl {
+    0% { top: 4px; }
+    33% { top: 33px; }
+    66% { top: 62px; }
+    100% { top: 4px; }
+}
+@keyframes ug-l-ib-show {
+    0%, 30% { opacity: 1; }
+    34%, 100% { opacity: 0; }
+}
+
+/* ── 지도 + 목록 — 목록 항목을 고르면 지도의 핀이 튄다 ── */
+.ug-l-ml-it {
+    position: absolute;
+    left: 4px;
+    width: 56px;
+    height: 26px;
+    box-sizing: border-box;
+    padding: 0 5px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 6px;
+    background: var(--ug-row);
+    animation: ug-l-ml-it 4.6s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 1.533s - 4.6s);
+}
+.ug-l-ml-it.first {
+    background: var(--ug-accent-soft);
+    box-shadow: inset 0 0 0 1.5px var(--ug-accent);
+}
+.ug-l-ml-dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ug-accent);
+    opacity: 0.6;
+}
+.ug-l-ml-tx {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.ug-l-ml-map {
+    position: absolute;
+    left: 64px;
+    top: 4px;
+    width: 102px;
+    height: 118px;
+    border-radius: 6px;
+    overflow: hidden;
+}
+.ug-l-ml-road {
+    position: absolute;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--ug-screen);
+    opacity: 0.75;
+    transform-origin: 0 50%;
+}
+.ug-l-ml-road.a { left: -4px; top: 62px; width: 130px; transform: rotate(-24deg); }
+.ug-l-ml-road.b { left: 34px; top: -6px; width: 140px; transform: rotate(68deg); }
+.ug-l-ml-pin {
+    position: absolute;
+    color: var(--ug-text-soft);
+    fill: var(--ug-screen);
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: ug-l-ml-pin 4.6s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 1.533s - 4.6s);
+}
+.ug-l-ml-pin.first {
+    color: var(--ug-accent);
+    transform: translateY(-3px) scale(1.25);
+}
+@keyframes ug-l-ml-it {
+    0%, 30% { background: var(--ug-accent-soft); box-shadow: inset 0 0 0 1.5px var(--ug-accent); }
+    34%, 100% { background: var(--ug-row); box-shadow: inset 0 0 0 0 transparent; }
+}
+@keyframes ug-l-ml-pin {
+    0%, 30% { color: var(--ug-accent); transform: translateY(-3px) scale(1.25); }
+    34%, 100% { color: var(--ug-text-soft); transform: none; }
+}
+
+/* ── 설정 화면 — 스위치를 켜면 저장 단추가 나타난다 ── */
+.ug-l-st-tab {
+    height: 9px;
+    border-radius: 3px;
+    background: var(--ug-accent);
+    opacity: 0.6;
+}
+.ug-l-st-panel {
+    position: absolute;
+    left: 46px;
+    top: 4px;
+    width: 120px;
+    height: 118px;
+    box-sizing: border-box;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    border-radius: 6px;
+    background: var(--ug-row);
+}
+.ug-l-st-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.ug-l-st-lb {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.ug-l-st-sw {
+    position: relative;
+    flex: none;
+    width: 18px;
+    height: 10px;
+    border-radius: 5px;
+    background: var(--ug-line-strong);
+}
+.ug-l-st-sw::after {
+    content: '';
+    position: absolute;
+    left: 1px;
+    top: 1px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ug-screen);
+}
+.ug-l-st-sw.on { background: var(--ug-accent); }
+.ug-l-st-sw.on::after { left: 9px; }
+.ug-l-st-sw.flip { animation: ug-l-st-bg 4.6s ease-in-out infinite; }
+.ug-l-st-sw.flip::after { animation: ug-l-st-knob 4.6s ease-in-out infinite; }
+.ug-l-st-save {
+    margin-top: auto;
+    align-self: flex-end;
+    height: 16px;
+    font-size: 7px;
+    animation: ug-l-st-save 4.6s ease-out infinite;
+}
+@keyframes ug-l-st-bg {
+    0%, 18% { background: var(--ug-line-strong); }
+    26%, 90% { background: var(--ug-accent); }
+    96%, 100% { background: var(--ug-line-strong); }
+}
+@keyframes ug-l-st-knob {
+    0%, 18% { left: 1px; }
+    26%, 90% { left: 9px; }
+    96%, 100% { left: 1px; }
+}
+@keyframes ug-l-st-save {
+    0%, 28% { opacity: 0; transform: translateY(4px); }
+    36%, 90% { opacity: 1; transform: none; }
+    96%, 100% { opacity: 0; transform: translateY(4px); }
+}
+
+/* ── 가격표 — 추천 카드가 도드라진다 ── */
+.ug-l-pr-card {
+    position: absolute;
+    top: 16px;
+    width: 50px;
+    height: 94px;
+    box-sizing: border-box;
+    padding: 8px 5px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    border-radius: 8px;
+    border: 1px solid var(--ug-line);
+    background: var(--ug-row);
+}
+.ug-l-pr-card.hot {
+    top: 8px;
+    height: 110px;
+    padding-top: 12px;
+    border: 1.5px solid var(--ug-accent);
+    background: var(--ug-accent-soft);
+    box-shadow: var(--ug-shadow);
+    animation: ug-l-pr-pulse 4.2s ease-in-out infinite;
+}
+.ug-l-pr-card .ug-line {
+    flex: none;
+}
+.ug-l-pr-price {
+    font-size: 9px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.ug-l-pr-btn {
+    margin-top: auto;
+    width: 100%;
+    height: 12px;
+    border-radius: 4px;
+    background: var(--ug-line-strong);
+}
+.ug-l-pr-card.hot .ug-l-pr-btn { background: var(--ug-accent); }
+.ug-l-pr-badge {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--ug-accent);
+    color: #fff;
+    font-size: 6.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+@keyframes ug-l-pr-pulse {
+    0%, 100% { transform: scale(1); }
+    40%, 60% { transform: scale(1.06); }
+}
+
+/* ── 로그인 — 아이디·비밀번호가 채워지고 단추가 눌린다 ── */
+.ug-l-lg {
+    position: absolute;
+    left: 32px;
+    top: 8px;
+    width: 106px;
+    height: 110px;
+    box-sizing: border-box;
+    padding: 10px 10px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    border-radius: 10px;
+    border: 1px solid var(--ug-line);
+    background: var(--ug-row);
+}
+.ug-l-lg-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--ug-accent);
+    color: #fff;
+}
+.ug-l-lg-input {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 16px;
+    padding: 0 5px;
+    border-radius: 5px;
+    border: 1px solid var(--ug-line-strong);
+    background: var(--ug-screen);
+}
+.ug-l-lg-fill {
+    display: block;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--ug-line-strong);
+}
+.ug-l-lg-fill.id {
+    width: 60%;
+    animation: ug-l-lg-id 4.6s steps(8, end) infinite;
+}
+.ug-l-lg-fill.pw {
+    width: 48%;
+    height: 6px;
+    border-radius: 0;
+    background: radial-gradient(circle, var(--ug-text) 1.2px, transparent 1.5px) 0 50% / 6px 6px repeat-x;
+    animation: ug-l-lg-pw 4.6s steps(8, end) infinite;
+}
+.ug-l-lg-btn {
+    width: 100%;
+    animation: ug-l-lg-press 4.6s ease-out infinite;
+}
+@keyframes ug-l-lg-id {
+    0%, 8% { width: 0; }
+    28%, 90% { width: 60%; }
+    98%, 100% { width: 0; }
+}
+@keyframes ug-l-lg-pw {
+    0%, 30% { width: 0; }
+    52%, 90% { width: 48%; }
+    98%, 100% { width: 0; }
+}
+@keyframes ug-l-lg-press {
+    0%, 62% { transform: scale(1); }
+    68% { transform: scale(0.93); }
+    76%, 100% { transform: scale(1); }
+}

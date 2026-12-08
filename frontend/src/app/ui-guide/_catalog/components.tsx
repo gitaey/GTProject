@@ -27,6 +27,13 @@ import {
     SlidersHorizontal,
     Bell,
     X,
+    Copy,
+    Eye,
+    EyeOff,
+    File as FileIcon,
+    Folder,
+    Heart,
+    Trash2,
 } from 'lucide-react'
 import type { GuideEntry } from '../types'
 
@@ -1464,6 +1471,661 @@ kbd {
                         <span>+</span>
                         <kbd className="ug-c-kbd">Z</kbd>
                         <em>되돌리기</em>
+                    </div>
+                </div>
+            </div>
+        ),
+    },
+
+    /* ───── 추가 2차: 입력 ───── */
+    {
+        id: 'textarea-autosize',
+        group: '입력',
+        name: '늘어나는 글상자',
+        en: 'Auto-resize textarea',
+        aka: ['오토 리사이즈 텍스트에어리어', 'Growing textarea', '자동 높이 입력칸', 'Autosize'],
+        summary: '글을 쓰는 만큼 칸이 저절로 길어지는 여러 줄 입력칸이에요. 스크롤 막대가 생기지 않아서 쓴 글이 한눈에 보여요.',
+        when: '댓글, 채팅 메시지, 메모처럼 길이를 미리 알 수 없는 글을 받을 때. 너무 길어지면 최대 높이를 정해 두고 그 뒤부터 스크롤해요.',
+        tip: '최대 높이(max-height)를 꼭 정해 두세요. 아무 제한이 없으면 글이 길 때 화면 전체를 밀어 버려요.',
+        code: `<textarea id="memo" rows="1"></textarea>
+
+textarea { resize: none; overflow: hidden; }
+
+const el = document.getElementById('memo')
+el.addEventListener('input', () => {
+  el.style.height = 'auto'                  // 먼저 줄였다가
+  el.style.height = el.scrollHeight + 'px'  // 글 높이만큼 늘린다
+})
+
+/* 요즘 브라우저는 CSS 한 줄로도 돼요 */
+textarea { field-sizing: content; }`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-pad">
+                    <div className="ug-c-lbl">메모</div>
+                    <div className="ug-c-ta-box">
+                        <div className="ug-line strong" style={{ width: '92%' }} />
+                        <div className="ug-line ug-c-ta-l2" style={{ width: '80%' }} />
+                        <div className="ug-line ug-c-ta-l3" style={{ width: '50%' }} />
+                    </div>
+                    <div className="ug-c-lbl">줄이 늘면 칸도 늘어나요</div>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'password-toggle',
+        group: '입력',
+        name: '비밀번호 보기 단추',
+        en: 'Password visibility toggle',
+        aka: ['눈 아이콘', 'Show password', 'Reveal password', '비밀번호 표시 토글'],
+        summary: '비밀번호 칸 끝에 달린 눈 모양 단추예요. 누르면 점(••••)으로 가려진 글자가 보이고, 다시 누르면 가려져요.',
+        when: '로그인, 회원가입처럼 비밀번호를 직접 치는 칸. 휴대폰에서는 오타가 잦아서 특히 도움이 돼요.',
+        tip: '눈 단추에 "비밀번호 보기" 같은 이름(aria-label)을 붙여 주세요. 글자 대신 아이콘만 있어서 화면 낭독기가 알 수 없어요.',
+        code: `<div class="pw">
+  <input id="pw" type="password" />
+  <button type="button" aria-label="비밀번호 보기">눈</button>
+</div>
+
+const input = document.getElementById('pw')
+button.addEventListener('click', () => {
+  // password ↔ text 로 바꾸면 글자가 보였다 가려졌다 한다
+  input.type = input.type === 'password' ? 'text' : 'password'
+})`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-pad">
+                    <div className="ug-c-lbl">비밀번호</div>
+                    <div className="ug-c-pw-box">
+                        <span className="ug-c-pw-text">
+                            <span className="ug-c-pw-dots">••••••</span>
+                            <span className="ug-c-pw-plain">gtp1234</span>
+                        </span>
+                        <span className="ug-c-pw-eye">
+                            <span className="ug-c-pw-on">
+                                <Eye size={12} />
+                            </span>
+                            <span className="ug-c-pw-off">
+                                <EyeOff size={12} />
+                            </span>
+                        </span>
+                    </div>
+                </div>
+                <Cursor from={[140, 108]} to={[144, 34]} />
+            </div>
+        ),
+    },
+    {
+        id: 'otp-input',
+        group: '입력',
+        name: '인증번호 칸',
+        en: 'OTP input',
+        aka: ['OTP 입력', '인증 코드 입력', 'PIN input', '숫자 칸 나누기'],
+        summary: '문자로 받은 인증번호를 한 글자씩 칸을 나눠 넣는 입력이에요. 한 칸을 채우면 다음 칸으로 저절로 넘어가요.',
+        when: '휴대폰 인증, 2단계 인증, 결제 비밀번호처럼 정해진 자릿수의 숫자를 받을 때.',
+        tip: '붙여넣기를 하면 여러 칸에 나눠 채워 주세요. 문자로 받은 번호를 복사해 오는 사람이 많아요.',
+        code: `<div class="otp">
+  <input maxlength="1" inputmode="numeric" />
+  <input maxlength="1" inputmode="numeric" />
+  <input maxlength="1" inputmode="numeric" />
+  <input maxlength="1" inputmode="numeric" />
+</div>
+
+const boxes = document.querySelectorAll('.otp input')
+boxes.forEach((box, i) => {
+  box.addEventListener('input', () => {
+    if (box.value && boxes[i + 1]) boxes[i + 1].focus()   // 다음 칸으로
+  })
+})`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-pad ug-c-otp-pad">
+                    <div className="ug-c-lbl">인증번호 4자리</div>
+                    <div className="ug-c-otp-row">
+                        <span className="ug-c-otp-box">
+                            <b className="ug-c-otp-d1">4</b>
+                        </span>
+                        <span className="ug-c-otp-box">
+                            <b className="ug-c-otp-d2">8</b>
+                        </span>
+                        <span className="ug-c-otp-box">
+                            <b className="ug-c-otp-d3">2</b>
+                        </span>
+                        <span className="ug-c-otp-box">
+                            <b className="ug-c-otp-d4">9</b>
+                        </span>
+                    </div>
+                    <div className="ug-c-lbl">한 칸에 한 글자씩</div>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'range-slider',
+        group: '입력',
+        name: '범위 슬라이더',
+        en: 'Range slider',
+        aka: ['손잡이 두 개 슬라이더', 'Dual-handle slider', 'Min-max slider', '구간 선택'],
+        summary: '손잡이가 두 개라서 "여기부터 여기까지" 하고 범위를 고르는 슬라이더예요. 두 손잡이 사이가 색으로 채워져요.',
+        when: '가격대, 나이, 날짜 범위처럼 최소와 최대를 함께 정할 때.',
+        tip: '두 손잡이가 서로 지나치지 못하게 막아 주세요. 그리고 숫자를 직접 적는 칸도 함께 두면 정확하게 고를 수 있어요.',
+        code: `<input type="range" id="min" min="0" max="100" value="20" />
+<input type="range" id="max" min="0" max="100" value="80" />
+
+min.addEventListener('input', () => {
+  // 최소가 최대를 넘지 못하게
+  if (+min.value > +max.value) min.value = max.value
+})
+max.addEventListener('input', () => {
+  if (+max.value < +min.value) max.value = min.value
+})`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-pad">
+                    <div className="ug-c-lbl">가격 범위</div>
+                    <div className="ug-c-rg-wrap">
+                        <div className="ug-c-rg-track" />
+                        <div className="ug-c-rg-fill" />
+                        <span className="ug-c-rg-h ug-c-rg-h1" />
+                        <span className="ug-c-rg-h ug-c-rg-h2" />
+                    </div>
+                    <div className="ug-c-lbl">두 손잡이를 따로 움직여요</div>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'search-field',
+        group: '입력',
+        name: '검색창',
+        en: 'Search field',
+        aka: ['서치 바', 'Search bar', '검색 입력', 'Search input'],
+        summary: '왼쪽에 돋보기가 있고, 글을 쓰면 오른쪽에 지우기(X) 단추가 나타나는 검색 전용 입력칸이에요.',
+        when: '목록이나 사이트 안에서 원하는 것을 찾을 때. 맨 위나 머리줄에 두는 경우가 많아요.',
+        tip: 'Enter 를 눌러 찾을 수 있어야 해요. 그리고 X 단추를 누르면 글을 지우고 칸에 다시 커서를 돌려주면 편해요.',
+        code: `<form role="search">
+  <input type="search" placeholder="검색" />
+  <button type="reset" aria-label="지우기">X</button>
+</form>
+
+/* type="search" 는 브라우저가 지우기 단추를 알아서 달아 주기도 해요 */
+input[type='search'] { padding-left: 28px; border-radius: 999px; }`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-pad">
+                    <div className="ug-c-lbl">찾아보기</div>
+                    <div className="ug-c-sf-box">
+                        <Search size={11} />
+                        <span className="ug-c-sf-text">
+                            <Typed text="바람길" width={24} />
+                        </span>
+                        <span className="ug-c-sf-x">
+                            <X size={8} />
+                        </span>
+                    </div>
+                    <div className="ug-c-sf-lines">
+                        <div className="ug-line" style={{ width: '80%' }} />
+                        <div className="ug-line" style={{ width: '60%' }} />
+                    </div>
+                </div>
+            </div>
+        ),
+    },
+
+    /* ───── 추가 2차: 버튼 · 선택 ───── */
+    {
+        id: 'radio-card',
+        group: '버튼 · 선택',
+        name: '선택 카드',
+        en: 'Radio card',
+        aka: ['카드형 라디오', 'Selectable card', 'Option card', '요금제 선택 카드'],
+        summary: '동그라미 대신 큼직한 카드를 눌러서 하나를 고르는 방식이에요. 고른 카드는 테두리 색이 바뀌어요.',
+        when: '요금제, 배송 방법처럼 선택지마다 설명이 붙어서 작은 동그라미로는 부족할 때.',
+        tip: '속은 진짜 라디오 입력(input type="radio")으로 만들어야 키보드로도 고를 수 있어요. 카드는 겉모습만 꾸미는 거예요.',
+        code: `<label class="card">
+  <input type="radio" name="plan" checked />
+  <strong>기본</strong> <span>무료</span>
+</label>
+<label class="card">
+  <input type="radio" name="plan" />
+  <strong>프로</strong> <span>월 9,000원</span>
+</label>
+
+.card:has(input:checked) { border-color: royalblue; background: #eef3ff; }
+.card input { position: absolute; opacity: 0; }   /* 진짜 입력은 숨기고 카드로 보여 준다 */`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-pad">
+                    <div className="ug-c-lbl">요금제</div>
+                    <div className="ug-c-rc-row">
+                        <div className="ug-c-rc-card ug-c-rc-a">
+                            <span className="ug-c-rc-dot" />
+                            <span className="ug-title">기본</span>
+                            <div className="ug-line" style={{ width: '60%' }} />
+                        </div>
+                        <div className="ug-c-rc-card ug-c-rc-b">
+                            <span className="ug-c-rc-dot" />
+                            <span className="ug-title">프로</span>
+                            <div className="ug-line" style={{ width: '70%' }} />
+                        </div>
+                    </div>
+                </div>
+                <Cursor from={[140, 108]} to={[112, 50]} />
+            </div>
+        ),
+    },
+    {
+        id: 'dropdown-menu',
+        group: '버튼 · 선택',
+        name: '메뉴 버튼',
+        en: 'Dropdown menu',
+        aka: ['드롭다운 메뉴', 'Action menu', 'Menu button', '더보기 메뉴'],
+        summary: '버튼을 누르면 그 아래로 할 수 있는 동작 목록이 펼쳐지는 메뉴예요. 하나를 누르면 실행되고 닫혀요.',
+        when: '수정·복사·삭제처럼 동작이 여러 개인데 화면에 다 늘어놓기엔 자리가 좁을 때.',
+        tip: '값을 고르는 "셀렉트"와 달라요. 셀렉트는 선택한 값이 칸에 남고, 메뉴 버튼은 동작만 실행하고 버튼 글자가 그대로예요.',
+        code: `<button aria-haspopup="menu" aria-expanded="false">작업 ▾</button>
+<ul role="menu" hidden>
+  <li role="menuitem">수정</li>
+  <li role="menuitem">저장</li>
+  <li role="menuitem">삭제</li>
+</ul>
+
+btn.addEventListener('click', () => {
+  menu.hidden = !menu.hidden
+  btn.setAttribute('aria-expanded', String(!menu.hidden))
+})`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-pad">
+                    <div className="ug-c-dm-btn">
+                        작업 <ChevronDown size={9} />
+                    </div>
+                    <div className="ug-c-dm-panel">
+                        <div className="ug-c-dm-item">
+                            <Pencil size={8} /> 수정
+                        </div>
+                        <div className="ug-c-dm-item">
+                            <Download size={8} /> 저장
+                        </div>
+                        <div className="ug-c-dm-item del">
+                            <Trash2 size={8} /> 삭제
+                        </div>
+                    </div>
+                </div>
+                <Cursor from={[140, 108]} to={[30, 18]} />
+            </div>
+        ),
+    },
+    {
+        id: 'copy-button',
+        group: '버튼 · 선택',
+        name: '복사 버튼',
+        en: 'Copy button',
+        aka: ['클립보드 복사', 'Copy to clipboard', '복사하기', 'Copy code'],
+        summary: '누르면 글을 복사해 주는 작은 버튼이에요. 복사가 끝나면 아이콘이 체크로 바뀌어서 "됐다!" 하고 알려 줘요.',
+        when: '코드, 주소(URL), 인증 코드처럼 사용자가 그대로 가져가야 하는 글 옆에.',
+        tip: '체크 표시는 1~2초만 보여 주고 원래대로 돌려놓으세요. 그래야 또 눌러도 되는 버튼이란 걸 알 수 있어요.',
+        code: `<code id="cmd">npm install gtp</code>
+<button id="copy">복사</button>
+
+copy.addEventListener('click', async () => {
+  await navigator.clipboard.writeText(cmd.textContent)
+  copy.textContent = '복사됨'                         // 체크로 바꾸고
+  setTimeout(() => (copy.textContent = '복사'), 1500) // 잠시 뒤 되돌린다
+})`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-pad">
+                    <div className="ug-c-lbl">설치 명령</div>
+                    <div className="ug-c-cp-row">
+                        <span className="ug-c-cp-code">npm i gtp</span>
+                        <span className="ug-c-cp-btn">
+                            <span className="ug-c-cp-a">
+                                <Copy size={9} /> 복사
+                            </span>
+                            <span className="ug-c-cp-b">
+                                <Check size={9} /> 복사됨
+                            </span>
+                        </span>
+                    </div>
+                </div>
+                <Cursor from={[140, 108]} to={[118, 36]} />
+            </div>
+        ),
+    },
+    {
+        id: 'toggle-button',
+        group: '버튼 · 선택',
+        name: '토글 버튼',
+        en: 'Toggle button',
+        aka: ['눌림 유지 버튼', 'Pressed button', 'Like button', 'aria-pressed'],
+        summary: '한 번 누르면 눌린 채로 남고, 다시 누르면 풀리는 버튼이에요. 좋아요·북마크처럼 켜짐과 꺼짐이 있어요.',
+        when: '좋아요, 즐겨찾기, 알림 받기처럼 "내가 지금 켜 놨는지"를 보여 줘야 할 때.',
+        tip: '색만 바꾸지 말고 아이콘 모양(빈 하트 → 꽉 찬 하트)도 바꾸세요. 그리고 aria-pressed 로 켜짐 여부를 알려 주세요.',
+        code: `<button id="like" aria-pressed="false">좋아요</button>
+
+like.addEventListener('click', () => {
+  const on = like.getAttribute('aria-pressed') === 'true'
+  like.setAttribute('aria-pressed', String(!on))   // 켜짐 ↔ 꺼짐
+})
+
+button[aria-pressed='true'] { background: royalblue; color: #fff; }`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-pad ug-c-tg-pad">
+                    <div className="ug-c-tg-btn">
+                        <Heart size={11} /> 좋아요
+                    </div>
+                    <div className="ug-c-tg-cap">
+                        <span className="ug-c-tg-c1">꺼짐 (누르기 전)</span>
+                        <span className="ug-c-tg-c2">켜짐 (눌린 채 유지)</span>
+                    </div>
+                </div>
+                <Cursor from={[140, 108]} to={[88, 56]} />
+            </div>
+        ),
+    },
+
+    /* ───── 추가 2차: 겹쳐 뜨는 것 ───── */
+    {
+        id: 'lightbox',
+        group: '겹쳐 뜨는 것',
+        name: '라이트박스',
+        en: 'Lightbox',
+        aka: ['사진 크게 보기', 'Image viewer', 'Photo overlay', '이미지 확대 창'],
+        summary: '작은 사진을 누르면 뒤를 어둡게 하고 그 위에 사진을 크게 띄워 보여 주는 창이에요. 닫으면 원래 목록으로 돌아가요.',
+        when: '갤러리, 상품 사진, 게시글 첨부 이미지처럼 작은 그림을 자세히 보게 해 주고 싶을 때.',
+        tip: 'X 단추뿐 아니라 어두운 바깥 누르기와 Esc 로도 닫히게 하세요. 사진이 여러 장이면 좌우 화살표 키로 넘기게 하면 좋아요.',
+        code: `<img class="thumb" src="a-small.jpg" data-full="a-big.jpg" />
+
+<div id="lb" hidden>
+  <img id="lb-img" />
+  <button aria-label="닫기">X</button>
+</div>
+
+thumb.addEventListener('click', () => {
+  lbImg.src = thumb.dataset.full
+  lb.hidden = false
+})
+lb.addEventListener('click', () => (lb.hidden = true))`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-pad">
+                    <div className="ug-c-lb-thumbs">
+                        <span className="ug-c-lb-th ug-bg-peach" />
+                        <span className="ug-c-lb-th ug-bg-blue" />
+                        <span className="ug-c-lb-th ug-bg-green" />
+                    </div>
+                    <div className="ug-line" style={{ width: '70%' }} />
+                    <div className="ug-line" style={{ width: '50%' }} />
+                </div>
+                <div className="ug-c-lb-dim" />
+                <div className="ug-c-lb-big ug-bg-peach">
+                    <span className="ug-c-lb-sun" />
+                </div>
+                <span className="ug-c-lb-close">
+                    <X size={9} />
+                </span>
+                <Cursor from={[140, 108]} to={[24, 22]} />
+            </div>
+        ),
+    },
+    {
+        id: 'notification-center',
+        group: '겹쳐 뜨는 것',
+        name: '알림 센터',
+        en: 'Notification center',
+        aka: ['알림 목록', 'Notification panel', '종 모양 알림', 'Inbox dropdown'],
+        summary: '종 모양 아이콘을 누르면 받은 알림이 목록으로 펼쳐지는 작은 창이에요. 안 읽은 알림은 빨간 점으로 알려 줘요.',
+        when: '댓글, 승인, 공지처럼 사용자가 놓치면 안 되는 소식을 모아서 보여 줄 때.',
+        tip: '토스트는 잠깐 떴다 사라지지만 알림 센터는 남아요. 나중에 다시 볼 수 있는 소식만 여기에 모으세요.',
+        code: `<button aria-label="알림 3개">종 <i class="dot"></i></button>
+<section id="inbox" hidden>
+  <h3>알림</h3>
+  <ul>
+    <li>새 댓글이 달렸어요</li>
+    <li>승인이 완료됐어요</li>
+  </ul>
+</section>
+
+bell.addEventListener('click', () => (inbox.hidden = !inbox.hidden))`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-pad">
+                    <div className="ug-line strong" style={{ width: '30%' }} />
+                </div>
+                <span className="ug-c-nc-bell">
+                    <Bell size={11} />
+                    <i className="ug-c-nc-dot" />
+                </span>
+                <div className="ug-c-nc-panel">
+                    <div className="ug-title">알림</div>
+                    <div className="ug-c-nc-item">
+                        <i className="ug-c-nc-new" />
+                        <span>새 댓글</span>
+                    </div>
+                    <div className="ug-c-nc-item">
+                        <i className="ug-c-nc-new" />
+                        <span>승인 완료</span>
+                    </div>
+                    <div className="ug-c-nc-item old">
+                        <i />
+                        <span>공지 안내</span>
+                    </div>
+                </div>
+                <Cursor from={[140, 108]} to={[142, 20]} />
+            </div>
+        ),
+    },
+
+    /* ───── 추가 2차: 보여 주기 ───── */
+    {
+        id: 'card',
+        group: '보여 주기',
+        name: '카드',
+        en: 'Card',
+        aka: ['카드 UI', 'Card component', '콘텐츠 카드', 'Tile'],
+        summary: '사진, 제목, 짧은 설명, 단추를 한 장의 종이처럼 묶어서 보여 주는 상자예요. 올리면 살짝 떠올라요.',
+        when: '상품 목록, 블로그 글, 팀원 소개처럼 서로 다른 내용을 같은 모양으로 늘어놓을 때.',
+        tip: '카드 안에서 누를 곳이 너무 많으면 헷갈려요. 카드 전체를 하나의 링크로 만들거나 단추는 하나만 두세요.',
+        code: `<article class="card">
+  <img src="trip.jpg" alt="" />
+  <h3>여행 코스</h3>
+  <p>하루 만에 돌아보는 서울 한 바퀴</p>
+  <a href="#">보기</a>
+</article>
+
+.card { border: 1px solid #e3e7ec; border-radius: 12px; overflow: hidden; transition: .2s; }
+.card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,.12); }`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-cd-card">
+                    <div className="ug-c-cd-img ug-bg-sky">
+                        <span className="ug-c-cd-sun" />
+                    </div>
+                    <div className="ug-c-cd-body">
+                        <div className="ug-title">여행 코스</div>
+                        <div className="ug-line" style={{ width: '90%' }} />
+                        <div className="ug-line" style={{ width: '65%' }} />
+                        <span className="ug-btn ug-c-cd-btn">보기</span>
+                    </div>
+                </div>
+                <Cursor from={[140, 108]} to={[110, 70]} mode="hover" />
+            </div>
+        ),
+    },
+    {
+        id: 'carousel',
+        group: '보여 주기',
+        name: '캐러셀',
+        en: 'Carousel',
+        aka: ['슬라이드', 'Slider', '이미지 슬라이더', '배너 슬라이드'],
+        summary: '여러 장의 그림이나 카드를 옆으로 밀어서 한 장씩 보여 주는 거예요. 아래 점이 지금 몇 번째인지 알려 줘요.',
+        when: '메인 배너, 상품 사진, 소개 화면처럼 한 자리에 여러 장을 담고 싶을 때.',
+        tip: '저절로 넘어가기만 하면 읽을 시간이 모자라요. 좌우 화살표와 점을 꼭 달고, 마우스를 올리면 멈추게 하세요.',
+        code: `<div class="view">
+  <div class="track">
+    <div class="slide">1</div><div class="slide">2</div><div class="slide">3</div>
+  </div>
+</div>
+
+.view { overflow: hidden; }
+.track { display: flex; transition: transform .4s; }
+.slide { flex: none; width: 100%; }
+
+next.onclick = () => (track.style.transform = 'translateX(-100%)')   /* 한 장 옆으로 */`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-cs-view">
+                    <div className="ug-c-cs-track">
+                        <div className="ug-c-cs-slide ug-bg-peach">사진 1</div>
+                        <div className="ug-c-cs-slide ug-bg-blue">사진 2</div>
+                        <div className="ug-c-cs-slide ug-bg-green">사진 3</div>
+                    </div>
+                    <span className="ug-c-cs-arrow l">
+                        <ChevronLeft size={9} />
+                    </span>
+                    <span className="ug-c-cs-arrow r">
+                        <ChevronRight size={9} />
+                    </span>
+                </div>
+                <div className="ug-c-cs-dots">
+                    <i />
+                    <i />
+                    <i />
+                    <b className="ug-c-cs-pill" />
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'tree-view',
+        group: '보여 주기',
+        name: '트리 뷰',
+        en: 'Tree view',
+        aka: ['폴더 나무', 'Tree', '계층 목록', 'File tree'],
+        summary: '폴더 안에 폴더가 들어 있는 모양을 들여쓰기로 보여 주는 목록이에요. 화살표를 누르면 안쪽이 펼쳐지고 접혀요.',
+        when: '파일 탐색기, 카테고리, 조직도처럼 "위아래 관계"가 있는 것을 보여 줄 때.',
+        tip: '깊이가 너무 깊으면 길을 잃어요. 3~4단계를 넘으면 검색을 같이 달아 주세요.',
+        code: `<ul role="tree">
+  <li role="treeitem" aria-expanded="true">프로젝트
+    <ul role="group">
+      <li role="treeitem" aria-expanded="false">문서</li>
+      <li role="treeitem">readme</li>
+    </ul>
+  </li>
+</ul>
+
+[aria-expanded='false'] > ul { display: none; }   /* 접힌 폴더는 안쪽을 숨긴다 */
+ul ul { padding-left: 14px; }                      /* 들여쓰기 */`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-pad ug-c-tv-pad">
+                    <div className="ug-c-tv-row">
+                        <ChevronDown size={9} />
+                        <Folder size={10} /> 프로젝트
+                    </div>
+                    <div className="ug-c-tv-row l1">
+                        <span className="ug-c-tv-chev">
+                            <ChevronRight size={9} />
+                        </span>
+                        <Folder size={10} /> 문서
+                    </div>
+                    <div className="ug-c-tv-group">
+                        <div className="ug-c-tv-row l2">
+                            <FileIcon size={9} /> 표.xlsx
+                        </div>
+                        <div className="ug-c-tv-row l2">
+                            <FileIcon size={9} /> 글.txt
+                        </div>
+                    </div>
+                    <div className="ug-c-tv-row l1">
+                        <span className="ug-c-tv-gap" />
+                        <FileIcon size={9} /> readme
+                    </div>
+                </div>
+                <Cursor from={[140, 108]} to={[26, 32]} />
+            </div>
+        ),
+    },
+    {
+        id: 'timeline',
+        group: '보여 주기',
+        name: '타임라인',
+        en: 'Timeline',
+        aka: ['진행 기록', 'Activity feed', '배송 추적', 'History'],
+        summary: '일어난 일을 시간 순서대로 세로선 위에 점으로 이어 보여 주는 거예요. 위에서 아래로 읽으면 이야기가 돼요.',
+        when: '배송 조회, 주문 진행, 변경 이력, 활동 기록처럼 "언제 무슨 일이 있었는지" 보여 줄 때.',
+        tip: '단계 표시(스텝 인디케이터)는 앞으로 할 일을, 타임라인은 이미 일어난 일을 보여 줘요. 최신 것이 위인지 아래인지 한쪽으로 통일하세요.',
+        code: `<ol class="timeline">
+  <li><b>주문 접수</b><small>10:00</small></li>
+  <li><b>배송 중</b><small>14:30</small></li>
+  <li><b>도착</b><small>18:10</small></li>
+</ol>
+
+.timeline li { position: relative; padding-left: 20px; }
+.timeline li::before { content: ''; position: absolute; left: 0; top: 4px;
+  width: 8px; height: 8px; border-radius: 50%; background: royalblue; }
+.timeline li:not(:last-child)::after { content: ''; position: absolute; left: 3px; top: 14px;
+  bottom: -8px; width: 2px; background: #c9d0d9; }`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-pad ug-c-tl-pad">
+                    <div className="ug-c-tl-item ug-c-tl-1">
+                        <i className="ug-c-tl-dot" />
+                        <div>
+                            <div className="ug-title">주문 접수</div>
+                            <div className="ug-line" style={{ width: 34 }} />
+                        </div>
+                    </div>
+                    <div className="ug-c-tl-item ug-c-tl-2">
+                        <i className="ug-c-tl-dot" />
+                        <div>
+                            <div className="ug-title">배송 중</div>
+                            <div className="ug-line" style={{ width: 44 }} />
+                        </div>
+                    </div>
+                    <div className="ug-c-tl-item last ug-c-tl-3">
+                        <i className="ug-c-tl-dot" />
+                        <div>
+                            <div className="ug-title">도착</div>
+                            <div className="ug-line" style={{ width: 28 }} />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'chat-bubble',
+        group: '보여 주기',
+        name: '말풍선',
+        en: 'Chat bubble',
+        aka: ['채팅 말풍선', 'Message bubble', 'Speech bubble', '대화 말풍선'],
+        summary: '대화 한 마디를 둥근 풍선에 담아 보여 주는 거예요. 내가 보낸 것은 오른쪽, 받은 것은 왼쪽에 놓아서 구분해요.',
+        when: '채팅, 고객 문의, 댓글 대화처럼 두 사람이 주고받는 글을 보여 줄 때.',
+        tip: '점 세 개(입력 중 표시)를 보여 주면 상대가 쓰는 중이라는 걸 알 수 있어요. 새 글이 오면 맨 아래로 자동 스크롤해 주세요.',
+        code: `<div class="chat">
+  <p class="bubble you">점심 뭐 먹을까?</p>
+  <p class="bubble me">김치찌개요!</p>
+</div>
+
+.chat { display: flex; flex-direction: column; gap: 6px; }
+.bubble { max-width: 70%; padding: 8px 12px; border-radius: 14px; }
+.you { align-self: flex-start; background: #f3f5f8; border-bottom-left-radius: 3px; }
+.me  { align-self: flex-end; background: royalblue; color: #fff; border-bottom-right-radius: 3px; }`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-c-pad ug-c-ch-pad">
+                    <div className="ug-c-ch-b you ug-c-ch-1">점심 뭐 먹을까?</div>
+                    <div className="ug-c-ch-b me ug-c-ch-2">김치찌개요!</div>
+                    <div className="ug-c-ch-slot">
+                        <div className="ug-c-ch-b you ug-c-ch-3">좋아요, 가요</div>
+                        <div className="ug-c-ch-b you ug-c-ch-typing">
+                            <i />
+                            <i />
+                            <i />
+                        </div>
                     </div>
                 </div>
             </div>

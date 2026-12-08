@@ -23,6 +23,12 @@ const SCALE: { size: string; text: string }[] = [
 const MARQUEE_A = 'NEW · SALE · 오늘만 · 무료 배송 · '
 const MARQUEE_B = '지금 시작해요 · Coming soon · '
 
+const TN_ROWS = ['1,111', '8,888', '2,014']
+const SCR_WORD = 'SCRAMBLE'
+const SCR_GLYPHS = ['#%@', '$&?', '*+=', '%#!', '@Q&', '?*$', '&=#', '!%+']
+const SPL_A = ['S', 'p', 'l', 'i', 't']
+const SPL_B = ['글', '자', '별']
+
 /* ── 용어 목록 ── */
 
 export const TYPOGRAPHY_ENTRIES: GuideEntry[] = [
@@ -442,6 +448,397 @@ h1 { font-size: var(--text-xl); }`,
             <div className="ug-t-stage col">
                 <b className="ug-t-outline">Outline</b>
                 <b className="ug-t-outline ko">외곽선</b>
+            </div>
+        ),
+    },
+
+    /* ───── 글꼴 (추가) ───── */
+    {
+        id: 'type-tabular-nums',
+        group: '글꼴',
+        name: '숫자 폭 맞춤',
+        en: 'Tabular numbers',
+        aka: ['tabular-nums', 'font-variant-numeric', '등폭 숫자', 'Proportional numbers (비례 숫자)'],
+        summary: '숫자 한 글자가 모두 같은 너비를 차지하게 하는 설정이에요. 끄면 "1"은 좁고 "8"은 넓어서 숫자 줄이 들쭉날쭉해져요.',
+        when: '가격표, 순위표, 타이머, 통계 표처럼 숫자가 세로로 쌓이거나 계속 바뀌는 곳. 숫자가 바뀔 때 글자가 흔들리지 않아요.',
+        tip: '고정폭 글꼴을 쓰지 않아도 되고, 글꼴이 이 기능을 지원해야 해요. 표의 숫자 칸은 오른쪽 맞춤과 함께 써요.',
+        code: `.price, .timer {
+  font-variant-numeric: tabular-nums;   /* 숫자 폭을 모두 같게 */
+}
+/* Tailwind 라면 */
+/* <span class="tabular-nums">1,111</span> */`,
+        preview: (
+            <div className="ug-t-stage">
+                <div className="ug-t-tn-col prop">
+                    <span className="ug-t-tag">기본 · 폭이 달라요</span>
+                    <div className="ug-t-tn-box">
+                        <i className="ug-t-tn-scan" />
+                        {TN_ROWS.map((r) => (
+                            <p key={r} className="ug-t-tn-row">
+                                {r.split('').map((c, k) => (
+                                    <i key={k} className={c === '1' ? 'w1' : c === ',' ? 'c' : ''}>
+                                        {c}
+                                    </i>
+                                ))}
+                            </p>
+                        ))}
+                    </div>
+                </div>
+                <div className="ug-t-tn-col tab">
+                    <span className="ug-t-tag">tabular · 칸이 같아요</span>
+                    <div className="ug-t-tn-box">
+                        <i className="ug-t-tn-scan" />
+                        {TN_ROWS.map((r) => (
+                            <p key={r} className="ug-t-tn-row">
+                                {r.split('').map((c, k) => (
+                                    <i key={k} className={c === ',' ? 'c' : ''}>
+                                        {c}
+                                    </i>
+                                ))}
+                            </p>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'type-font-loading',
+        group: '글꼴',
+        name: '글꼴 바뀜 (FOUT · FOIT)',
+        en: 'Font loading (FOUT / FOIT)',
+        aka: ['font-display', 'Flash of unstyled text', 'Flash of invisible text', '글꼴 깜박임', 'Fallback font'],
+        summary: '웹 글꼴 파일이 오기 전에는 글자가 잠깐 안 보이거나(FOIT) 임시 글꼴로 보였다가(FOUT) 도착하면 진짜 글꼴로 바뀌어요. 이때 글 크기가 달라 화면이 덜컥 움직일 수 있어요.',
+        when: '웹 글꼴을 불러오는 모든 사이트. 어떻게 보여 줄지 font-display 로 정해요.',
+        tip: 'swap 은 임시 글꼴을 먼저 보여 줘서 빨리 읽히지만 화면이 흔들려요. 비슷한 임시 글꼴을 고르면 흔들림이 줄어요.',
+        code: `@font-face {
+  font-family: 'Brand';
+  src: url('/fonts/brand.woff2') format('woff2');
+  font-display: swap;      /* 임시 글꼴 먼저 → 도착하면 교체 */
+}
+body { font-family: 'Brand', system-ui, sans-serif; }`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-t-pad">
+                    <b className="ug-t-fl-text">Hello, Font World</b>
+                    <span className="ug-t-fl-btn">Button</span>
+                    <div className="ug-t-fl-steps">
+                        <span className="a">빈칸</span>
+                        <span className="b">임시 글꼴</span>
+                        <span className="c">진짜 글꼴</span>
+                    </div>
+                </div>
+            </div>
+        ),
+    },
+
+    /* ───── 글 배치 (추가) ───── */
+    {
+        id: 'type-hierarchy',
+        group: '글 배치',
+        name: '제목 · 본문 위계',
+        en: 'Typographic hierarchy',
+        aka: ['정보 위계', 'Visual hierarchy', 'h1 h2 p', '글의 계층'],
+        summary: '글마다 크기·굵기·색을 달리해서 "무엇이 가장 중요한지"를 보여 주는 것이에요. 제목 → 소제목 → 본문 순서로 눈이 따라가요.',
+        when: '글이 여러 종류 있는 모든 화면. 위계가 분명하면 읽지 않고 훑어봐도 구조가 보여요.',
+        tip: '크기만이 아니라 굵기와 색도 같이 써요. 단계는 3~4개면 충분하고, 같은 단계는 항상 같은 모양으로 써요.',
+        code: `h1 { font-size: 1.75rem; font-weight: 800; }              /* 1단계 */
+h2 { font-size: 1.125rem; font-weight: 700; }             /* 2단계 */
+p  { font-size: 1rem; font-weight: 400; color: #4b5563; } /* 3단계 */`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-t-pad even">
+                    <div className="ug-t-hi-row" style={idx(0)}>
+                        <b className="h1">제목</b>
+                        <em className="ug-t-hi-tag">1</em>
+                    </div>
+                    <div className="ug-t-hi-row" style={idx(1)}>
+                        <span className="h2">소제목은 조금 작게</span>
+                        <em className="ug-t-hi-tag">2</em>
+                    </div>
+                    <div className="ug-t-hi-row" style={idx(2)}>
+                        <span className="h3">본문은 가장 작고 가늘게 써요</span>
+                        <em className="ug-t-hi-tag">3</em>
+                    </div>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'type-text-wrap-balance',
+        group: '글 배치',
+        name: '줄 길이 고르게',
+        en: 'text-wrap: balance',
+        aka: ['text-wrap', 'Balanced wrapping', '고아 단어 (Orphan)', 'text-wrap: pretty'],
+        summary: '제목이 두 줄 이상일 때 줄 길이를 비슷하게 맞춰 줘요. 마지막 줄에 단어 하나만 덩그러니 남는 일이 없어져요.',
+        when: '카드 제목, 큰 제목, 안내 문구처럼 짧은 글이 여러 줄로 꺾일 때. 상자 너비가 달라져도 알아서 균형을 맞춰요.',
+        tip: '몇 줄 안 되는 짧은 글에만 써요(브라우저가 계산을 많이 해요). 긴 본문은 text-wrap: pretty 가 어울려요.',
+        code: `h1, h2, .card-title {
+  text-wrap: balance;     /* 줄 길이를 고르게 */
+  word-break: keep-all;   /* 한글은 단어 단위로 */
+}`,
+        preview: (
+            <div className="ug-t-stage">
+                <div className="ug-t-wb-col">
+                    <span className="ug-t-tag">기본</span>
+                    <p className="ug-t-wb-box plain">
+                        A long headline leaves one word <em>alone</em>
+                    </p>
+                </div>
+                <div className="ug-t-wb-col">
+                    <span className="ug-t-tag">balance</span>
+                    <p className="ug-t-wb-box bal">A long headline leaves one word alone</p>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'type-measure',
+        group: '글 배치',
+        name: '한 줄 길이',
+        en: 'Measure (line length)',
+        aka: ['줄 길이', 'Line length', 'max-width: 65ch', '가독성 줄 폭'],
+        summary: '한 줄에 들어가는 글자 수예요. 너무 길면 다음 줄을 찾기 힘들고, 너무 짧으면 자꾸 끊겨서 읽기 피곤해요. 영어 기준 45~75자가 읽기 좋아요.',
+        when: '블로그 글, 문서처럼 길게 읽는 본문. 넓은 화면에서도 글 상자의 너비를 제한할 때.',
+        tip: 'ch 단위(숫자 0 하나의 너비)로 max-width 를 주면 글자 수로 너비를 정할 수 있어요. 한글은 영어보다 조금 짧은 25~40자도 괜찮아요.',
+        code: `.article {
+  max-width: 65ch;      /* 한 줄에 약 65자 */
+  margin-inline: auto;  /* 가운데 두기 */
+  line-height: 1.7;
+}`,
+        preview: (
+            <div className="ug-t-stage col">
+                <div className="ug-t-me-box">
+                    <span className="ug-line strong" />
+                    <span className="ug-line" />
+                    <span className="ug-line" />
+                    <span className="ug-line" />
+                    <span className="ug-line last" />
+                    <i className="ug-t-me-ruler" />
+                </div>
+                <div className="ug-t-me-chips">
+                    <span className="ug-t-me-chip short">너무 짧아요</span>
+                    <span className="ug-t-me-chip ok">읽기 좋아요</span>
+                    <span className="ug-t-me-chip long">너무 길어요</span>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'type-fluid-clamp',
+        group: '글 배치',
+        name: '화면 따라 커지는 글자',
+        en: 'Fluid typography (clamp)',
+        aka: ['clamp()', 'Responsive type', '반응형 글자 크기', 'vw 글자', 'Container query units'],
+        summary: '화면(또는 상자)이 넓어지면 글자가 부드럽게 커지고 좁아지면 작아져요. clamp(가장 작게, 알맞게, 가장 크게)로 한계를 정해 둬요.',
+        when: '큰 제목이 휴대폰에서는 줄바꿈이 심하고 큰 화면에서는 너무 작아 보일 때. 미디어 쿼리를 여러 개 쓰지 않아도 돼요.',
+        tip: '가운데 값은 vw 같은 비율 단위에 rem 을 섞어 써야 사용자의 글자 크기 설정이 먹혀요. 최솟값·최댓값을 꼭 둬요.',
+        code: `h1 {
+  font-size: clamp(1.5rem, 1rem + 2.5vw, 3rem);
+  /*           최소     알맞게(화면 따라)  최대 */
+}
+/* 상자 너비를 따라가려면 */
+.card { container-type: inline-size; }
+.card h2 { font-size: clamp(14px, 9cqw, 28px); }`,
+        preview: (
+            <div className="ug-t-stage col">
+                <div className="ug-t-fc-frame">
+                    <b>Hello</b>
+                    <i className="ug-line" />
+                    <i className="ug-line short" />
+                </div>
+                <span className="ug-t-tag">clamp(최소, 비율, 최대)</span>
+            </div>
+        ),
+    },
+    {
+        id: 'type-rem-em',
+        group: '글 배치',
+        name: '글자 단위 rem · em',
+        en: 'rem vs em',
+        aka: ['상대 단위', 'Relative units', 'px vs rem', 'font-size 단위'],
+        summary: 'em 은 "내 부모의 글자 크기"의 몇 배, rem 은 "맨 위(html)의 글자 크기"의 몇 배예요. 부모가 커지면 em 은 따라 커지고 rem 은 그대로예요.',
+        when: '크기를 px 로 박지 않고 사용자의 글자 크기 설정을 따르고 싶을 때. 버튼 안 여백처럼 글자와 함께 커져야 하면 em, 화면 전체 기준이면 rem.',
+        tip: 'em 은 겹치면 곱해져서 헷갈려요. 글자 크기는 rem, 글자에 딸린 여백만 em 으로 쓰면 편해요.',
+        code: `html { font-size: 16px; }        /* 1rem = 16px */
+.box   { font-size: 20px; }
+.box .em  { width: 2em;  }       /* 40px (부모 20px × 2) */
+.box .rem { width: 2rem; }       /* 32px (html 16px × 2) */`,
+        preview: (
+            <div className="ug-t-stage">
+                <div className="ug-t-re-col">
+                    <div className="ug-t-re-parent">
+                        <b>A</b>
+                        <i className="ug-t-re-sq em" />
+                    </div>
+                    <span className="ug-t-tag">em · 부모를 따라가요</span>
+                </div>
+                <div className="ug-t-re-col">
+                    <div className="ug-t-re-parent">
+                        <b>A</b>
+                        <i className="ug-t-re-sq rem" />
+                    </div>
+                    <span className="ug-t-tag">rem · 늘 그대로예요</span>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'type-drop-cap',
+        group: '글 배치',
+        name: '첫 글자 크게',
+        en: 'Drop cap',
+        aka: ['Initial letter', '::first-letter', '장식 첫 글자', '대문자 장식'],
+        summary: '문단의 첫 글자를 두세 줄 높이로 크게 키워 책의 첫 장처럼 보이게 하는 장식이에요.',
+        when: '잡지·블로그 글의 시작, 이야기의 첫 문단처럼 "여기서부터 읽으세요" 하고 눈길을 끌고 싶을 때.',
+        tip: '짧은 글이나 모든 문단에 쓰면 오히려 산만해요. 글마다 한 번만, 첫 문단에만 써요.',
+        code: `p:first-of-type::first-letter {
+  float: left;
+  font-size: 3.2em;
+  line-height: 0.85;
+  font-weight: 900;
+  margin: 0.05em 0.1em 0 0;
+  color: var(--accent);
+}
+/* 새 브라우저: initial-letter: 3; */`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-t-dc">
+                    <p>
+                        <span className="ug-t-dc-cap">옛</span>
+                        날 옛적에 작은 마을에 부지런한 토끼가 살았어요. 토끼는 매일 아침 일찍 일어나 책을 읽고, 숲 속
+                        친구들에게 이야기를 들려주었답니다.
+                    </p>
+                </div>
+            </div>
+        ),
+    },
+
+    /* ───── 글자 효과 (추가) ───── */
+    {
+        id: 'type-text-shadow',
+        group: '글자 효과',
+        name: '글자 그림자',
+        en: 'Text shadow',
+        aka: ['text-shadow', 'Drop shadow text', '엠보스 글자', 'Letterpress'],
+        summary: '글자 뒤에 그림자를 깔아서 입체감을 주거나 배경과 분리해 줘요. 흐리게 하면 떠 있는 느낌, 선명하게 어긋나게 하면 만화 같은 느낌이에요.',
+        when: '사진 위 글자를 또렷하게 할 때, 제목에 입체감을 줄 때. 값은 가로·세로 이동, 번짐, 색 순서예요.',
+        tip: '글자색과 배경 대비가 모자라서 그림자로 때우면 흐릿해요. 사진 위 글자는 어두운 막(scrim)이 더 안전해요.',
+        code: `.soft   { text-shadow: 0 2px 4px rgba(0,0,0,.35); }      /* 부드러운 */
+.hard   { text-shadow: 3px 3px 0 #4f6ef7; }              /* 선명하게 어긋난 */
+.emboss { color: #cbd5e1;
+          text-shadow: 0 1px 0 #fff, 0 -1px 0 rgba(0,0,0,.3); }  /* 새긴 듯 */`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-t-pad even">
+                    <div className="ug-t-sh-row">
+                        <b className="ug-t-sh soft">Soft</b>
+                        <span className="ug-t-tag">번진 그림자</span>
+                    </div>
+                    <div className="ug-t-sh-row">
+                        <b className="ug-t-sh hard">Hard</b>
+                        <span className="ug-t-tag">어긋난 그림자</span>
+                    </div>
+                    <div className="ug-t-sh-row">
+                        <b className="ug-t-sh emboss">Press</b>
+                        <span className="ug-t-tag">새긴 듯</span>
+                    </div>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'type-scramble',
+        group: '글자 효과',
+        name: '글자 섞였다 맞춰짐',
+        en: 'Text scramble',
+        aka: ['Scramble text', 'Decode effect', '해커 글자', 'Text shuffle'],
+        summary: '글자 자리에 엉뚱한 기호가 빠르게 바뀌다가 왼쪽부터 하나씩 제 글자로 맞춰지는 효과예요. 암호가 풀리는 느낌이에요.',
+        when: '제목이 처음 나타날 때, 해킹·게임·테크 느낌의 화면, 마우스를 올렸을 때 제목이 새로 풀리는 효과에.',
+        tip: '보통 JS 로 글자를 바꿔 만들어요. 읽는 도구(스크린 리더)에는 원래 글을 aria-label 로 알려 줘요.',
+        code: `<h1 aria-label="SCRAMBLE" data-scramble>SCRAMBLE</h1>
+
+/* 글자마다 일정 시간 무작위 기호를 보여 준 뒤 원래 글자로 */
+const CHARS = '#%@$&?*+='
+const tick = () => CHARS[Math.floor(Math.random() * CHARS.length)]`,
+        preview: (
+            <div className="ug-t-stage col">
+                <div className="ug-t-scr">
+                    {SCR_WORD.split('').map((ch, i) => (
+                        <span key={i} className="ug-t-scr-ch" style={idx(i)}>
+                            <b className="real">{ch}</b>
+                            {SCR_GLYPHS[i].split('').map((g, k) => (
+                                <b key={k} className={`g g${k}`}>
+                                    {g}
+                                </b>
+                            ))}
+                        </span>
+                    ))}
+                </div>
+                <span className="ug-t-tag">기호가 풀리며 글자가 돼요</span>
+            </div>
+        ),
+    },
+    {
+        id: 'type-split-letters',
+        group: '글자 효과',
+        name: '글자별 등장',
+        en: 'Staggered letters (split text)',
+        aka: ['Split text', 'Letter reveal', 'Stagger text', '글자 하나씩 떠오름'],
+        summary: '글을 글자 하나하나로 쪼개서 시간차를 두고 차례로 올라오게 하는 효과예요. 파도처럼 글자가 이어서 나타나요.',
+        when: '메인 제목이 처음 보일 때, 로고·인트로 화면, 짧은 슬로건을 인상 깊게 보여 줄 때.',
+        tip: '글자를 span 으로 쪼개면 스크린 리더가 어색하게 읽으니 원래 글을 aria-label 에 넣어 줘요. 긴 글에는 쓰지 않아요.',
+        code: `<h1 aria-label="Split"><span style="--i:0">S</span><span style="--i:1">p</span> ...</h1>
+
+h1 span {
+  display: inline-block;
+  animation: rise .6s both;
+  animation-delay: calc(var(--i) * 80ms);   /* 글자마다 조금씩 늦게 */
+}
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }`,
+        preview: (
+            <div className="ug-t-stage col">
+                <div className="ug-t-spl">
+                    {SPL_A.map((c, i) => (
+                        <span key={i} className="ug-t-spl-ch" style={idx(i)}>
+                            {c}
+                        </span>
+                    ))}
+                </div>
+                <div className="ug-t-spl ko">
+                    {SPL_B.map((c, i) => (
+                        <span key={i} className="ug-t-spl-ch" style={idx(i + 5)}>
+                            {c}
+                        </span>
+                    ))}
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'type-glitch',
+        group: '글자 효과',
+        name: '글리치',
+        en: 'Glitch text',
+        aka: ['Glitch effect', '화면 깨짐 글자', 'RGB split', '지직거리는 글자'],
+        summary: '글자가 순간순간 빨강·파랑으로 갈라지고 옆으로 어긋나서 화면이 고장 난 듯 보이는 효과예요.',
+        when: '사이버펑크·게임·오류 화면(404 같은) 처럼 거칠고 불안한 분위기를 낼 때. 아주 가끔 짧게 튀는 것이 효과적이에요.',
+        tip: '계속 떨리면 눈이 아프고 멀미를 일으켜요. 짧게 튀고 오래 멈춰 있게 하고, 움직임 줄이기 설정을 지켜요.',
+        code: `<h1 class="glitch" data-text="GLITCH">GLITCH</h1>
+
+.glitch { position: relative; }
+.glitch::before, .glitch::after {
+  content: attr(data-text);
+  position: absolute; inset: 0;
+}
+.glitch::before { color: #06b6d4; animation: gl 3s steps(1) infinite; }
+.glitch::after  { color: #ec4899; animation: gl 3s steps(1) infinite reverse; }`,
+        preview: (
+            <div className="ug-t-stage col">
+                <b className="ug-t-gl" data-text="GLITCH">
+                    GLITCH
+                </b>
+                <span className="ug-t-tag">가끔 지직 갈라져요</span>
             </div>
         ),
     },

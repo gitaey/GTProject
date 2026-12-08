@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { Ban, Check, Loader2, Send, Trash2, TriangleAlert, Wifi, WifiOff, X } from 'lucide-react'
+import { Ban, Check, Clock, File, FileUp, Loader2, Lock, Minus, RotateCw, Search, SearchX, Send, Trash2, TriangleAlert, Upload, Wifi, WifiOff, X } from 'lucide-react'
 import type { GuideEntry } from '../types'
 
 /* ── 미리보기 조각 ── */
@@ -657,6 +657,516 @@ useEffect(() => {
                         <div className="ug-line ug-st-typing" />
                     </div>
                 </div>
+            </div>
+        ),
+    },
+    /* ───── 요소 상태 (추가) ───── */
+    {
+        id: 'state-active-current',
+        group: '요소 상태',
+        name: '현재 위치 표시',
+        en: 'Current / Active page state',
+        aka: ['aria-current', 'Active link', '현재 페이지', '활성 메뉴', 'Current item'],
+        summary:
+            '메뉴 가운데 지금 보고 있는 페이지에 해당하는 것만 색이나 굵기로 다르게 보여 주는 상태예요. "지금 여기에 있어요"라는 표시예요.',
+        when: '사이드바, 탭, 목차처럼 여러 항목 중 지금 어디인지 알려 줘야 할 때.',
+        tip: '선택(selected)은 사용자가 고른 것이고, 현재 위치(current)는 주소가 가리키는 곳이에요. 색만 쓰지 말고 굵기나 막대도 함께 쓰면 색을 구별하기 어려운 사람도 알 수 있어요.',
+        code: `<a href="/news" aria-current="page">소식</a>
+
+a[aria-current='page'] {
+  color: royalblue;
+  font-weight: 700;
+  background: #eff6ff;
+}`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-st-xlist">
+                    <span className="ug-st-xhl">
+                        <span className="ug-st-xtag">지금 여기</span>
+                    </span>
+                    <span className="ug-st-xrow c1">홈</span>
+                    <span className="ug-st-xrow c2">소식</span>
+                    <span className="ug-st-xrow">도움말</span>
+                </div>
+                <Cursor from={[120, 100]} to={[70, 44]} mode="click" />
+            </div>
+        ),
+    },
+    {
+        id: 'state-visited-link',
+        group: '요소 상태',
+        name: '방문한 링크',
+        en: 'Visited link',
+        aka: [':visited', '본 링크', 'Visited state', '읽은 글 표시'],
+        summary:
+            '이미 눌러서 가 본 링크의 색을 다르게 보여 주는 상태예요. 보통 파란색이 보라색으로 바뀌어서 "여기는 가 봤어요"를 알려 줘요.',
+        when: '검색 결과, 문서 목록, 게시글 목록처럼 같은 링크를 여러 번 훑어보는 곳에서 본 것과 안 본 것을 구별하고 싶을 때.',
+        tip: '개인정보 보호 때문에 브라우저가 :visited 에는 색 같은 몇 가지 속성만 허락해요. 크기나 배경은 바꿀 수 없어요.',
+        code: `a { color: royalblue; }
+a:visited { color: rebeccapurple; }`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-st-xres">
+                    <div className="ug-st-xlink v">제주 여행 코스 추천</div>
+                    <div className="ug-line" style={{ width: '60%' }} />
+                    <div className="ug-st-xlink p">부산 맛집 모음</div>
+                    <div className="ug-line" style={{ width: '70%' }} />
+                    <div className="ug-st-xlink">강릉 카페 지도</div>
+                    <div className="ug-line" style={{ width: '50%' }} />
+                </div>
+                <div className="ug-st-xlegend">
+                    <i />본 글
+                </div>
+                <Cursor from={[120, 20]} to={[60, 52]} mode="click" />
+            </div>
+        ),
+    },
+    {
+        id: 'state-read-only',
+        group: '요소 상태',
+        name: '읽기 전용',
+        en: 'Read-only state',
+        aka: ['readonly', 'Read only', '수정 불가', '잠긴 입력칸'],
+        summary:
+            '내용은 또렷하게 보이고 복사도 되지만 고칠 수는 없는 입력칸이에요. 흐릿해서 아예 못 쓰는 비활성(disabled)과 달라요.',
+        when: '가입일, 주문 번호처럼 보여 주기만 하고 바꾸면 안 되는 값을 폼 안에 함께 둘 때.',
+        tip: 'readonly 는 폼 전송에 값이 포함되지만 disabled 는 빠져요. 회색 배경과 자물쇠 아이콘을 쓰면 이유를 알기 쉬워요.',
+        code: `<input value="2024-03-02" readonly />
+
+input[readonly] {
+  background: #f3f4f6;
+  border-style: dashed;
+  cursor: default;
+}`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-st-xfields">
+                    <span className="ug-st-xlabel">이름</span>
+                    <div className="ug-st-xfield edit">
+                        김하늘
+                        <i className="ug-st-xcaret" />
+                    </div>
+                    <span className="ug-st-xlabel">가입일 · 읽기 전용</span>
+                    <div className="ug-st-xfield ro">
+                        2024-03-02
+                        <Lock size={8} style={{ marginLeft: 'auto' }} />
+                    </div>
+                </div>
+                <Cursor from={[120, 20]} to={[70, 32]} mode="click" />
+            </div>
+        ),
+    },
+    {
+        id: 'state-indeterminate',
+        group: '요소 상태',
+        name: '반쯤 체크 (혼합 상태)',
+        en: 'Indeterminate state',
+        aka: ['indeterminate', '부분 선택', 'Mixed state', 'Partial check'],
+        summary:
+            '아래 항목 중 일부만 체크됐을 때 위쪽 "전체" 체크박스에 체크 대신 빼기(−) 표시를 넣는 상태예요. 다 체크되면 체크 모양으로 바뀌어요.',
+        when: '목록에서 "전체 선택" 체크박스를 둘 때, 가져오기 설정에서 하위 옵션 일부만 고른 모양을 보여 줄 때.',
+        tip: 'indeterminate 는 HTML 속성이 아니라 자바스크립트로만 켤 수 있어요. 값은 true/false 가 아니라 "보이는 모양"만 바꿔요.',
+        code: `const ref = useRef<HTMLInputElement>(null)
+const some = checked.length > 0 && checked.length < total
+
+useEffect(() => {
+  if (ref.current) ref.current.indeterminate = some
+}, [some])
+
+<input ref={ref} type="checkbox" checked={checked.length === total} />`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-st-xcbs">
+                    <div className="ug-st-xcbrow">
+                        <span className="ug-st-xcb on par">
+                            <Minus size={8} strokeWidth={3} className="m" />
+                            <Check size={8} strokeWidth={3} className="k" />
+                        </span>
+                        <b>모두 받기</b>
+                    </div>
+                    <div className="ug-st-xcbrow sub">
+                        <span className="ug-st-xcb on c1">
+                            <Check size={8} strokeWidth={3} />
+                        </span>
+                        이메일 알림
+                    </div>
+                    <div className="ug-st-xcbrow sub">
+                        <span className="ug-st-xcb on c2">
+                            <Check size={8} strokeWidth={3} />
+                        </span>
+                        문자 알림
+                    </div>
+                    <div className="ug-st-xcbrow sub">
+                        <span className="ug-st-xcb c3">
+                            <Check size={8} strokeWidth={3} />
+                        </span>
+                        앱 알림
+                    </div>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'state-drag-over',
+        group: '요소 상태',
+        name: '끌어 놓기 강조',
+        en: 'Drag-over / Drop target state',
+        aka: ['dragover', 'Drop zone highlight', '드롭 영역', '끌어다 놓기'],
+        summary:
+            '파일을 끌고 와서 영역 위에 올리면 테두리와 배경이 달라지며 "여기에 놓으면 돼요"라고 알려 주는 상태예요.',
+        when: '파일 올리기, 칸반 카드 옮기기처럼 끌어서 놓는 동작이 있는 곳에서 놓을 수 있는 자리를 알려 줄 때.',
+        tip: 'dragover 이벤트에서 preventDefault 를 해 주지 않으면 놓기가 막혀요. 놓을 수 없는 곳에서는 강조하지 마세요.',
+        code: `const [over, setOver] = useState(false)
+
+<div
+  className={over ? 'zone over' : 'zone'}
+  onDragOver={(e) => { e.preventDefault(); setOver(true) }}
+  onDragLeave={() => setOver(false)}
+  onDrop={(e) => { e.preventDefault(); setOver(false) }}
+/>`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-st-xdz">
+                    <Upload size={12} />
+                    <span className="ug-st-xdz-t">
+                        <span className="a">파일을 끌어 놓으세요</span>
+                        <span className="b">놓으면 올라가요</span>
+                    </span>
+                </div>
+                <span className="ug-st-xchip">
+                    <FileUp size={8} />
+                    사진.png
+                </span>
+            </div>
+        ),
+    },
+    {
+        id: 'state-unread-dot',
+        group: '요소 상태',
+        name: '안 읽음 표시 (점)',
+        en: 'Unread indicator',
+        aka: ['Unread dot', 'New badge dot', '읽지 않음', '새 글 점'],
+        summary:
+            '아직 열어 보지 않은 메일이나 알림 앞에 작은 점을 찍고 글씨를 굵게 하는 표시예요. 열어 보면 점이 사라지고 숫자도 줄어요.',
+        when: '메일함, 알림 목록, 채팅방 목록처럼 새 소식과 읽은 소식을 한눈에 구별해야 할 때.',
+        tip: '점만 쓰면 색을 못 보는 사람이 놓칠 수 있어요. 글씨를 굵게 하거나 "안 읽음"이라는 글자를 숨겨서 함께 달아 주세요.',
+        code: `<li class={read ? 'mail' : 'mail unread'}>
+  {!read && <span class="dot" aria-label="안 읽음" />}
+  {title}
+</li>
+
+.unread { font-weight: 700; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: royalblue; }`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-st-xmh">
+                    <span className="ug-title">받은편지함</span>
+                    <span className="ug-st-xcount">
+                        <span className="n2">2</span>
+                        <span className="n1">1</span>
+                    </span>
+                </div>
+                <div className="ug-st-xmails">
+                    <div className="ug-st-xmail m1">
+                        <i className="ug-st-xudot" />
+                        <span className="t">회의 일정 안내</span>
+                    </div>
+                    <div className="ug-st-xmail">
+                        <i className="ug-st-xudot off" />
+                        <span className="t read">배송이 시작됐어요</span>
+                    </div>
+                    <div className="ug-st-xmail">
+                        <i className="ug-st-xudot" />
+                        <span className="t">새 댓글이 달렸어요</span>
+                    </div>
+                </div>
+                <Cursor from={[120, 100]} to={[80, 44]} mode="click" />
+            </div>
+        ),
+    },
+    /* ───── 결과 알리기 (추가) ───── */
+    {
+        id: 'state-dirty-form',
+        group: '결과 알리기',
+        name: '저장 안 한 변경 알림',
+        en: 'Unsaved changes (dirty form)',
+        aka: ['Dirty state', 'Unsaved changes', '변경 감지', '이탈 경고'],
+        summary:
+            '입력칸을 고치기만 하고 저장하지 않았을 때 "저장하지 않은 변경이 있어요"라고 알려 주는 상태예요. 이대로 나가면 내용이 사라질 수 있다는 경고예요.',
+        when: '프로필 수정, 글쓰기, 설정 화면처럼 오래 입력한 내용을 실수로 잃으면 곤란한 폼에서.',
+        tip: '고친 뒤 원래 값으로 돌려놓으면 다시 깨끗한 상태로 돌아가야 해요. 페이지를 떠날 때는 beforeunload 로 한 번 더 물어볼 수 있어요.',
+        code: `const dirty = value !== saved
+
+useEffect(() => {
+  if (!dirty) return
+  const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+  window.addEventListener('beforeunload', warn)
+  return () => window.removeEventListener('beforeunload', warn)
+}, [dirty])
+
+{dirty && <p role="status">저장하지 않은 변경이 있어요</p>}`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-st-xdh">
+                    <span className="ug-title">프로필 수정</span>
+                    <i className="ug-st-xdd" />
+                </div>
+                <div className="ug-st-xdi">
+                    <span className="a">김하늘</span>
+                    <span className="b">김하늘이 좋아요</span>
+                </div>
+                <div className="ug-st-xbanner">
+                    <TriangleAlert size={9} />
+                    <span>저장 안 한 변경이 있어요</span>
+                    <b>저장</b>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'state-permission-denied',
+        group: '결과 알리기',
+        name: '권한 없음 (403)',
+        en: 'Permission denied / Forbidden',
+        aka: ['403', 'Forbidden', 'Access denied', '접근 거부', '권한 부족'],
+        summary:
+            '로그인은 했지만 이 화면을 볼 자격이 없을 때 보여 주는 상태예요. 자물쇠 그림과 함께 "권한이 없어요"라고 알려 줘요.',
+        when: '관리자 전용 메뉴, 다른 사람의 문서, 유료 회원 전용 기능에 권한 없는 사용자가 들어왔을 때.',
+        tip: '404(없음)와 403(권한 없음)은 달라요. 왜 못 보는지, 누구에게 요청하면 되는지, 돌아갈 단추를 같이 두세요.',
+        code: `if (!user.roles.includes('ADMIN')) {
+  return (
+    <section role="alert">
+      <LockIcon />
+      <h2>권한이 없어요</h2>
+      <p>관리자에게 문의해 주세요.</p>
+      <a href="/">홈으로</a>
+    </section>
+  )
+}`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-st-xpl">
+                    <span className="ug-st-xrow2 on">내 글</span>
+                    <span className="ug-st-xrow2 adm">
+                        <Lock size={7} />
+                        관리자
+                    </span>
+                </div>
+                <div className="ug-st-xpp ok">
+                    <div className="ug-title">내 글</div>
+                    <div className="ug-block ug-bg-blue" style={{ height: 30, width: '100%' }} />
+                    <Lines widths={[90, 70]} />
+                </div>
+                <div className="ug-st-xpp no">
+                    <span className="ug-st-xlock">
+                        <Lock size={13} />
+                    </span>
+                    <span className="ug-st-xbig">403</span>
+                    <span className="ug-title">권한이 없어요</span>
+                    <span className="ug-st-xsm">관리자에게 문의해 주세요</span>
+                </div>
+                <Cursor from={[120, 100]} to={[26, 44]} mode="click" />
+            </div>
+        ),
+    },
+    {
+        id: 'state-session-timeout',
+        group: '결과 알리기',
+        name: '세션 만료 경고',
+        en: 'Session timeout warning',
+        aka: ['Session expiring', '자동 로그아웃', 'Idle timeout', '로그인 시간 만료'],
+        summary:
+            '한동안 아무것도 안 하면 곧 자동으로 로그아웃된다고 남은 시간을 세어 주는 알림이에요. "계속 사용하기"를 누르면 시간이 다시 늘어나요.',
+        when: '은행·관공서·관리자 화면처럼 보안 때문에 일정 시간 뒤 로그인이 끊기는 서비스에서.',
+        tip: '갑자기 끊지 말고 끝나기 30초~1분 전에 미리 알려 주세요. 입력 중이던 내용을 잃지 않게 해 주면 더 좋아요.',
+        code: `const [left, setLeft] = useState(30)
+
+useEffect(() => {
+  const t = setInterval(() => setLeft((s) => s - 1), 1000)
+  return () => clearInterval(t)
+}, [])
+
+<dialog open>
+  곧 로그아웃돼요 ({left}초)
+  <button onClick={extend}>계속 사용하기</button>
+</dialog>`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-st-xbgp">
+                    <div className="ug-block ug-bg-sky" style={{ height: 40 }} />
+                    <Lines widths={[90, 70, 80]} />
+                </div>
+                <div className="ug-st-xtmo">
+                    <div className="ug-st-xmodal">
+                        <Clock size={11} />
+                        <span className="ug-title">곧 로그아웃돼요</span>
+                        <span className="ug-st-xtime">
+                            남은 시간
+                            <span className="t1">0:30</span>
+                            <span className="t2">0:20</span>
+                            <span className="t3">0:10</span>
+                        </span>
+                        <span className="ug-st-xtrack">
+                            <i />
+                        </span>
+                        <span className="ug-btn" style={{ height: 16, fontSize: 7 }}>
+                            계속 사용하기
+                        </span>
+                    </div>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'state-not-found-search',
+        group: '결과 알리기',
+        name: '검색 결과 없음',
+        en: 'No results / Empty search',
+        aka: ['Zero results', 'No results found', '결과 없음', 'Search empty state'],
+        summary:
+            '검색했는데 맞는 것이 하나도 없을 때 빈 화면 대신 보여 주는 안내예요. 왜 비었는지와 다음에 할 일을 알려 줘요.',
+        when: '검색, 필터를 걸었더니 0개가 나왔을 때. 철자를 잘못 쳤거나 조건이 너무 까다로울 때가 많아요.',
+        tip: '"결과가 없어요"만 쓰지 말고 철자 확인, 다른 검색어, 조건 지우기처럼 할 수 있는 일을 하나는 보여 주세요.',
+        code: `{results.length === 0 ? (
+  <div role="status">
+    <p>'{query}' 결과가 없어요</p>
+    <p>철자를 확인하거나 다른 말로 찾아보세요.</p>
+    <button onClick={clear}>검색어 지우기</button>
+  </div>
+) : (
+  <List items={results} />
+)}`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-st-xsb">
+                    <Search size={8} />
+                    <span className="ug-st-xq">
+                        <span className="ok">제주 맛집</span>
+                        <span className="bad">쥐주 맛집</span>
+                    </span>
+                </div>
+                <div className="ug-st-xres2">
+                    <div className="ug-row">
+                        <span className="ug-thumb ug-bg-peach" />
+                        <div className="ug-row-text">
+                            <span className="ug-title">제주 흑돼지 거리</span>
+                            <span className="ug-line" />
+                        </div>
+                    </div>
+                    <div className="ug-row">
+                        <span className="ug-thumb ug-bg-green" />
+                        <div className="ug-row-text">
+                            <span className="ug-title">애월 해물탕</span>
+                            <span className="ug-line" />
+                        </div>
+                    </div>
+                </div>
+                <div className="ug-st-xnone">
+                    <span className="ug-st-xnicon">
+                        <SearchX size={13} />
+                    </span>
+                    <span className="ug-title">결과가 없어요</span>
+                    <span className="ug-st-xsm">철자를 확인하거나 다른 말로 찾아보세요</span>
+                </div>
+                <Cursor from={[120, 20]} to={[60, 15]} mode="hover" />
+            </div>
+        ),
+    },
+    /* ───── 기다리기 · 되돌리기 (추가) ───── */
+    {
+        id: 'state-upload-progress',
+        group: '기다리기 · 되돌리기',
+        name: '업로드 진행률',
+        en: 'Upload progress',
+        aka: ['File upload progress', '올리는 중', 'Progress bar', '퍼센트 표시'],
+        summary:
+            '파일을 올리는 동안 막대가 차오르고 "50%" 같은 숫자로 얼마나 올라갔는지 알려 주는 모습이에요. 다 되면 완료 표시로 바뀌어요.',
+        when: '사진, 영상, 문서처럼 올리는 데 몇 초 이상 걸리는 파일을 보낼 때.',
+        tip: '진행률을 알 수 없으면 숫자 대신 계속 도는 표시를 쓰세요. 취소 단추도 같이 두면 좋아요.',
+        code: `const xhr = new XMLHttpRequest()
+xhr.upload.onprogress = (e) => {
+  setPercent(Math.round((e.loaded / e.total) * 100))
+}
+xhr.send(formData)
+
+<progress value={percent} max={100} />
+<span>{percent}%</span>`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-st-xups">
+                    <div className="ug-st-xup done">
+                        <span className="ug-st-xokc">
+                            <Check size={8} strokeWidth={3} />
+                        </span>
+                        <span className="ug-st-xfn">여행.jpg</span>
+                        <span className="ug-st-xpc">완료</span>
+                    </div>
+                    <div className="ug-st-xup">
+                        <File size={10} />
+                        <span className="ug-st-xfn">영상.mp4</span>
+                        <span className="ug-st-xpc stack">
+                            <span className="s1">25%</span>
+                            <span className="s2">50%</span>
+                            <span className="s3">75%</span>
+                            <span className="s4">100%</span>
+                        </span>
+                        <span className="ug-st-xtrack full">
+                            <i className="ug-st-xfill" />
+                        </span>
+                    </div>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'state-retry',
+        group: '기다리기 · 되돌리기',
+        name: '다시 시도',
+        en: 'Retry',
+        aka: ['Try again', '재시도', 'Retry button', '다시 불러오기'],
+        summary:
+            '불러오기에 실패했을 때 "다시 시도" 단추를 보여 주는 상태예요. 누르면 다시 불러오는 중으로 바뀌고, 성공하면 내용이 나타나요.',
+        when: '인터넷이 잠깐 끊기거나 서버가 바빠서 데이터를 못 가져왔을 때. 새로고침 없이 그 자리에서 다시 해 보게 하고 싶을 때.',
+        tip: '무작정 반복하면 서버가 더 힘들어져요. 자동 재시도는 간격을 점점 늘리고 횟수를 제한하세요.',
+        code: `const { data, error, refetch, isFetching } = useQuery(...)
+
+{error && (
+  <div role="alert">
+    <p>불러오지 못했어요</p>
+    <button onClick={() => refetch()} disabled={isFetching}>다시 시도</button>
+  </div>
+)}`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-st-xl err">
+                    <TriangleAlert size={14} />
+                    <span className="ug-title">불러오지 못했어요</span>
+                    <span className="ug-st-btn" style={{ height: 20, padding: '0 10px', fontSize: 8 }}>
+                        <RotateCw size={8} />
+                        다시 시도
+                    </span>
+                </div>
+                <div className="ug-st-xl load">
+                    <Loader2 size={14} className="ug-st-spin" />
+                    <span className="ug-title">다시 불러오는 중…</span>
+                </div>
+                <div className="ug-st-xl okl">
+                    <div className="ug-row" style={{ width: 140 }}>
+                        <span className="ug-thumb ug-bg-blue" />
+                        <div className="ug-row-text">
+                            <span className="ug-title">공지사항</span>
+                            <span className="ug-line" />
+                        </div>
+                    </div>
+                    <div className="ug-row" style={{ width: 140 }}>
+                        <span className="ug-thumb ug-bg-green" />
+                        <div className="ug-row-text">
+                            <span className="ug-title">이벤트 안내</span>
+                            <span className="ug-line" />
+                        </div>
+                    </div>
+                </div>
+                <Cursor from={[120, 100]} to={[88, 84]} mode="click" />
             </div>
         ),
     },

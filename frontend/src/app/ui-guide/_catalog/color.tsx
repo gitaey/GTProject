@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { ArrowRight, Check, X } from 'lucide-react'
+import { ArrowRight, Check, Moon, Sun, X } from 'lucide-react'
 import type { GuideEntry } from '../types'
 
 /* ── 미리보기 조각 ── */
@@ -13,12 +13,13 @@ interface HuePickerProps {
     offsets: number[]
     labels: string[]
     caption: string
+    className?: string
 }
 
 /** 색상환 위에서 기준 색을 돌리면 함께 움직이는 점들과 견본 */
-function HuePicker({ offsets, labels, caption }: HuePickerProps) {
+function HuePicker({ offsets, labels, caption, className }: HuePickerProps) {
     return (
-        <div className="ug-co-hue">
+        <div className={className ? `ug-co-hue ${className}` : 'ug-co-hue'}>
             <div className="ug-co-wheel">
                 {offsets.map((o) => (
                     <span key={o} className="ug-co-pt" style={vars({ '--o': o })} />
@@ -39,6 +40,8 @@ function HuePicker({ offsets, labels, caption }: HuePickerProps) {
 const GRAYS = ['#f8fafc', '#f1f5f9', '#e2e8f0', '#cbd5e1', '#94a3b8', '#64748b', '#475569', '#334155', '#1e293b', '#0f172a']
 const GRAY_NUMS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900']
 const MONO_L = ['88%', '74%', '60%', '46%', '32%']
+const PV_HUES = [350, 20, 150, 220]
+const OK_HUES = [30, 90, 150, 210, 270, 330]
 
 /* ── 용어 목록 ── */
 
@@ -558,6 +561,374 @@ body { color: var(--gray-900); background: var(--gray-50); }
                     <span className="a">색이 잘 보이는 눈</span>
                     <span className="b">색 구분이 어려운 눈</span>
                 </div>
+            </div>
+        ),
+    },
+
+    /* ───── 배색 (추가) ───── */
+    {
+        id: 'color-split-complementary',
+        group: '배색',
+        name: '분할 보색 배색',
+        en: 'Split-complementary colors',
+        aka: ['스플릿 컴플리멘터리', '보색 양옆 배색', '3색 대비'],
+        summary: '기준 색의 정반대 색 대신 그 양옆 두 색을 골라 함께 쓰는 방법이에요. 보색만큼 눈에 띄지만 덜 강렬하고 부드러워요.',
+        when: '보색 배색은 너무 세 보일 때. 기준 색은 크게, 양옆 색 둘은 작은 강조에 곁들여요.',
+        tip: '기준 색에 150도와 210도를 더하면 돼요. 셋 중 한 색을 주로 쓰고 나머지는 조금만 써요.',
+        code: `:root {
+  --base: hsl(220 75% 50%);
+  --split-1: hsl(calc(220 + 150) 75% 45%);   /* 반대 옆 1 */
+  --split-2: hsl(calc(220 + 210) 75% 45%);   /* 반대 옆 2 */
+}`,
+        preview: (
+            <HuePicker
+                offsets={[0, 150, 210]}
+                labels={['기준 색', '반대 옆 1', '반대 옆 2']}
+                caption="보색의 양옆 = 분할 보색"
+            />
+        ),
+    },
+    {
+        id: 'color-tetradic',
+        group: '배색',
+        name: '사각 배색',
+        en: 'Tetradic (rectangle) colors',
+        aka: ['테트라딕', '4색 배색', 'Double complementary', '이중 보색'],
+        summary: '색상환 위에서 사각형의 꼭짓점처럼 90도씩 떨어진 네 색을 함께 쓰는 방법이에요. 색이 풍부하지만 균형 잡기가 어려워요.',
+        when: '카테고리가 네 가지인 차트, 알록달록한 일러스트, 게임·놀이 느낌의 화면.',
+        tip: '네 색을 같은 비율로 쓰면 정신없어요. 한 색을 주로, 나머지 셋은 조금씩만 써요.',
+        code: `:root {
+  --c1: hsl(220 70% 50%);
+  --c2: hsl(calc(220 + 90)  70% 45%);
+  --c3: hsl(calc(220 + 180) 70% 45%);
+  --c4: hsl(calc(220 + 270) 70% 45%);
+}`,
+        preview: (
+            <HuePicker
+                className="ug-co-tetra"
+                offsets={[0, 90, 180, 270]}
+                labels={['색 1', '색 2', '색 3', '색 4']}
+                caption="사각형 꼭짓점 = 사각 배색"
+            />
+        ),
+    },
+    {
+        id: 'color-warm-cool',
+        group: '배색',
+        name: '따뜻한 색 · 차가운 색',
+        en: 'Warm & cool colors',
+        aka: ['난색 · 한색', 'Color temperature', '색 온도', '진출색 · 후퇴색'],
+        summary: '빨강·주황·노랑은 따뜻한 색(난색), 파랑·청록·보라는 차가운 색(한색)이에요. 따뜻한 색은 가까이 다가와 보이고 차가운 색은 멀어 보여요.',
+        when: '친근하고 활기찬 느낌은 따뜻한 색, 차분하고 믿음직한 느낌은 차가운 색으로 분위기를 정할 때.',
+        tip: '버튼 같은 행동 유도(CTA)에 따뜻한 색을 쓰면 눈에 잘 띄어요. 차가운 배경에 따뜻한 포인트가 대표적인 조합이에요.',
+        code: `:root {
+  --warm: hsl(18 80% 45%);    /* 0~60도 근처 */
+  --cool: hsl(215 70% 45%);   /* 180~260도 근처 */
+}
+.hero { background: var(--cool); }
+.cta  { background: var(--warm); }`,
+        preview: (
+            <div className="ug-co-scene">
+                <div className="ug-co-wcbar" />
+                <div className="ug-co-wcmark">
+                    <span>따뜻함</span>
+                    <span>차가움</span>
+                </div>
+                <div className="ug-co-wcrow">
+                    <div className="ug-co-wccard warm" style={vars({ '--i': 0 })}>
+                        <b>가까워 보여요</b>
+                        활기 · 친근
+                    </div>
+                    <div className="ug-co-wccard cool" style={vars({ '--i': 1 })}>
+                        <b>멀어 보여요</b>
+                        차분 · 신뢰
+                    </div>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'color-saturation',
+        group: '배색',
+        name: '채도',
+        en: 'Saturation',
+        aka: ['선명도', 'Chroma', '색의 진하기', 'Vividness'],
+        summary: '색이 얼마나 선명한지를 말해요. 채도가 낮으면 회색에 가까워 탁하고, 높으면 쨍하고 또렷해요.',
+        when: '버튼·알림처럼 눈에 띄어야 하면 채도를 높이고, 배경·큰 면은 채도를 낮춰 차분하게 해요.',
+        tip: '화면 전체를 고채도로 칠하면 눈이 피로해요. 채도를 낮추면 고급스럽고 차분한 느낌이 나요.',
+        code: `.muted  { background: hsl(220 15% 50%); }   /* 채도 낮음: 탁함 */
+.normal { background: hsl(220 55% 50%); }
+.vivid  { background: hsl(220 95% 50%); }   /* 채도 높음: 쨍함 */`,
+        preview: (
+            <div className="ug-co-scene">
+                <div className="ug-co-satbar">
+                    {[0, 25, 50, 75, 100].map((s) => (
+                        <span key={s} style={vars({ '--s': s })}>
+                            {s}
+                        </span>
+                    ))}
+                    <i className="ug-co-satknob" />
+                </div>
+                <div className="ug-co-satsw" />
+                <div className="ug-co-cap">회색 → 쨍한 색</div>
+            </div>
+        ),
+    },
+    {
+        id: 'color-pastel-vivid',
+        group: '배색',
+        name: '파스텔 · 비비드',
+        en: 'Pastel vs Vivid tones',
+        aka: ['톤', 'Tone', '연한 색 vs 쨍한 색', 'Pale / Vivid / Deep'],
+        summary: '같은 색이라도 하얗게 연하면 파스텔, 맑고 쨍하면 비비드예요. 파스텔은 부드럽고 포근하고, 비비드는 강하고 활기차요.',
+        when: '배경·카드·태그는 파스텔, 버튼·강조·그래프 포인트는 비비드로 나눠 쓰면 좋아요.',
+        tip: '파스텔 위에 쓰는 글자는 어두운 색으로 해야 읽혀요. 비비드는 흰 글자와 어울려요.',
+        code: `.pastel { background: hsl(350 80% 90%); color: #7f1d1d; }
+.vivid  { background: hsl(350 85% 50%); color: #fff; }
+
+/* 같은 색상(350), 명도·채도만 달라요 */`,
+        preview: (
+            <div className="ug-co-scene">
+                <div className="ug-co-pv">
+                    <div className="ug-co-pvcol">
+                        <div className="ug-co-pvhead">파스텔</div>
+                        {PV_HUES.map((h, i) => (
+                            <span key={h} className="ug-co-pvchip p" style={vars({ '--h': h, '--i': i })}>
+                                Aa
+                            </span>
+                        ))}
+                    </div>
+                    <div className="ug-co-pvcol">
+                        <div className="ug-co-pvhead">비비드</div>
+                        {PV_HUES.map((h, i) => (
+                            <span key={h} className="ug-co-pvchip v" style={vars({ '--h': h, '--i': i })}>
+                                Aa
+                            </span>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        ),
+    },
+
+    /* ───── 역할 (추가) ───── */
+    {
+        id: 'color-brand',
+        group: '역할',
+        name: '브랜드 색 팔레트',
+        en: 'Brand color palette',
+        aka: ['브랜드 컬러', 'Brand scale', '50~900 단계', '대표 색'],
+        summary: '서비스를 대표하는 색 하나를 정하고, 같은 색의 밝고 어두운 단계들을 미리 만들어 둔 묶음이에요. 버튼·링크·배경이 모두 이 색에서 나와요.',
+        when: '서비스의 첫인상을 정할 때. 브랜드 색 하나만 바꿔도 화면 전체의 분위기가 한 번에 바뀌어요.',
+        tip: '밝은 단계는 배경, 중간은 버튼, 어두운 단계는 글자·눌림에 써요. 로고 색과 같은 단계를 "500"으로 삼는 경우가 많아요.',
+        code: `:root { --brand-h: 220; }
+.brand-100 { background: hsl(var(--brand-h) 80% 92%); }
+.brand-500 { background: hsl(var(--brand-h) 75% 52%); }   /* 대표 색 */
+.brand-900 { background: hsl(var(--brand-h) 70% 22%); }
+.btn { background: var(--brand-500); }`,
+        preview: (
+            <div className="ug-co-brand">
+                <div className="ug-co-blogo">
+                    <i>G</i>
+                    <b>Brand</b>
+                </div>
+                <div className="ug-co-bscale">
+                    {[92, 78, 62, 48, 34, 22].map((l) => (
+                        <span key={l} style={vars({ '--l': `${l}%` })} />
+                    ))}
+                </div>
+                <div className="ug-co-brow">
+                    <span className="ug-co-bbtn">시작하기</span>
+                    <span className="ug-co-blink">자세히 보기</span>
+                </div>
+                <div className="ug-co-cap">대표 색 하나 → 모든 곳에</div>
+            </div>
+        ),
+    },
+    {
+        id: 'color-surface-elevation',
+        group: '역할',
+        name: '다크 모드 층 밝기',
+        en: 'Surface elevation (dark mode)',
+        aka: ['Elevation overlay', '표면 단계', '높이에 따른 밝기', 'Surface color'],
+        summary: '다크 모드에서는 그림자가 잘 안 보여서, 위에 떠 있는 면일수록 살짝 더 밝게 칠해 높이를 표현해요. 바탕이 가장 어둡고 창이 가장 밝아요.',
+        when: '다크 모드의 카드·메뉴·팝업처럼 겹쳐 쌓이는 면. 어느 것이 위에 있는지 한눈에 보이게 할 때.',
+        tip: '단계는 바탕 → 카드 → 메뉴 → 대화상자처럼 3~5개면 충분해요. 순수 검정(#000)보다 약간 밝은 진한 회색이 눈이 편해요.',
+        code: `.dark {
+  --surface-0: hsl(220 25% 10%);   /* 바탕 */
+  --surface-1: hsl(220 25% 14%);   /* 카드 */
+  --surface-2: hsl(220 25% 18%);   /* 메뉴 */
+  --surface-3: hsl(220 25% 22%);   /* 대화상자 */
+}`,
+        preview: (
+            <div className="ug-co-scene">
+                <div className="ug-co-elev">
+                    {['바탕', '카드', '메뉴', '창'].map((t, i) => (
+                        <span key={t} className="ug-co-elev-box" style={vars({ '--i': i })}>
+                            {t}
+                        </span>
+                    ))}
+                </div>
+                <div className="ug-co-cap">높을수록 더 밝게</div>
+            </div>
+        ),
+    },
+    {
+        id: 'color-scrim-overlay',
+        group: '역할',
+        name: '어두운 막 (스크림)',
+        en: 'Scrim / Overlay',
+        aka: ['Overlay', '그라데이션 오버레이', '사진 위 어두운 막', 'Dim layer', '딤드'],
+        summary: '사진 위에 반투명 검정 막을 덮어서 그 위의 글자가 또렷하게 읽히게 하는 거예요. 아래쪽만 짙게 하는 그라데이션 막이 많아요.',
+        when: '사진 위에 제목을 얹는 배너·카드, 대화상자가 뜰 때 뒷배경을 어둡게 할 때.',
+        tip: '막이 너무 짙으면 사진이 죽어요. 글자가 놓이는 쪽만 짙게(그라데이션) 하면 사진도 살고 글자도 읽혀요.',
+        code: `.card { position: relative; background: url(/photo.jpg) center / cover; }
+.card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(transparent 30%, rgba(0, 0, 0, .65));
+}
+.card h3 { position: relative; color: #fff; }`,
+        preview: (
+            <div className="ug-co-scene">
+                <div className="ug-co-photo">
+                    <i className="sun" />
+                    <i className="hill a" />
+                    <i className="hill b" />
+                    <i className="ug-co-scrim" />
+                    <b>여행 사진 제목</b>
+                    <span>막을 덮으면 글자가 읽혀요</span>
+                </div>
+                <div className="ug-co-cap">어두운 막(스크림)</div>
+            </div>
+        ),
+    },
+
+    /* ───── 표현 (추가) ───── */
+    {
+        id: 'color-alpha',
+        group: '표현',
+        name: '투명도 (알파)',
+        en: 'Alpha / Opacity',
+        aka: ['rgba', 'hsl() / alpha', 'Transparency', '불투명도', 'opacity vs 색 투명도'],
+        summary: '색에 투명도를 더하면 뒤에 있는 것이 비쳐 보여요. 1이면 완전히 불투명, 0이면 완전히 투명하고 그 사이는 반투명이에요.',
+        when: '막(오버레이), 호버 때 살짝 깔리는 배경, 겹치는 차트 영역, 그림자 색처럼 뒤가 비쳐야 하는 곳.',
+        tip: '요소 전체에 opacity 를 주면 안의 글자도 같이 흐려져요. 배경만 반투명하게 하고 싶으면 색에 알파를 넣어요.',
+        code: `.overlay { background: rgb(0 0 0 / 0.5); }          /* 검정 50% */
+.chip    { background: hsl(220 80% 55% / 0.2); }   /* 연하게 비치는 파랑 */
+.faded   { opacity: 0.5; }                         /* 글자까지 전부 흐려짐 */`,
+        preview: (
+            <div className="ug-co-scene">
+                <div className="ug-co-alpha">
+                    <i className="bar" />
+                    <i className="dot" />
+                </div>
+                <div className="ug-co-alphakey">
+                    <span style={vars({ '--a': 1 })}>1</span>
+                    <span style={vars({ '--a': 0.6 })}>0.6</span>
+                    <span style={vars({ '--a': 0.3 })}>0.3</span>
+                </div>
+                <div className="ug-co-cap">뒤가 비쳐 보여요</div>
+            </div>
+        ),
+    },
+    {
+        id: 'color-oklch',
+        group: '표현',
+        name: '오클치 (OKLCH)',
+        en: 'OKLCH color space',
+        aka: ['지각 균일 색 공간', 'Perceptual color', 'oklab', 'lch'],
+        summary: '사람 눈이 느끼는 밝기를 기준으로 만든 색 표기예요. 같은 밝기 숫자면 어떤 색이든 비슷한 밝기로 보여요. (HSL은 노랑이 파랑보다 훨씬 밝게 보여요.)',
+        when: '색상만 바꿔도 밝기가 일정한 팔레트, 그래프 색, 접근성 대비를 지켜야 하는 테마를 만들 때.',
+        tip: 'oklch(밝기 채도 색상) 순서예요. 새 브라우저에서 쓸 수 있고, 오래된 브라우저를 위해 hex 값을 먼저 적어 두면 안전해요.',
+        code: `.a { background: #3b82f6;                         /* 예비 */
+     background: oklch(0.65 0.18 260); }      /* 밝기 채도 색상 */
+
+/* 색상(마지막 값)만 바꿔도 밝기가 같아서 짝 맞추기가 쉬워요 */
+.b { background: oklch(0.65 0.18 150); }`,
+        preview: (
+            <div className="ug-co-scene">
+                <div className="ug-co-ok">
+                    <b>hsl · 밝기 50%</b>
+                    <div className="row hsl">
+                        {OK_HUES.map((h) => (
+                            <i key={h} style={vars({ '--h': h })} />
+                        ))}
+                    </div>
+                    <b>oklch · 밝기 0.7</b>
+                    <div className="row ok">
+                        {OK_HUES.map((h) => (
+                            <i key={h} style={vars({ '--h': h })} />
+                        ))}
+                    </div>
+                </div>
+                <div className="ug-co-cap">흑백으로 보면 밝기가 달라요</div>
+            </div>
+        ),
+    },
+    {
+        id: 'color-mix',
+        group: '표현',
+        name: '색 섞기 함수',
+        en: 'color-mix()',
+        aka: ['색 혼합', 'Color blending function', 'CSS 색 섞기', 'Mix colors'],
+        summary: '두 색과 비율을 적으면 브라우저가 알아서 섞어 새 색을 만들어 줘요. 빨강 30% + 파랑 70%처럼 말로 하듯 써요.',
+        when: '브랜드 색 하나로 호버·눌림·연한 배경을 만들 때. 테마 색이 바뀌어도 파생 색이 자동으로 따라와요.',
+        tip: '"in oklch"처럼 섞는 색 공간을 고를 수 있어요. 흰색·검정과 섞으면 틴트·셰이드, 투명과 섞으면 투명도가 돼요.',
+        code: `.mix    { background: color-mix(in srgb, #ef4444 40%, #3b82f6); }
+.hover  { background: color-mix(in srgb, var(--accent) 85%, black); }
+.softbg { background: color-mix(in srgb, var(--accent) 12%, transparent); }`,
+        preview: (
+            <div className="ug-co-scene">
+                <div className="ug-co-mixrow">
+                    <i className="a" />
+                    <span>+</span>
+                    <i className="b" />
+                    <span>=</span>
+                    <i className="r" />
+                </div>
+                <div className="ug-co-mixbar">
+                    <i />
+                </div>
+                <div className="ug-co-cap">비율에 따라 색이 변해요</div>
+            </div>
+        ),
+    },
+    {
+        id: 'color-scheme',
+        group: '표현',
+        name: '시스템 다크 모드 따르기',
+        en: 'prefers-color-scheme',
+        aka: ['color-scheme', '자동 다크 모드', 'System theme', 'OS 테마 따라가기'],
+        summary: '사용자의 기기(운영체제) 설정이 라이트인지 다크인지 읽어서 화면 색을 자동으로 맞춰 주는 방법이에요. 설정을 바꾸면 화면도 같이 바뀌어요.',
+        when: '사용자가 직접 테마를 고르기 전에 처음부터 알맞은 모드로 보여 주고 싶을 때.',
+        tip: 'color-scheme: light dark 도 함께 쓰면 스크롤바·입력창 같은 기본 부품도 모드에 맞아져요. 사용자가 직접 고른 값이 있으면 그것이 우선이에요.',
+        code: `:root {
+  color-scheme: light dark;       /* 기본 부품도 모드를 따라가요 */
+  --bg: #ffffff;  --text: #1f2937;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0f172a; --text: #e2e8f0; }
+}`,
+        preview: (
+            <div className="ug-co-scheme">
+                <div className="ug-co-schead">
+                    <span className="ug-co-scchip lt">
+                        <Sun size={9} /> 라이트
+                    </span>
+                    <span className="ug-co-scchip dk">
+                        <Moon size={9} /> 다크
+                    </span>
+                </div>
+                <div className="ug-co-scui">
+                    <b>오늘 할 일</b>
+                    <div className="card">
+                        <span className="ln" style={{ top: 8, width: 56 }} />
+                        <span className="ln" style={{ top: 18, width: 38 }} />
+                    </div>
+                    <span className="go" />
+                </div>
+                <div className="ug-co-cap">기기 설정을 따라가요</div>
             </div>
         ),
     },

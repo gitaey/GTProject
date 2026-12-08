@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { Inbox } from 'lucide-react'
+import { Inbox, LayoutGrid, List, MapPin, User } from 'lucide-react'
 import type { GuideEntry } from '../types'
 
 /* ── 미리보기 조각 ── */
@@ -587,6 +587,442 @@ export const LAYOUT_ENTRIES: GuideEntry[] = [
                     </span>
                     <span className="ug-title">아직 받은 메시지가 없어요</span>
                     <span className="ug-btn">새로 만들기</span>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'layout-container',
+        group: '나누기',
+        name: '컨테이너',
+        en: 'Container',
+        aka: ['최대 폭 가운데 정렬', 'Max-width wrapper', '가운데 정렬 틀', 'Centered layout', 'Content wrapper'],
+        summary: '화면이 아무리 넓어져도 내용은 정해진 폭까지만 늘어나고, 남는 양옆은 비워서 가운데에 모아 두는 틀이에요.',
+        when: '블로그·기사·폼처럼 글이 있는 화면. 줄이 너무 길면 눈이 지쳐서 읽기 어려워요.',
+        tip: '글 한 줄은 대략 60~80자가 읽기 편해요. 좁은 화면에서는 양옆에 최소한의 여백(padding)을 꼭 남겨요.',
+        code: `.container {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;   /* 양옆 남는 공간을 똑같이 */
+  padding-inline: 16px;
+}`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-l-ct-vp">
+                    <div className="ug-l-ct-in ug-bg-green">
+                        <span className="ug-title">제목</span>
+                        <Lines widths={[100, 90, 100, 70, 95]} />
+                    </div>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'layout-full-bleed',
+        group: '나누기',
+        name: '꽉 찬 배경 (풀 블리드)',
+        en: 'Full-bleed',
+        aka: ['Edge-to-edge', '가장자리까지 꽉', 'Full-width section', 'Breakout'],
+        summary: '글은 가운데 좁은 틀에 두면서, 배경색이나 사진만 화면 양끝까지 시원하게 채우는 방법이에요.',
+        when: '긴 페이지에서 구역마다 배경색을 바꾸거나, 큰 사진 띠를 넣어 단조로움을 깨고 싶을 때.',
+        tip: '가운데 틀 안에서 한 칸만 넓히려면 width: 100vw 와 margin-left: calc(50% - 50vw) 로 틀 밖으로 꺼낼 수 있어요.',
+        code: `section { background: var(--band); }            /* 배경은 끝까지 */
+section > .inner { max-width: 960px; margin-inline: auto; } /* 글은 가운데 */
+
+/* 틀 안에서 이미지 하나만 꽉 채우기 */
+.bleed { width: 100vw; margin-left: calc(50% - 50vw); }`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-l-fb">
+                    <span className="ug-l-fb-guide a" />
+                    <span className="ug-l-fb-guide b" />
+                    <div className="ug-l-fb-top">
+                        <Lines widths={[60, 100, 80]} />
+                    </div>
+                    <div className="ug-l-fb-band ug-bg-peach">꽉 찬 배경</div>
+                    <div className="ug-l-fb-bot">
+                        <Lines widths={[100, 70]} />
+                    </div>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'layout-sticky-footer',
+        group: '나누기',
+        name: '바닥에 붙는 푸터',
+        en: 'Sticky footer',
+        aka: ['하단 고정 푸터', 'Footer at bottom', '푸터 바닥 고정'],
+        summary: '내용이 짧아도 푸터(맨 아래 칸)가 화면 중간에 뜨지 않고 항상 맨 아래에 붙어 있게 하는 방법이에요.',
+        when: '내용이 적은 페이지(빈 목록, 로딩 직후)에서 푸터가 덜렁 떠 있는 어색함을 막을 때.',
+        tip: '내용이 길어지면 푸터는 내용 뒤로 밀려 내려가요. 화면에 항상 떠 있는 "고정 푸터(fixed)"와는 달라요.',
+        code: `body { min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }        /* 남는 높이를 모두 본문이 차지 */
+footer { flex: none; }`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-l-sf">
+                    <div className="ug-l-sf-h ug-bg-blue">헤더</div>
+                    <div className="ug-l-sf-main">
+                        <div className="ug-l-sf-c ug-bg-green">내용</div>
+                    </div>
+                    <div className="ug-l-sf-f ug-bg-lavender">푸터</div>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'layout-resizable-split',
+        group: '나누기',
+        name: '끌어서 나누는 분할',
+        en: 'Resizable split pane',
+        aka: ['Splitter', 'Draggable divider', '크기 조절 분할', 'Resizable panels'],
+        summary: '두 칸 사이의 선(손잡이)을 마우스로 끌어서 왼쪽·오른쪽 칸의 폭을 사용자가 직접 정하는 분할이에요.',
+        when: '코드 편집기와 미리보기, 파일 목록과 내용처럼 사용자마다 원하는 비율이 다를 때.',
+        tip: '너무 좁아져서 안 보이지 않게 최소 폭을 정해 두고, 선을 두 번 누르면 원래 비율로 돌아오게 해 줘요.',
+        code: `const [w, setW] = useState(280)
+
+<div style={{ display: 'flex' }}>
+  <aside style={{ width: w }}>왼쪽</aside>
+  <div
+    onPointerDown={(e) => {
+      const move = (ev: PointerEvent) => setW(Math.min(480, Math.max(160, ev.clientX)))
+      const up = () => window.removeEventListener('pointermove', move)
+      window.addEventListener('pointermove', move)
+      window.addEventListener('pointerup', up, { once: true })
+    }}
+    style={{ width: 6, cursor: 'col-resize' }}
+  />
+  <main style={{ flex: 1 }}>오른쪽</main>
+</div>`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-l-rz">
+                    <div className="ug-l-rz-pane ug-l-rz-a ug-bg-blue">A</div>
+                    <div className="ug-l-rz-bar">
+                        <span className="ug-cursor" />
+                    </div>
+                    <div className="ug-l-rz-pane ug-l-rz-b ug-bg-peach">B</div>
+                </div>
+            </div>
+        ),
+    },
+
+    /* ───── 늘어놓기 ───── */
+    {
+        id: 'layout-spacing-8pt',
+        group: '늘어놓기',
+        name: '8px 간격 규칙',
+        en: '8pt spacing system',
+        aka: ['8pt grid', '8포인트 그리드', 'Spacing scale', '간격 체계'],
+        summary: '모든 간격과 크기를 8의 배수(8·16·24·32…)로만 정하는 규칙이에요. 화면이 가지런하고 일관돼 보여요.',
+        when: '여러 사람이 함께 디자인·개발할 때. "여백을 얼마로 할까"를 매번 고민하지 않아도 돼요.',
+        tip: '아주 작은 간격(아이콘 옆 등)에는 4px 를 반 칸으로 써도 돼요. Tailwind 의 p-2(8px), p-4(16px)가 이 규칙이에요.',
+        code: `:root {
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+}
+.card { padding: var(--space-2); margin-bottom: var(--space-3); }
+.card + .card { margin-top: var(--space-1); }`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-l-sp">
+                    <span className="ug-l-sp-card ug-bg-blue" />
+                    <span className="ug-l-sp-gap" style={{ height: 8, '--i': 0 } as CSSProperties}>
+                        8
+                    </span>
+                    <span className="ug-l-sp-card ug-bg-green" />
+                    <span className="ug-l-sp-gap" style={{ height: 16, '--i': 1 } as CSSProperties}>
+                        16
+                    </span>
+                    <span className="ug-l-sp-card ug-bg-yellow" />
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'layout-card-list-toggle',
+        group: '늘어놓기',
+        name: '목록 / 카드 보기 전환',
+        en: 'List-grid view toggle',
+        aka: ['View switcher', '보기 방식 바꾸기', 'List view / Grid view', '리스트·갤러리 전환'],
+        summary: '같은 항목들을 한 줄씩 늘어놓는 "목록"과 바둑판처럼 놓는 "카드" 중 사용자가 보고 싶은 방식을 고르는 단추예요.',
+        when: '파일, 상품, 사진처럼 훑어보기(카드)와 비교하기(목록)가 모두 필요한 모음.',
+        tip: '고른 방식은 저장해 두었다가 다음에 열 때도 그대로 보여 줘요. 현재 선택된 단추를 눈에 띄게 표시해요.',
+        code: `const [view, setView] = useState<'list' | 'grid'>('list')
+
+<button aria-pressed={view === 'list'} onClick={() => setView('list')}><List /></button>
+<button aria-pressed={view === 'grid'} onClick={() => setView('grid')}><LayoutGrid /></button>
+
+<ul className={view === 'grid' ? 'grid grid-cols-2 gap-2' : 'flex flex-col gap-2'}>
+  {items.map((it) => <li key={it.id}>{it.name}</li>)}
+</ul>`,
+        preview: (
+            <div className="ug-screen">
+                <span className="ug-title ug-l-tg-title">사진</span>
+                <div className="ug-l-tg-seg">
+                    <span className="ug-l-tg-hl" />
+                    <List size={9} strokeWidth={2.4} />
+                    <LayoutGrid size={9} strokeWidth={2.4} />
+                </div>
+                {TONES.slice(0, 4).map((t, i) => (
+                    <div
+                        key={t}
+                        className={`ug-l-tg-item ug-bg-${t}`}
+                        style={
+                            {
+                                '--lx': '6px',
+                                '--ly': `${30 + i * 23}px`,
+                                '--gx': `${6 + (i % 2) * 81}px`,
+                                '--gy': `${30 + (i >> 1) * 46}px`,
+                            } as CSSProperties
+                        }
+                    >
+                        <span className="ug-line strong" style={{ width: '46%' }} />
+                    </div>
+                ))}
+            </div>
+        ),
+    },
+    {
+        id: 'layout-kanban',
+        group: '늘어놓기',
+        name: '칸반 보드',
+        en: 'Kanban board',
+        aka: ['Kanban', '할 일 보드', 'Task board', 'Trello 식 보드'],
+        summary: '"할 일 · 진행 중 · 완료" 같은 세로 칸을 나란히 놓고, 카드를 끌어서 칸 사이로 옮기며 일의 진행 상태를 보여 줘요.',
+        when: '일정 관리, 이슈 추적, 채용 단계처럼 항목이 "단계"를 따라 이동할 때.',
+        tip: '칸마다 최대 개수(WIP 제한)를 두면 한꺼번에 너무 많은 일을 벌이지 않게 돼요. 끌 수 있다는 걸 손잡이 모양으로 알려요.',
+        code: `.board { display: flex; gap: 12px; overflow-x: auto; align-items: flex-start; }
+.column { flex: 0 0 260px; display: flex; flex-direction: column; gap: 8px; }
+.card[draggable='true'] { cursor: grab; }
+.card.dragging { transform: rotate(3deg); box-shadow: 0 8px 20px rgba(0,0,0,.15); }`,
+        preview: (
+            <div className="ug-screen">
+                {['할 일', '진행', '완료'].map((h, c) => (
+                    <div key={h} className="ug-l-kb-col" style={{ left: 6 + c * 54 }}>
+                        <span className="ug-title ug-l-kb-head">{h}</span>
+                        {c === 0 && (
+                            <>
+                                <span className="ug-l-kb-card" />
+                                <span className="ug-l-kb-card" />
+                            </>
+                        )}
+                        {c === 1 && (
+                            <>
+                                <span className="ug-l-kb-card" />
+                                <span className="ug-l-kb-card ug-l-kb-mv" />
+                            </>
+                        )}
+                        {c === 2 && <span className="ug-l-kb-card" />}
+                    </div>
+                ))}
+            </div>
+        ),
+    },
+
+    /* ───── 화면 패턴 ───── */
+    {
+        id: 'layout-inbox-3pane',
+        group: '화면 패턴',
+        name: '메일함 3단 구성',
+        en: 'Three-pane inbox',
+        aka: ['3-pane layout', '메일 앱 레이아웃', 'Folder-list-reader', 'Email client layout'],
+        summary: '왼쪽 폴더, 가운데 글 목록, 오른쪽 읽는 칸의 세 단으로 나눠서, 목록을 누르면 바로 옆에서 내용을 읽는 화면이에요.',
+        when: '메일, 메신저, 문서 관리처럼 목록을 빠르게 넘겨 보면서 내용도 같이 읽어야 할 때.',
+        tip: '휴대폰처럼 좁은 화면에서는 한 번에 한 단씩만 보여 주고 뒤로 가기 단추로 오가게 해요.',
+        code: `.inbox {
+  display: grid;
+  grid-template-columns: 200px 320px 1fr;  /* 폴더 | 목록 | 읽기 */
+  height: 100vh;
+}
+.inbox > * { overflow-y: auto; }           /* 칸마다 따로 스크롤 */`,
+        preview: (
+            <div className="ug-screen">
+                <Box x={4} y={4} w={34} h={118} tone="lavender">
+                    <span className="ug-l-menu">
+                        <span className="ug-line strong" />
+                        <Lines widths={[80, 60, 70, 50]} />
+                    </span>
+                </Box>
+                {[0, 1, 2].map((i) => (
+                    <div key={i} className="ug-l-ib-item" style={{ top: 4 + i * 29 }}>
+                        <span className="ug-line strong" style={{ width: '70%' }} />
+                        <span className="ug-line" style={{ width: '90%' }} />
+                    </div>
+                ))}
+                <span className="ug-l-ib-hl" />
+                <div className="ug-l-ib-read">
+                    {[0, 1, 2].map((i) => (
+                        <div key={i} className={`ug-l-ib-r r${i + 1}`}>
+                            <span className="ug-line strong" style={{ height: 5, width: `${70 - i * 14}%` }} />
+                            <Lines widths={[100, 90 - i * 10, 100, 60 + i * 10, 80]} />
+                        </div>
+                    ))}
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'layout-map-list',
+        group: '화면 패턴',
+        name: '지도 + 목록 나란히',
+        en: 'Map and list view',
+        aka: ['Split map view', '지도 목록 연동', 'Store locator', 'Map with sidebar list'],
+        summary: '한쪽에는 장소 목록, 다른 쪽에는 지도를 놓고 서로 연결한 화면이에요. 목록에서 고르면 지도의 핀이 반응해요.',
+        when: '매장 찾기, 숙소 검색, 시설 조회처럼 "어디에 있는지"와 "무엇이 있는지"를 함께 봐야 할 때.',
+        tip: '지도를 움직이면 지도 안에 보이는 것만 목록에 보이게 하면 더 편해요. 핀을 눌렀을 때 목록이 그 항목으로 스크롤되게 해요.',
+        code: `<div class="shell">
+  <ul class="list">…장소 카드…</ul>
+  <div id="map"></div>          <!-- OpenLayers 지도 -->
+</div>
+
+.shell { display: grid; grid-template-columns: 320px 1fr; height: 100vh; }
+.list { overflow-y: auto; }
+
+// 목록을 누르면 지도로 이동
+view.animate({ center: fromLonLat([lon, lat]), zoom: 16, duration: 400 })`,
+        preview: (
+            <div className="ug-screen">
+                {['첫째 가게', '둘째 가게', '셋째 가게'].map((t, i) => (
+                    <div key={t} className={`ug-l-ml-it${i === 0 ? ' first' : ''}`} style={{ top: 4 + i * 29, '--i': i } as CSSProperties}>
+                        <span className="ug-l-ml-dot" />
+                        <span className="ug-l-ml-tx">
+                            <span className="ug-line strong" style={{ width: '80%' }} />
+                            <span className="ug-line" style={{ width: '55%' }} />
+                        </span>
+                    </div>
+                ))}
+                <div className="ug-l-ml-map ug-bg-green">
+                    <span className="ug-l-ml-road a" />
+                    <span className="ug-l-ml-road b" />
+                    {[
+                        [14, 70],
+                        [52, 36],
+                        [70, 84],
+                    ].map(([x, y], i) => (
+                        <MapPin
+                            key={i}
+                            className={`ug-l-ml-pin${i === 0 ? ' first' : ''}`}
+                            style={{ left: x, top: y, '--i': i } as CSSProperties}
+                            size={14}
+                            strokeWidth={2.4}
+                        />
+                    ))}
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'layout-settings',
+        group: '화면 패턴',
+        name: '설정 화면',
+        en: 'Settings page',
+        aka: ['환경설정', 'Preferences', 'Settings layout', '탭 + 폼 구성'],
+        summary: '왼쪽에 설정 종류(계정·알림·보안…)를 나열하고, 오른쪽에 그 종류의 스위치와 입력칸을 모아 둔 화면이에요.',
+        when: '옵션이 많은 앱에서 사용자가 자기 취향을 바꾸는 곳. 종류별로 묶으면 찾기 쉬워요.',
+        tip: '스위치는 누르는 즉시 적용되는 것에, 입력칸은 "저장" 단추와 함께 써요. 위험한 설정(탈퇴 등)은 맨 아래에 따로 두어요.',
+        code: `<div class="settings">
+  <nav>계정 · 알림 · 보안</nav>
+  <section>
+    <label class="row">
+      <span>이메일 알림</span>
+      <input type="checkbox" role="switch" />
+    </label>
+    <button>저장</button>
+  </section>
+</div>
+
+.settings { display: grid; grid-template-columns: 200px 1fr; }`,
+        preview: (
+            <div className="ug-screen">
+                <Box x={4} y={4} w={38} h={118} tone="lavender">
+                    <span className="ug-l-menu">
+                        <span className="ug-l-st-tab on" />
+                        <Lines widths={[80, 70]} />
+                    </span>
+                </Box>
+                <div className="ug-l-st-panel">
+                    <span className="ug-title">알림</span>
+                    {[0, 1, 2].map((i) => (
+                        <div key={i} className="ug-l-st-row">
+                            <span className="ug-l-st-lb">
+                                <span className="ug-line strong" style={{ width: '70%' }} />
+                                <span className="ug-line" style={{ width: '90%' }} />
+                            </span>
+                            <span className={`ug-l-st-sw${i === 2 ? '' : ' on'}${i === 1 ? ' flip' : ''}`} />
+                        </div>
+                    ))}
+                    <span className="ug-btn ug-l-st-save">저장</span>
+                </div>
+            </div>
+        ),
+    },
+    {
+        id: 'layout-pricing-table',
+        group: '화면 패턴',
+        name: '가격표 (요금제 비교)',
+        en: 'Pricing table',
+        aka: ['Pricing cards', '요금제 카드', 'Plan comparison', '플랜 비교표'],
+        summary: '요금제를 카드 여러 장으로 나란히 놓고, 가운데 "추천" 카드를 크고 진하게 해서 어느 것을 고를지 이끌어 줘요.',
+        when: '서비스 구독, 호스팅, 앱 요금제처럼 몇 가지 선택지 중 하나를 사게 하는 화면.',
+        tip: '카드는 3개 안팎이 좋아요. 추천 카드에만 강조 색을 쓰고, 카드마다 똑같은 순서로 기능을 적어야 비교가 쉬워요.',
+        code: `.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: center; }
+.plan { padding: 24px; border: 1px solid #e5e7eb; border-radius: 16px; }
+.plan.featured { border-color: #4f6ef7; transform: scale(1.05); box-shadow: 0 12px 30px rgba(79,110,247,.2); }`,
+        preview: (
+            <div className="ug-screen">
+                {[
+                    { n: '무료', p: '0원' },
+                    { n: '프로', p: '9천원', hot: true },
+                    { n: '팀', p: '2만원' },
+                ].map((pl, i) => (
+                    <div key={pl.n} className={`ug-l-pr-card${pl.hot ? ' hot' : ''}`} style={{ left: 6 + i * 54 }}>
+                        {pl.hot && <span className="ug-l-pr-badge">추천</span>}
+                        <span className="ug-title">{pl.n}</span>
+                        <b className="ug-l-pr-price">{pl.p}</b>
+                        <Lines widths={[90, 70, 80]} />
+                        <span className="ug-l-pr-btn" />
+                    </div>
+                ))}
+            </div>
+        ),
+    },
+    {
+        id: 'layout-login',
+        group: '화면 패턴',
+        name: '로그인 화면',
+        en: 'Login page',
+        aka: ['Sign-in screen', '로그인 폼', 'Authentication page', '로그인 카드'],
+        summary: '화면 가운데에 작은 카드를 놓고, 아이디와 비밀번호 칸, 로그인 단추만 간단하게 모아 둔 화면이에요.',
+        when: '서비스에 들어오기 전 사용자를 확인할 때. 다른 것이 눈에 띄지 않게 해야 로그인에 집중해요.',
+        tip: '비밀번호 칸에는 "보기" 단추를 달고, 틀렸을 때 어느 칸이 문제인지 알려 줘요. Enter 키로도 로그인되게 form 으로 만들어요.',
+        code: `<form class="login" onsubmit="...">
+  <h1>로그인</h1>
+  <input type="email" placeholder="이메일" autocomplete="username" />
+  <input type="password" placeholder="비밀번호" autocomplete="current-password" />
+  <button type="submit">로그인</button>
+</form>
+
+body { display: grid; place-items: center; min-height: 100vh; }
+.login { width: 320px; display: grid; gap: 12px; }`,
+        preview: (
+            <div className="ug-screen">
+                <div className="ug-l-lg">
+                    <span className="ug-l-lg-logo">
+                        <User size={10} strokeWidth={2.6} />
+                    </span>
+                    <span className="ug-title">로그인</span>
+                    <span className="ug-l-lg-input">
+                        <i className="ug-l-lg-fill id" />
+                    </span>
+                    <span className="ug-l-lg-input">
+                        <i className="ug-l-lg-fill pw" />
+                    </span>
+                    <span className="ug-btn ug-l-lg-btn">로그인</span>
+                    <span className="ug-line" style={{ width: 40 }} />
                 </div>
             </div>
         ),
