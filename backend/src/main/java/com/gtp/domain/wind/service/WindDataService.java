@@ -33,7 +33,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
@@ -124,6 +128,10 @@ public class WindDataService {
 
     /** 재격자 계획 캐시(원본 기하·해상도별) — 변수마다 같은 계획을 다시 만들지 않는다 */
     private final Map<String, LdapsRegridder.Plan> plans = new ConcurrentHashMap<>();
+
+    /** 기상청 응답(본문 포함) 전체 시간 제한 — 사이클 확인 / 격자 한 장(약 3MB) */
+    private static final Duration PROBE_DEADLINE = Duration.ofSeconds(60);
+    private static final Duration GRID_DEADLINE = Duration.ofSeconds(120);
 
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(15))
@@ -390,7 +398,7 @@ public class WindDataService {
                     .timeout(Duration.ofSeconds(20))
                     .GET()
                     .build();
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> response = sendWithDeadline(request, PROBE_DEADLINE);
             if (response.statusCode() != 200) return false;
             @SuppressWarnings("unchecked")
             Map<String, Object> root = objectMapper.readValue(response.body(), Map.class);
@@ -399,6 +407,27 @@ public class WindDataService {
             return "00".equals(header.get("resultCode"));
         } catch (Exception e) {
             return false;
+        }
+    }
+
+    /**
+     * 본문까지 다 받는 데 걸리는 전체 시간을 제한해 보낸다. HttpRequest.timeout은 응답 머리글이 올 때까지만 재므로
+     * 기상청이 본문을 보내다 멈추면 send()가 끝없이 기다리고, 스케줄러 스레드가 묶여 이후 갱신이 전부 멈춘다.
+     */
+    private HttpResponse<String> sendWithDeadline(HttpRequest request, Duration deadline) throws Exception {
+        CompletableFuture<HttpResponse<String>> future = httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString());
+        try {
+            return future.get(deadline.toMillis(), TimeUnit.MILLISECONDS);
+        } catch (TimeoutException e) {
+            future.cancel(true);
+            throw new TimeoutException("KMA 응답이 " + deadline.toSeconds() + "초 안에 끝나지 않음");
+        } catch (InterruptedException e) {
+            future.cancel(true);
+            Thread.currentThread().interrupt();
+            throw e;
+        } catch (ExecutionException e) {
+            if (e.getCause() instanceof Exception cause) throw cause;
+            throw e;
         }
     }
 
@@ -506,7 +535,7 @@ public class WindDataService {
                 .GET()
                 .build();
 
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response = sendWithDeadline(request, GRID_DEADLINE);
         if (response.statusCode() != 200) {
             throw new RuntimeException("KMA API 호출 실패: HTTP " + response.statusCode() + " (" + dataTypeCd + ")");
         }

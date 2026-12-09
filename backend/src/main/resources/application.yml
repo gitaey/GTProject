@@ -3,6 +3,12 @@ spring:
     ansi:
       enabled: always
 
+  # @Scheduled 작업(바람길 갱신·나만의지도 정리)이 스레드 하나를 같이 쓰면, 하나가 멈출 때 나머지도 다 멈춘다
+  task:
+    scheduling:
+      pool:
+        size: 3
+
   datasource:
     url: ${DB_URL:jdbc:postgresql://:49091/gtp}
     username: ${DB_USERNAME:postgres}

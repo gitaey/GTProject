@@ -8,7 +8,7 @@
 // 열기만 해서는 바람 데이터를 받지 않는다 — 프레임 **목록**(가벼움)만 처음 열 때 한 번(플러그인이 중복 요청을 막고, 30분이 넘었거나 자료가 오래됐을 때만 다시 받는다).
 // 데이터는 "바람 켜기"에서. 바람 켬 여부는 플러그인 상태 하나(툴바 바람 버튼과 공유)라 패널을 닫아도 유지되고, 이 패널은 언마운트 때 구독만 푼다.
 // 참조 안정성: 상태 선택자·고정 목록은 모듈 상수, 콜백은 useCallback, 눈금은 useMemo(frames가 바뀔 때만).
-import { memo, useCallback, useEffect, useMemo } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent, ReactNode } from 'react'
 import { AlertTriangle, ChevronLeft, ChevronRight, Info, Loader2, Pause, Play } from 'lucide-react'
 import {
@@ -102,10 +102,37 @@ interface WindSectionProps {
     state: WindState
 }
 
+/** "예보 목록 다시 받기" 결과 — 확인 중 / 새 발표분 없음(확인 시각) / 받기 실패. 새 발표분이 오면 경고 자체가 사라진다 */
+type ReloadCheck = { kind: 'checking' } | { kind: 'same'; at: number } | { kind: 'failed' }
+
+function formatCheckedAt(ms: number): string {
+    const d = new Date(ms)
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
+}
+
 /** 자료 오래됨 경고 — 모든 예보가 지났거나 발표가 오래됐을 때 숨기지 않고 알린다 */
 function WindStaleAlert({ wind, state }: WindSectionProps) {
     const { stale, frames } = state
-    const onReload = useCallback(() => void wind.reloadFrames(), [wind])
+    const [check, setCheck] = useState<ReloadCheck | null>(null)
+    const mounted = useRef(true)
+    useEffect(() => {
+        mounted.current = true
+        return () => { mounted.current = false }
+    }, [])
+    // 서버가 같은 목록을 주면 화면이 그대로라 눌러도 반응이 없어 보였다 — 확인 중·결과를 글로 알린다
+    const onReload = useCallback(() => {
+        const before = wind.store.getState()
+        const beforeIssue = before.frames.length > 0 ? formatIssueTime(before.frames[0]) : null
+        setCheck({ kind: 'checking' })
+        void wind.reloadFrames().then(() => {
+            if (!mounted.current) return
+            const after = wind.store.getState()
+            // 받기에 성공하면 framesLoadedAt이 새로 찍힌다(실패하면 그대로이고 error만 바뀐다)
+            if (after.framesLoadedAt === before.framesLoadedAt) setCheck({ kind: 'failed' })
+            else if (after.frames.length > 0 && formatIssueTime(after.frames[0]) === beforeIssue) setCheck({ kind: 'same', at: after.framesLoadedAt ?? Date.now() })
+            else setCheck(null)
+        })
+    }, [wind])
     if (!stale || frames.length === 0) return null
     const last = frames.reduce((a, b) => (b.forecastHour > a.forecastHour ? b : a), frames[0])
     const issued = formatIssueTime(frames[0])
@@ -119,7 +146,25 @@ function WindStaleAlert({ wind, state }: WindSectionProps) {
                         ? '가장 늦은 예보가 ' + formatForecastTime(last) + '로 이미 지났습니다. 서버가 새 발표분을 아직 반영하지 못했을 수 있습니다.'
                         : (issued ?? '발표') + '로 12시간 넘게 지났습니다. 서버가 새 발표분을 아직 반영하지 못했을 수 있습니다.'}
                 </div>
-                <button type="button" className="gm-wind-panel__link" onClick={onReload}>예보 목록 다시 받기</button>
+                {check?.kind === 'checking' ? (
+                    <div className="gm-wind-panel__alert-status" aria-live="polite">
+                        <Loader2 size={12} className="gm-loader" /> 서버에 새 예보가 있는지 확인하는 중…
+                    </div>
+                ) : (
+                    <>
+                        <button type="button" className="gm-wind-panel__link" onClick={onReload}>예보 목록 다시 받기</button>
+                        {check?.kind === 'same' && (
+                            <div className="gm-wind-panel__alert-status" aria-live="polite">
+                                {formatCheckedAt(check.at)}에 다시 확인했지만 서버에 아직 새 발표분이 없습니다.
+                            </div>
+                        )}
+                        {check?.kind === 'failed' && (
+                            <div className="gm-wind-panel__alert-status" aria-live="polite">
+                                서버에서 예보 목록을 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.
+                            </div>
+                        )}
+                    </>
+                )}
             </div>
         </div>
     )

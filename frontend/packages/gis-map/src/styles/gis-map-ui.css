@@ -2428,6 +2428,15 @@
     font-weight: 600;
 }
 
+/* "예보 목록 다시 받기" 결과(확인 중·새 발표분 없음·실패) */
+.gm-wind-panel__alert-status {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    line-height: 1.45;
+}
+
 /* 안내(오류 아님) */
 .gm-wind-panel__note--info {
     color: var(--gm-text-3);
