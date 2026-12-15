@@ -24,12 +24,10 @@ export interface ApiResponse<T> {
     data: T
 }
 
+/** 백엔드가 Page를 VIA_DTO 모양으로 보낸다(SecurityConfig) — 개수·쪽 정보는 page 안에 있다 */
 export interface UserPage {
     content: User[]
-    totalElements: number
-    totalPages: number
-    number: number
-    size: number
+    page: { totalElements: number; totalPages: number; number: number; size: number }
 }
 
 export interface UserFormState {

@@ -172,7 +172,7 @@ export default function UserManagementPage() {
     }, [])
 
     const users       = page?.content ?? []
-    const totalPages  = page?.totalPages ?? 0
+    const totalPages  = page?.page?.totalPages ?? 0
     const currentRoleItem = roles.find(r => r.code === form.role)
     const permissions = currentRoleItem?.hasSubPermission
         ? currentRoleItem.permissions.slice().sort((a, b) => a.sortOrder - b.sortOrder)
@@ -381,7 +381,7 @@ export default function UserManagementPage() {
                             style={{ borderBottom: '1px solid var(--border)' }}>
                             <span className="text-sm" style={{ color: 'var(--text-muted)' }}>
                                 총 <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-                                    {page?.totalElements ?? 0}
+                                    {(page?.page?.totalElements ?? 0).toLocaleString()}
                                 </span>명
                             </span>
                             {selectedIds.size > 0 && (

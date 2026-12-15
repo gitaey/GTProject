@@ -8,7 +8,7 @@ import {
     PenLine, Trash2, X, ChevronLeft, ChevronRight,
     Star, StarOff, Eye, Search, Plus,
 } from 'lucide-react'
-import type { Category, Post, PostFormState, PostPage, PostRequest, PostStatusCode } from '@/types/post'
+import type { Category, Post, PostFormState, PostRequest, PostStatusCode } from '@/types/post'
 import { GRADIENT_PRESETS } from '@/types/post'
 import { getToken } from '@/stores/authStore'
 
@@ -30,7 +30,13 @@ async function apiFetch<T>(url: string, options?: RequestInit): Promise<T> {
 }
 
 const fetchCategories = () => apiFetch<Category[]>('/api/categories')
-const fetchPosts    = (params: Record<string, string>) => apiFetch<PostPage>(`/api/posts/admin/list?${new URLSearchParams(params)}`)
+/** 관리 목록 응답 — 백엔드가 Page를 VIA_DTO 모양으로 보내 개수·쪽 정보가 page 안에 있다(공개 블로그는 _lib/api가 평평하게 바꿔 PostPage로 씀) */
+interface AdminPostPage {
+    content: Post[]
+    page: { totalElements: number; totalPages: number; number: number; size: number }
+}
+
+const fetchPosts    = (params: Record<string, string>) => apiFetch<AdminPostPage>(`/api/posts/admin/list?${new URLSearchParams(params)}`)
 const createPost    = (data: PostRequest) => apiFetch<Post>('/api/posts', { method: 'POST', body: JSON.stringify(data) })
 const updatePost    = (id: number, data: PostRequest) => apiFetch<Post>(`/api/posts/${id}`, { method: 'PUT', body: JSON.stringify(data) })
 const deletePost    = (id: number) => apiFetch<void>(`/api/posts/${id}`, { method: 'DELETE' })
@@ -76,7 +82,7 @@ function AdminBlogContent() {
     const searchParams = useSearchParams()
     const router = useRouter()
 
-    const [page, setPage]               = useState<PostPage | null>(null)
+    const [page, setPage]               = useState<AdminPostPage | null>(null)
     const [categories, setCategories]   = useState<Category[]>([])
     const [loading, setLoading]         = useState(false)
     const [error, setError]             = useState<string | null>(null)
@@ -97,7 +103,7 @@ function AdminBlogContent() {
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
 
     const posts      = page?.content ?? []
-    const totalPages = page?.totalPages ?? 0
+    const totalPages = page?.page?.totalPages ?? 0
 
     const load = useCallback(async () => {
         abortRef.current?.abort()
@@ -266,7 +272,7 @@ function AdminBlogContent() {
                         style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)' }}>
                         <div className="px-6 py-3" style={{ borderBottom: '1px solid var(--border)' }}>
                             <span className="text-sm" style={{ color: 'var(--text-muted)' }}>
-                                총 <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>{page?.totalElements ?? 0}</span>개
+                                총 <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>{(page?.page?.totalElements ?? 0).toLocaleString()}</span>개
                             </span>
                         </div>
                         <div className="overflow-x-auto">
