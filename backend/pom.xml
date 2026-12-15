@@ -169,6 +169,13 @@
             <version>5.3.0</version>
         </dependency>
 
+        <!-- 보고서: 한글(.hwpx) 파일 만들기 — Apache-2.0, 다른 의존성 없음 -->
+        <dependency>
+            <groupId>kr.dogfoot</groupId>
+            <artifactId>hwpxlib</artifactId>
+            <version>1.0.9</version>
+        </dependency>
+
     </dependencies>
 
     <build>

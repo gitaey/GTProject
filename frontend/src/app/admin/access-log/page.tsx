@@ -5,6 +5,7 @@ import Sidebar from '@/components/layout/Sidebar'
 import Header from '@/components/layout/Header'
 import Pagination from '@/components/common/Pagination'
 import { getToken } from '@/stores/authStore'
+import AccessLogReportBar from './AccessLogReportBar'
 
 /* ── 타입 ── */
 interface ApiResponse<T> {
@@ -21,12 +22,10 @@ interface AccessLogItem {
     accessedAt: string
 }
 
+/** 백엔드가 Page를 VIA_DTO 모양으로 보낸다(SecurityConfig) — 개수·쪽 정보는 page 안에 있다 */
 interface AccessLogPage {
     content: AccessLogItem[]
-    totalElements: number
-    totalPages: number
-    number: number
-    size: number
+    page: { totalElements: number; totalPages: number; number: number; size: number }
 }
 
 interface AccessLogStats {
@@ -53,6 +52,8 @@ async function apiFetch<T>(url: string, options?: RequestInit): Promise<T> {
         window.location.href = '/login'
         throw new Error('Unauthorized')
     }
+    // 권한 없음은 본문 없이 403으로 온다(관리자 역할만 볼 수 있음)
+    if (res.status === 403) throw new Error('접속 로그를 볼 권한이 없습니다.')
     const json: ApiResponse<T> = await res.json()
     if (!json.success) throw new Error(json.message)
     return json.data
@@ -122,7 +123,7 @@ export default function AccessLogPage() {
     }, [activeTab, loadStats])
 
     const logs        = logPage?.content ?? []
-    const totalPages  = logPage?.totalPages ?? 0
+    const totalPages  = logPage?.page?.totalPages ?? 0
 
     const inputStyle: React.CSSProperties = {
         background: 'var(--bg-page)',
@@ -138,25 +139,28 @@ export default function AccessLogPage() {
                 <Header title="접속 로그" breadcrumb={['관리자', '접속 로그']} />
 
                 <main className="flex-1 p-6 space-y-4">
-                    {/* 탭 */}
-                    <div className="flex gap-1 p-1 rounded-xl w-fit"
-                        style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)' }}>
-                        {([
-                            { key: 'logs',  label: '전체 로그' },
-                            { key: 'stats', label: '유저별 통계' },
-                        ] as { key: TabType; label: string }[]).map(({ key, label }) => (
-                            <button
-                                key={key}
-                                onClick={() => setActiveTab(key)}
-                                className="px-4 py-1.5 text-sm font-medium rounded-lg transition-colors"
-                                style={activeTab === key
-                                    ? { background: 'var(--accent)', color: '#fff' }
-                                    : { color: 'var(--text-muted)' }
-                                }
-                            >
-                                {label}
-                            </button>
-                        ))}
+                    {/* 탭 + 한글 보고서 받기 */}
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex gap-1 p-1 rounded-xl w-fit"
+                            style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)' }}>
+                            {([
+                                { key: 'logs',  label: '전체 로그' },
+                                { key: 'stats', label: '유저별 통계' },
+                            ] as { key: TabType; label: string }[]).map(({ key, label }) => (
+                                <button
+                                    key={key}
+                                    onClick={() => setActiveTab(key)}
+                                    className="px-4 py-1.5 text-sm font-medium rounded-lg transition-colors"
+                                    style={activeTab === key
+                                        ? { background: 'var(--accent)', color: '#fff' }
+                                        : { color: 'var(--text-muted)' }
+                                    }
+                                >
+                                    {label}
+                                </button>
+                            ))}
+                        </div>
+                        <AccessLogReportBar />
                     </div>
 
                     {/* ── 전체 로그 탭 ── */}
@@ -168,7 +172,7 @@ export default function AccessLogPage() {
                                 <span className="text-sm" style={{ color: 'var(--text-muted)' }}>
                                     총{' '}
                                     <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-                                        {logPage?.totalElements ?? 0}
+                                        {(logPage?.page?.totalElements ?? 0).toLocaleString()}
                                     </span>
                                     건
                                 </span>

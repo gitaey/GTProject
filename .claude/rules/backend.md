@@ -49,6 +49,8 @@ com.gtp
   `authenticated()`나 역할 제한을 추가하지 않는 한 **로그인 없이 열린다.** 새 API마다 반드시 확인한다.
 - SUPER_ADMIN 전용: `/api/admin/mymap/**`, `/api/roles/**`(GET 제외), `/api/posts/**`(공개 조회 `GET /api/posts`·`/{slug}` 제외 — 쓰기·수정·삭제·`/admin/list`), `/api/categories/**`(공개 조회 `GET /api/categories` 제외).
   블로그는 읽기(발행 글 목록·상세, 카테고리 목록)만 전체 공개이고 나머지는 전부 SUPER_ADMIN이다. 공개 조회는 서비스에서 `PUBLISHED`만 돌려준다.
+- 접속 로그: `POST /api/access-log`(화면을 열 때마다 기록)는 로그인한 누구나, 그 밖의 `/api/access-log/**`(목록·사용자별·기간 통계 `summary`)는 SUPER_ADMIN·ADMIN·MAP_ADMIN(메뉴 '접속 로그'를 켜 둔 역할과 같게).
+- `/api/report/**`(한글 보고서 만들기 — 내용은 요청에 담겨 오고 DB를 읽지 않음)는 로그인 필요. 그림 조각은 PNG·JPEG, 한 장 3MB·합계 20MB·30장·한 변 6000px까지.
 - `/api/geoserver/**`는 SUPER_ADMIN·MAP_ADMIN 전용이고, GeoServer 접속 정보는 설정이 아니라 사용자가 입력한 연결을 서버 메모리 번호표(헤더 `X-GeoServer-Connection`, 없으면 428)로 받는다.
 - CORS 허용 Origin은 `CorsConfig`에 있다. 새 배포 도메인이 생기면 여기에 추가한다.
 

@@ -10,6 +10,7 @@ import { DashboardNoAccess, DashboardSkeleton } from './_dashboard/CardState'
 import { SectionHeading } from './_dashboard/DashboardCard'
 import MapSection from './_dashboard/MapSection'
 import RecentPostsCard from './_dashboard/RecentPostsCard'
+import ReportButton from './_dashboard/ReportButton'
 import { opsGridLayout, readDevOverrides, resolveDashboardSections } from './_dashboard/sections'
 import type { DashDevOverrides } from './_dashboard/sections'
 
@@ -42,6 +43,11 @@ export default function Home() {
     const ready = dev !== null && sections.ready
     const showOps = sections.bot || sections.blog
     const ops = opsGridLayout({ bot: sections.bot, blog: sections.blog })
+    // 보고서에는 볼 권한이 있는 구역만 담는다(카드와 같은 규칙). 객체는 권한이 바뀔 때만 새로
+    const reportScope = useMemo(
+        () => ({ map: sections.map, blog: sections.blog, bot: sections.bot }),
+        [sections.map, sections.blog, sections.bot],
+    )
 
     return (
         <div className="flex min-h-screen" style={{ background: 'var(--bg-page)' }}>
@@ -52,6 +58,8 @@ export default function Home() {
                     <h1 className="sr-only">대시보드</h1>
 
                     {!ready && <DashboardSkeleton />}
+
+                    {ready && dev && (sections.map || showOps) && <ReportButton scope={reportScope} />}
 
                     {ready && !sections.map && !showOps && <DashboardNoAccess />}
 

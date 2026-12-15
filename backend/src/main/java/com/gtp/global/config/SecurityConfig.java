@@ -48,13 +48,16 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/wind/refresh").hasAnyRole("SUPER_ADMIN", "MAP_ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/bot-log/**").permitAll()
                 .requestMatchers("/api/bot/**").authenticated()
-                .requestMatchers("/api/access-log/**").authenticated()
+                // 접속 기록 남기기(POST)는 로그인한 누구나(화면을 열 때마다 기록), 기록 보기(목록·통계·보고서용)는 관리자만 — 메뉴 '접속 로그'를 켜 둔 역할과 같게
+                .requestMatchers(HttpMethod.POST, "/api/access-log").authenticated()
+                .requestMatchers("/api/access-log", "/api/access-log/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "MAP_ADMIN")
                 .requestMatchers("/api/admin/mymap/**").hasRole("SUPER_ADMIN")
                 .requestMatchers("/api/mymap/**").authenticated()
                 .requestMatchers("/api/menu-visibility").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/roles", "/api/roles/**").authenticated()
                 .requestMatchers("/api/roles/**").hasRole("SUPER_ADMIN")
                 .requestMatchers("/api/gis/**").authenticated() // 지도 공통(공유 상대 검색 등) — 로그인 필요
+                .requestMatchers("/api/report/**").authenticated() // 보고서(한글 파일) 내려받기 — 로그인 필요
                 .anyRequest().permitAll()
             )
             .addFilterBefore(new JwtFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);

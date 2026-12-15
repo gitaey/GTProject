@@ -43,7 +43,11 @@ public enum ErrorCode implements BaseErrorCode {
     DUPLICATE_ROLE_CODE(HttpStatus.CONFLICT, "이미 존재하는 역할 코드입니다."),
     DUPLICATE_PERMISSION_CODE(HttpStatus.CONFLICT, "이미 존재하는 세부 권한 코드입니다."),
     ROLE_HAS_PERMISSIONS(HttpStatus.CONFLICT, "세부 권한이 있는 역할은 삭제할 수 없습니다."),
-    SUPER_ADMIN_PROTECTED(HttpStatus.FORBIDDEN, "슈퍼관리자만 수행할 수 있는 작업입니다.");
+    SUPER_ADMIN_PROTECTED(HttpStatus.FORBIDDEN, "슈퍼관리자만 수행할 수 있는 작업입니다."),
+
+    // 보고서(한글 파일) 내려받기
+    REPORT_INVALID(HttpStatus.BAD_REQUEST, "보고서 내용이 올바르지 않습니다."),
+    REPORT_BUILD_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "한글 보고서를 만들지 못했습니다.");
 
     private final HttpStatus status;
     private final String message;
