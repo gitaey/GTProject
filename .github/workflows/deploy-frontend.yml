@@ -41,21 +41,48 @@ jobs:
           script: |
             set -e
             cd /gtp/GTProject
-            git pull origin master
+            # 프론트·백엔드·봇 배포가 같은 저장소를 동시에 pull하지 않게 차례를 지킨다
+            flock -w 600 /tmp/gtp-deploy-git.lock git pull origin master
 
-            cd /gtp/GTProject/frontend
-            docker run --rm \
-              -v $(pwd):/app \
-              -w /app \
-              node:18 \
-              sh -c "npm install && npm run build"
+            # 1) 운영 폴더와 떨어진 준비 폴더(/gtp/frontend-stage)에서 빌드한다.
+            #    빌드가 실패해도 운영 중인 사이트(/gtp/frontend-release)는 손대지 않으므로 깨지지 않는다.
+            #    (예전에는 운영 컨테이너가 쓰는 폴더에서 바로 빌드해, 실패하면 .next가 반쯤 바뀌어 화면이 깨졌다)
+            docker run --rm -v /gtp:/gtp node:18 sh -c '
+              set -e
+              rm -rf /gtp/frontend-stage
+              mkdir -p /gtp/frontend-stage
+              cd /gtp/GTProject/frontend
+              tar --exclude=./node_modules --exclude=./.next -cf - . | tar -C /gtp/frontend-stage -xf -
+              if [ -d /gtp/frontend-release/node_modules ]; then
+                cp -a /gtp/frontend-release/node_modules /gtp/frontend-stage/
+              elif [ -d node_modules ]; then
+                cp -a node_modules /gtp/frontend-stage/
+              fi
+              cd /gtp/frontend-stage
+              npm install
+              npm run build
+            '
 
+            # 2) 빌드가 끝까지 성공했을 때만 바꿔 끼운다. 직전 판은 /gtp/frontend-prev로 남겨 되돌릴 수 있게 한다.
             docker stop gtp-frontend 2>/dev/null || true
             docker rm gtp-frontend 2>/dev/null || true
+            docker run --rm -v /gtp:/gtp node:18 sh -c '
+              set -e
+              rm -rf /gtp/frontend-prev
+              if [ -d /gtp/frontend-release ]; then mv /gtp/frontend-release /gtp/frontend-prev; fi
+              mv /gtp/frontend-stage /gtp/frontend-release
+            '
+
+            # 서버 전용 환경 변수 파일은 저장소 폴더의 것을 읽기 전용으로 덧씌운다(고친 뒤 재시작만 하면 반영)
+            ENV_MOUNT=""
+            if [ -f /gtp/GTProject/frontend/.env.local ]; then
+              ENV_MOUNT="-v /gtp/GTProject/frontend/.env.local:/app/.env.local:ro"
+            fi
             docker run -d \
               --name gtp-frontend \
               --restart always \
-              -v /gtp/GTProject/frontend:/app \
+              -v /gtp/frontend-release:/app \
+              $ENV_MOUNT \
               -w /app \
               -p 49092:3000 \
               -e NODE_ENV=production \

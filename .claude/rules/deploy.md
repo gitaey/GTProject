@@ -18,6 +18,15 @@ Secrets: `SERVER_HOST`, `SERVER_USER`, `SSH_PRIVATE_KEY`.
 - backend/bot: CI에서 `./mvnw compile` → 서버 `/gtp/docker`에서 `docker compose build <svc>` + `up -d --no-deps <svc>`
 - frontend: CI에서 `npm ci` → `tsc --noEmit` → `npm run build` → 서버에서 `node:18` 컨테이너로 빌드 후
   `gtp-frontend`(49092→3000) 재생성. frontend에는 Dockerfile이 없다.
+  **서버 빌드는 준비 폴더에서 하고 성공할 때만 바꿔 끼운다(2026-12-15~):** `/gtp/GTProject/frontend`(node_modules·.next 제외)를
+  `/gtp/frontend-stage`로 복사 → 직전 배포의 node_modules 재사용 → `npm install && npm run build` → 성공하면 컨테이너를 내리고
+  `frontend-release`→`frontend-prev`, `frontend-stage`→`frontend-release`로 옮긴 뒤 `gtp-frontend`가 `/gtp/frontend-release`를 `/app`으로 띄운다.
+  빌드가 실패하면 운영 폴더를 건드리지 않아 사이트가 그대로다(예전엔 운영 폴더에서 바로 빌드해 실패 때 `.next`가 반쯤 바뀌어 로그인 화면이 깨졌다 — 2026-11-23·11-24·12-15).
+  서버 `.env.local`은 계속 `/gtp/GTProject/frontend/.env.local`에 두고, 컨테이너에 읽기 전용으로 덧씌운다(서버 전용 값은 고친 뒤 `docker restart gtp-frontend`, `NEXT_PUBLIC_*`는 빌드 때 박히므로 재배포 필요).
+  **되돌리기:** `docker stop gtp-frontend && docker rm gtp-frontend` →
+  `docker run --rm -v /gtp:/gtp node:18 sh -c 'mv /gtp/frontend-release /gtp/frontend-bad && mv /gtp/frontend-prev /gtp/frontend-release'` →
+  워크플로의 `docker run -d --name gtp-frontend …` 줄을 그대로 실행.
+- 세 워크플로 모두 서버의 `git pull`을 `flock /tmp/gtp-deploy-git.lock`으로 감싸 동시에 pull하지 않는다(프론트·백엔드가 같이 바뀐 커밋은 두 배포가 같은 저장소에서 동시에 돈다).
   지도 패키지 `frontend/packages/gis-map/`은 frontend 안이라 같은 흐름으로 배포된다(앱이 소스를 직접 컴파일). `dist/`는 커밋하지 않는다.
   vite는 6.x(서버 Node 18 호환 — Vite 7은 Node 20.19+)로 둔다.
 - **`npm run build`는 `prebuild`(`npm run build:gis-demo -- --copy-to public/demo/umd`)를 먼저 실행한다**(공개 데모 `/demo/umd/` 정적 예제 사본, `public/demo/umd/`는 gitignore).

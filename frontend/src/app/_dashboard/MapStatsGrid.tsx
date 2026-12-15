@@ -16,12 +16,12 @@ import type { Resource } from './useResource'
 
 /* ───────── 응답 모양(쓰는 필드만) ───────── */
 
-export interface MyMapItem {
+interface MyMapItem {
     owner: boolean
     featureCount: number
 }
 
-export interface MyMapQuotaInfo {
+interface MyMapQuotaInfo {
     maxLayers: number
     coverage: {
         parcelVersion: string | null
@@ -29,12 +29,12 @@ export interface MyMapQuotaInfo {
     }
 }
 
-export interface GeoTiffItem {
+interface GeoTiffItem {
     status: string
     fileSize: number | null
 }
 
-export interface WindFrame {
+interface WindFrame {
     forecastHour: number
     cycleDate?: string
     cycleHour?: number
@@ -43,13 +43,13 @@ export interface WindFrame {
 const WIND_TIMEOUT_MS = 3000
 
 /** 모듈 함수로 둬서 참조가 안 바뀐다(useResource가 loader 바뀜을 다시 부르기로 보므로) */
-export const loadMyMaps = (signal: AbortSignal): Promise<MyMapItem[]> =>
+const loadMyMaps = (signal: AbortSignal): Promise<MyMapItem[]> =>
     apiGet<MyMapItem[] | null>('/api/mymap', { signal }).then((d) => d ?? [])
-export const loadQuota = (signal: AbortSignal): Promise<MyMapQuotaInfo> => apiGet<MyMapQuotaInfo>('/api/mymap/quota', { signal })
-export const loadGeoTiffs = (signal: AbortSignal): Promise<GeoTiffItem[]> =>
+const loadQuota = (signal: AbortSignal): Promise<MyMapQuotaInfo> => apiGet<MyMapQuotaInfo>('/api/mymap/quota', { signal })
+const loadGeoTiffs = (signal: AbortSignal): Promise<GeoTiffItem[]> =>
     apiGet<GeoTiffItem[] | null>('/api/geotiff', { signal }).then((d) => d ?? [])
 /** 목록(메타)만 — /api/wind/latest는 절대 부르지 않는다(운영 DB 부담) */
-export const loadWindFrames = (signal: AbortSignal): Promise<WindFrame[]> =>
+const loadWindFrames = (signal: AbortSignal): Promise<WindFrame[]> =>
     apiGet<WindFrame[] | null>('/api/wind/frames', { signal, timeoutMs: WIND_TIMEOUT_MS }).then((d) => d ?? [])
 
 /* ───────── 공통 조각 ───────── */
@@ -263,7 +263,7 @@ function GeoTiffTile({ failKeys }: FailProps) {
 }
 
 /** 프레임 목록에서 가장 늦은 발표(사이클)와 그 프레임 수. 발표 정보가 없는 옛 서버 응답이면 null */
-export function latestCycle(frames: WindFrame[]): { cycleDate: string; cycleHour: number; frameCount: number } | null {
+function latestCycle(frames: WindFrame[]): { cycleDate: string; cycleHour: number; frameCount: number } | null {
     let best: { cycleDate: string; cycleHour: number } | null = null
     for (const f of frames) {
         if (!f.cycleDate || typeof f.cycleHour !== 'number') continue

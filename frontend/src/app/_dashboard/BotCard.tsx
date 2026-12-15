@@ -12,7 +12,7 @@ import type { Resource } from './useResource'
 
 /* ───────── 응답 모양(쓰는 필드만 — 발신자 sender는 일부러 타입에도 넣지 않는다) ───────── */
 
-export interface DailyStats {
+interface DailyStats {
     total: number
     successCount: number
     failCount: number
@@ -44,7 +44,7 @@ const MAX_RAIDS_SHOWN = 4
 const SCHEDULE_TIMEOUT_MS = 8000
 
 /** 오늘 날짜는 호출 때마다 한국 기준으로 계산한다(UTC 날짜 버그 수정) */
-export const loadStats = (signal: AbortSignal): Promise<DailyStats> =>
+const loadStats = (signal: AbortSignal): Promise<DailyStats> =>
     apiGet<DailyStats>(`/api/bot-log/stats/daily?date=${kstDateString()}`, { signal })
 const loadRecent = (signal: AbortSignal): Promise<BotLogItem[]> =>
     apiGet<BotLogPage | null>(`/api/bot-log?page=0&size=${RECENT_COMMAND_COUNT}&type=COMMAND`, { signal }).then(

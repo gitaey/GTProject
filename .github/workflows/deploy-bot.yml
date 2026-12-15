@@ -37,7 +37,7 @@ jobs:
           script: |
             set -e
             cd /gtp/GTProject
-            git pull origin master
+            flock -w 600 /tmp/gtp-deploy-git.lock git pull origin master # 다른 배포와 동시에 pull하지 않게
 
             cd /gtp/docker
             docker compose build bot

@@ -8,7 +8,7 @@ import DashboardCard, { FOCUS_RING } from './DashboardCard'
 import type { CardLink } from './DashboardCard'
 import { useResource } from './useResource'
 
-export interface PostItem {
+interface PostItem {
     id: number
     slug: string
     title: string
