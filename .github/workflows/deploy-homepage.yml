@@ -42,8 +42,11 @@ jobs:
             cd /gtp/GTProject
             flock -w 600 /tmp/gtp-deploy-git.lock git pull origin master # 다른 배포와 동시에 pull하지 않게
 
-            # VWorld 키는 서버 /gtp/docker/.env 의 HOMEPAGE_VWORLD_API_KEY(없으면 OSM 바탕지도로 빌드된다)
-            KEY=$(grep -E '^HOMEPAGE_VWORLD_API_KEY=' /gtp/docker/.env 2>/dev/null | head -1 | cut -d= -f2- | tr -d '"\r' || true)
+            # VWorld 키: 서버 /gtp/docker/.env 의 HOMEPAGE_VWORLD_API_KEY, 없으면 프론트가 쓰는 키(frontend/.env.local)를 그대로 쓴다
+            readkey() { grep -E "^$1=" "$2" 2>/dev/null | head -1 | cut -d= -f2- | tr -d '"\r' || true; }
+            KEY=$(readkey HOMEPAGE_VWORLD_API_KEY /gtp/docker/.env)
+            [ -n "$KEY" ] || KEY=$(readkey NEXT_PUBLIC_VWORLD_API_KEY /gtp/GTProject/frontend/.env.local)
+            [ -n "$KEY" ] && echo "VWorld 키 있음" || echo "VWorld 키 없음 — OSM 바탕지도로 빌드"
 
             # 이미지 빌드가 실패하면 set -e로 여기서 멈추고, 돌고 있던 컨테이너는 그대로 남는다
             docker build --build-arg VITE_VWORLD_API_KEY="$KEY" -t gtp-homepage:latest homepage
