@@ -1,7 +1,7 @@
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css'
 import './a.css'
 import { ArrowRight, Boxes, Code, createIcons, Database, Layers, Mail, MapPin, Menu, Navigation, Phone, Workflow } from 'lucide'
-import { CLIENTS, esc, HISTORY, KAKAO_MAP_URL, MILESTONES, PROJECT_COUNT, SERVICES, SITE, TEAMS, type ServiceIcon } from '../content'
+import { CLIENTS, esc, HISTORY, KAKAO_MAP_URL, MILESTONES, SERVICES, SITE, TEAMS, type ServiceIcon } from '../content'
 import { heroArt } from './heroArt'
 import { mountLocationMap } from '../locationMap'
 
@@ -17,8 +17,16 @@ function yearItems(year: number): string {
         .join('')
 }
 
+const SLOGAN = '<h1 class="a-slogan">GIS에 기술을<br>The<span class="a-slogan__plus">[+]</span> 더하다</h1>'
+const LEAD = '<p class="a-top__lead">축적된 공간정보 기술력과 현장 경험으로 <br>공공 행정의 내일을 설계하는 GIS 전문기업, 시스넷입니다.</p>'
+const CTA = '<div class="a-top__cta"><a class="a-btn a-btn--mint" href="#business">사업분야 보기<i data-lucide="arrow-right"></i></a><a class="a-btn a-btn--ghost" href="#visit">문의하기</a></div>'
+
+/** 첫 화면 — 진한 초록 바탕에 대표 문구, 오른쪽에 GIS 세 층 그림 */
+function hero(): string {
+    return `<section class="a-top"><div class="a-wrap a-top__in"><div>${SLOGAN}${LEAD}${CTA}</div>${heroArt()}</div></section>`
+}
+
 export function mount(root: HTMLElement, key: string | undefined): void {
-    const first = HISTORY[HISTORY.length - 1].year
     root.innerHTML = `
 <header class="a-bar" data-bar>
   <div class="a-wrap a-bar__in">
@@ -32,30 +40,11 @@ export function mount(root: HTMLElement, key: string | undefined): void {
 </header>
 
 <main id="top">
-  <section class="a-hero a-wrap">
-    <div class="a-hero__text">
-      <p class="a-hero__kicker">${first}년부터 공공 GIS 한 길</p>
-      <h1>공간정보로<br>행정이 일하는 방식을<br>바꿉니다</h1>
-      <p class="a-hero__lead">시스넷은 도청·시청·공공기관의 GIS 시스템을 설계하고, 만들고, 오래 운영합니다.</p>
-      <div class="a-hero__cta">
-        <a class="a-btn a-btn--solid" href="#record">사업 실적 보기<i data-lucide="arrow-right"></i></a>
-        <a class="a-btn" href="#visit">문의하기</a>
-      </div>
-    </div>
-    ${heroArt()}
-  </section>
-
-  <section class="a-stats" aria-label="숫자로 보는 시스넷">
-    <div class="a-wrap a-stats__in">
-      <div><strong>${PROJECT_COUNT}건</strong><span>수행한 공공 사업</span></div>
-      <div><strong>${CLIENTS.length}곳</strong><span>꾸준히 맡겨 주는 기관</span></div>
-      <div><strong>${first}년</strong><span>설립, 같은 시스템을 해마다 다시 맡아요</span></div>
-    </div>
-  </section>
+  ${hero()}
 
   <section id="business" class="a-sec a-wrap">
     <h2>사업분야</h2>
-    <p class="a-sec__lead">지도 엔진을 고르는 일부터 데이터를 쌓고 시스템을 운영하는 일까지 한 회사에서 합니다.</p>
+    <p class="a-sec__lead">공간정보 전 분야에 걸친 기술력으로 시스템 구축부터 데이터 구축, 운영까지 책임집니다.</p>
     <ul class="a-cards">
       ${SERVICES.map(
           (s) => `<li class="a-card"><span class="a-card__icon"><i data-lucide="${ICON[s.icon]}"></i></span><h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></li>`,
@@ -67,7 +56,7 @@ export function mount(root: HTMLElement, key: string | undefined): void {
     <div class="a-wrap">
       <div class="a-record__head">
         <h2>사업실적</h2>
-        <p><strong>${PROJECT_COUNT}건</strong>의 공공 사업을 ${CLIENTS.map(esc).join(', ')}과 함께 했습니다.</p>
+        <p>${CLIENTS.map(esc).join(', ')} 등 주요 공공기관과 함께 공간정보 사업을 수행하고 있습니다.</p>
       </div>
       <div class="a-record">
         <div class="a-record__years" role="tablist" aria-label="연도 고르기">
@@ -81,7 +70,7 @@ export function mount(root: HTMLElement, key: string | undefined): void {
   <section id="company" class="a-sec a-wrap a-company">
     <div>
       <h2>회사소개</h2>
-      <p class="a-sec__lead">${esc(SITE.name)}는 광주에 본사, 세종에 연구소를 둔 GIS 전문기업입니다. ${TEAMS.map(esc).join(', ')}이 함께 일합니다.</p>
+      <p class="a-sec__lead">${esc(SITE.name)}는 광주 본사와 세종 연구소를 거점으로 GIS 시스템 개발, 공간 DB 구축, 데이터 분석 서비스를 제공하는 공간정보 전문기업입니다. ${TEAMS.map(esc).join(', ')}이 고객의 공간정보 업무를 함께합니다.</p>
     </div>
     <ol class="a-steps">
       ${MILESTONES.map((m) => `<li><span>${m.year}</span>${esc(m.title)}</li>`).join('')}
