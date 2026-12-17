@@ -22,21 +22,21 @@ interface Plate {
 
 const terrain = `
   <path d="M0 196 C 60 176, 92 232, 150 214 S 228 186, 260 202" stroke="#85B7EB" stroke-width="9" fill="none" stroke-linecap="round"/>
-  <g transform="rotate(-18 150 110)" fill="none" stroke="#5DCAA5" stroke-width="1.6">
+  <g transform="rotate(-18 150 110)" fill="none" stroke="#4A9FD8" stroke-width="1.6">
     <ellipse cx="150" cy="110" rx="104" ry="74"/>
     <ellipse cx="150" cy="110" rx="80" ry="56"/>
     <ellipse cx="150" cy="110" rx="56" ry="38"/>
-    <ellipse cx="150" cy="110" rx="32" ry="21" fill="#9FE1CB"/>
+    <ellipse cx="150" cy="110" rx="32" ry="21" fill="#A9CDEA"/>
   </g>`
 
 const STRIPS_UP = [0, 30, 52, 80, 104, 140, 170, 196, 230, 260]
 const STRIPS_DOWN = [0, 40, 64, 96, 120, 150, 186, 214, 260]
 const parcels = `
-  <rect x="80" y="0" width="24" height="118" fill="#9FE1CB"/>
-  <rect x="104" y="0" width="36" height="118" fill="#5DCAA5"/>
-  <rect x="120" y="132" width="30" height="128" fill="#0F6E56"/>
-  <rect x="0" y="118" width="${SIZE}" height="14" fill="#EEF3F0"/>
-  <g stroke="#0F6E56" stroke-width="1.3" stroke-opacity="0.55">
+  <rect x="80" y="0" width="24" height="118" fill="#A9CDEA"/>
+  <rect x="104" y="0" width="36" height="118" fill="#4A9FD8"/>
+  <rect x="120" y="132" width="30" height="128" fill="#1F5A8C"/>
+  <rect x="0" y="118" width="${SIZE}" height="14" fill="#EEF2F6"/>
+  <g stroke="#1F5A8C" stroke-width="1.3" stroke-opacity="0.55">
     ${STRIPS_UP.slice(1, -1).map((x) => `<line x1="${x}" y1="0" x2="${x}" y2="118"/>`).join('')}
     ${STRIPS_DOWN.slice(1, -1).map((x) => `<line x1="${x}" y1="132" x2="${x}" y2="260"/>`).join('')}
     <line x1="0" y1="118" x2="${SIZE}" y2="118"/><line x1="0" y1="132" x2="${SIZE}" y2="132"/>
@@ -45,23 +45,23 @@ const parcels = `
 
 const POINTS: [number, number][] = [[50, 60], [200, 80], [90, 190], [180, 205], [140, 130]]
 const data = `
-  <g stroke="#5DCAA5" stroke-width="1.6" stroke-dasharray="5 5">
+  <g stroke="#4A9FD8" stroke-width="1.6" stroke-dasharray="5 5">
     <line x1="50" y1="60" x2="140" y2="130"/><line x1="140" y1="130" x2="200" y2="80"/>
     <line x1="140" y1="130" x2="90" y2="190"/><line x1="140" y1="130" x2="180" y2="205"/>
   </g>
-  ${POINTS.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#1D9E75"/>`).join('')}`
+  ${POINTS.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#2A6FA8"/>`).join('')}`
 
 const PLATES: Plate[] = [
-    { top: 310, face: '#E1F5EE', side: '#9FE1CB', body: terrain, label: '영상·지형', from: -150 },
-    { top: 165, face: '#FFFFFF', side: '#D3DDD8', body: parcels, label: '지적·필지 DB', from: 0 },
-    { top: 20, face: '#F5FBF8', side: '#C4E6D8', body: data, label: '분석·시각화', from: 150 },
+    { top: 310, face: '#E3EEF8', side: '#A9CDEA', body: terrain, label: '영상·지형', from: -150 },
+    { top: 165, face: '#FFFFFF', side: '#D3DBE4', body: parcels, label: '지적·필지 DB', from: 0 },
+    { top: 20, face: '#F4F8FC', side: '#C3D7EA', body: data, label: '분석·시각화', from: 150 },
 ]
 
 /** 맨 위 판에서 위로 솟는 막대(행렬 밖에서 그려 똑바로 선다) */
 const BARS: { at: [number, number]; h: number; fill: string }[] = [
-    { at: [200, 80], h: 58, fill: '#5DCAA5' },
-    { at: [140, 130], h: 92, fill: '#0F6E56' },
-    { at: [90, 190], h: 44, fill: '#1D9E75' },
+    { at: [200, 80], h: 58, fill: '#4A9FD8' },
+    { at: [140, 130], h: 92, fill: '#1F5A8C' },
+    { at: [90, 190], h: 44, fill: '#2A6FA8' },
 ]
 
 function plate(p: Plate, i: number): string {
@@ -72,7 +72,7 @@ function plate(p: Plate, i: number): string {
     <g transform="translate(0 ${p.top})">
       <g transform="${ISO}">
         <clipPath id="${id}"><rect width="${SIZE}" height="${SIZE}" rx="10"/></clipPath>
-        <rect width="${SIZE}" height="${SIZE}" rx="10" fill="${p.face}" stroke="#0F6E56" stroke-opacity="0.18"/>
+        <rect width="${SIZE}" height="${SIZE}" rx="10" fill="${p.face}" stroke="#1F5A8C" stroke-opacity="0.18"/>
         <g clip-path="url(#${id})">${p.body}</g>
       </g>
     </g>
@@ -83,7 +83,7 @@ export function heroArt(): string {
     const topPlate = PLATES[2].top
     const bars = BARS.map((b) => {
         const [x, y] = toScreen(b.at[0], b.at[1], topPlate)
-        return `<rect x="${x - 7}" y="${y - b.h}" width="14" height="${b.h}" rx="2" fill="${b.fill}"/><rect x="${x}" y="${y - b.h}" width="7" height="${b.h}" rx="2" fill="#085041" opacity="0.25"/>`
+        return `<rect x="${x - 7}" y="${y - b.h}" width="14" height="${b.h}" rx="2" fill="${b.fill}"/><rect x="${x}" y="${y - b.h}" width="7" height="${b.h}" rx="2" fill="#163f66" opacity="0.25"/>`
     }).join('')
     const labels = PLATES.map(
         (p) => `<li style="top:${(((p.top + 130) / VIEW_H) * 100).toFixed(1)}%">${p.label}</li>`,

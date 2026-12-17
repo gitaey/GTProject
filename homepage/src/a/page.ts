@@ -5,7 +5,7 @@ import { CLIENTS, esc, HISTORY, KAKAO_MAP_URL, MILESTONES, SERVICES, SITE, TEAMS
 import { heroArt } from './heroArt'
 import { mountLocationMap } from '../locationMap'
 
-const GREEN = '#0F6E56'
+const BRAND = '#1F5A8C' // 로고의 파랑
 /** 사업이 있는 해와 건수 — 최근 해부터 */
 const YEARS = HISTORY.map((y) => ({ year: y.year, count: y.items.filter((i) => !i.milestone).length })).filter((y) => y.count > 0)
 const ICON: Record<ServiceIcon, string> = { engine: 'layers', open: 'code', db: 'database', auto: 'workflow', data: 'boxes' }
@@ -19,9 +19,9 @@ function yearItems(year: number): string {
 
 const SLOGAN = '<h1 class="a-slogan">GIS에 기술을<br>The<span class="a-slogan__plus">[+]</span> 더하다</h1>'
 const LEAD = '<p class="a-top__lead">축적된 공간정보 기술력과 현장 경험으로 <br>공공 행정의 내일을 설계하는 GIS 전문기업, 시스넷입니다.</p>'
-const CTA = '<div class="a-top__cta"><a class="a-btn a-btn--mint" href="#business">사업분야 보기<i data-lucide="arrow-right"></i></a><a class="a-btn a-btn--ghost" href="#visit">문의하기</a></div>'
+const CTA = '<div class="a-top__cta"><a class="a-btn a-btn--light" href="#business">사업분야 보기<i data-lucide="arrow-right"></i></a><a class="a-btn a-btn--ghost" href="#visit">문의하기</a></div>'
 
-/** 첫 화면 — 진한 초록 바탕에 대표 문구, 오른쪽에 GIS 세 층 그림 */
+/** 첫 화면 — 진한 남색 바탕에 대표 문구, 오른쪽에 GIS 세 층 그림 */
 function hero(): string {
     return `<section class="a-top"><div class="a-wrap a-top__in"><div>${SLOGAN}${LEAD}${CTA}</div>${heroArt()}</div></section>`
 }
@@ -30,7 +30,7 @@ export function mount(root: HTMLElement, key: string | undefined): void {
     root.innerHTML = `
 <header class="a-bar" data-bar>
   <div class="a-wrap a-bar__in">
-    <a class="a-logo" href="#top" aria-label="${esc(SITE.name)} 처음으로"><span class="a-logo__mark" aria-hidden="true"></span>시스넷</a>
+    <a class="a-logo" href="#top" aria-label="${esc(SITE.name)} 처음으로"><img src="/logo.png" alt="" width="181" height="37"></a>
     <nav id="a-nav" class="a-nav">
       <a href="#business">사업분야</a><a href="#record">사업실적</a><a href="#company">회사소개</a><a href="#visit">오시는 길</a>
     </nav>
@@ -101,7 +101,7 @@ export function mount(root: HTMLElement, key: string | undefined): void {
     createIcons({ icons: { ArrowRight, Boxes, Code, Database, Layers, Mail, MapPin, Menu, Navigation, Phone, Workflow }, attrs: { 'aria-hidden': 'true' } })
 
     const loc = document.getElementById('a-loc')
-    if (loc) mountLocationMap(loc, key, SITE.office, GREEN, '시스넷 · 광주CGI센터 405호')
+    if (loc) mountLocationMap(loc, key, SITE.office, BRAND, '시스넷 · 광주CGI센터 405호')
 
     // 휴대폰 메뉴
     const bar = document.querySelector<HTMLElement>('[data-bar]')
