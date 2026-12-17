@@ -8,6 +8,7 @@
 | `frontend/` | Next.js 15.5 · React 19 · TypeScript 5 · Tailwind v4 · OpenLayers 9 · Zustand 4. 지도는 이식용 패키지 `frontend/packages/gis-map/`(React 무관 엔진 + React 위젯 + UMD 번들) |
 | `backend/` | Spring Boot 3.4.5 · Java 17 · Maven — 관리자/지도/블로그/나만의지도/바람길 API (8080) |
 | `bot/` | Spring Boot 3.4.5 별도 서비스 "기빵봇" — 카카오봇·디스코드·로스트아크·구글시트 (8081). backend와 **같은 DB**를 쓴다 |
+| `homepage/` | 회사 홈페이지 sisnet.kr — Vite + TypeScript 정적 사이트(React 없음) + OpenLayers, `nginx:alpine` 컨테이너. 글은 `src/content.ts` 한 곳 |
 
 DB는 PostgreSQL 16 + PostGIS(Docker). 지오메트리는 hibernate-spatial 없이 GeoJSON TEXT로 저장한다.
 
@@ -104,3 +105,4 @@ npm run build:gis-demo      # 정적 예제 폴더 조립 → packages/gis-map/d
 | 2026-11-24 | 배경지도 레이어(일반·위성·하이브리드)를 각자 체크박스대로 켜고 끔 — `isRendered`가 모드 덮어쓰기 대신 자기 체크를 따름(옛날엔 위성·하이브리드를 같이 켜야만 보였음), 모드 단추를 누르면 체크를 맞추는 `setBasemapMode`는 그대로, 트리 도착 때 모드에 맞춰 체크를 한 번 정렬해 첫 화면(일반만) 유지, 상단 일반·위성·없음 표시는 체크에서 거꾸로 정함(위성·하이브리드 하나만 켜도 위성, 섞이면 없음), 그룹 토글도 표시 갱신 | `gis-map` core/layers/basemap·LayerTreeController | 위성·하이브리드를 따로 켜고 끌 수 없고 둘을 같이 켜야 보임 |
 | 2026-12-15 | 한글(.hwpx) 보고서 내려받기 — 공용 `POST /api/report/hwpx`(`domain/report`, hwpxlib 1.0.9: 소제목·문단·글머리표·표(쪽 넘김·머리줄 반복)·안내·그림 조각, 서식은 서버 고정, 그림은 PNG·JPEG 3MB·합계 20MB·30장), 프론트 `lib/hwpxReport`(조각 목록→내려받기)·`lib/reportCharts`(canvas 차트→PNG, 운영 컨테이너에 한글 글꼴이 없어 브라우저가 그림). 접속 로그 기간 보고서(`GET /api/access-log/summary`, 차트 4개). 접속 로그 화면 총 건수·페이지 넘기기(VIA_DTO `page`) 수정, 접속 로그 조회 API를 SUPER_ADMIN·ADMIN·MAP_ADMIN으로 제한(기록 POST는 로그인 누구나) | `backend/domain/report`·`domain/log`·`SecurityConfig`·`ErrorCode`·`pom.xml`, `frontend/src/lib`, `app/admin/access-log`, `.claude/rules/backend.md` | 보고할 내용을 한글 파일로 받고 싶다는 요청(차트 포함), 접속 로그를 로그인한 누구나 볼 수 있던 문제 |
 | 2026-12-15 | 프론트 서버 배포를 준비 폴더 빌드 → 성공 때만 바꿔 끼우기로 변경(`/gtp/frontend-stage`→`frontend-release`, 직전 판 `frontend-prev`, `.env.local`은 읽기 전용 덧씌우기), 세 배포의 서버 `git pull`을 `flock`으로 차례 지킴. 운영에서 접속 기록이 안 남던 문제 수정(`useAccessLog`가 상대 경로 `/api`→백엔드 주소). 대시보드 보고서 단추 삭제 | `.github/workflows/*`, `.claude/rules/deploy.md`, `frontend/src/hooks/useAccessLog.ts`, `app/_dashboard` | 서버 빌드 실패 때 로그인 화면이 깨지는 장애 3회(11-23·11-24·12-15), 운영 접속 기록 500 |
+| 2026-12-17 | 회사 홈페이지 sisnet.kr 새로 만들기 — `homepage/`(Vite+TS 정적 사이트, A안), `gtp-homepage` 컨테이너(49096, `deploy-homepage.yml`이 compose 없이 docker build/run), 전환은 gtp-nginx `proxy_pass` 8081→49096(사용자) | `homepage/`, `.github/workflows/deploy-homepage.yml`, `.claude/rules/deploy.md` | 옛 Tomcat 홈페이지를 새 디자인으로 바꾸고 반응을 보려 함 |

@@ -1,0 +1,55 @@
+name: Deploy Homepage
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'homepage/**'
+      - '.github/workflows/deploy-homepage.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: homepage
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: homepage/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Build check
+        run: npm run build
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy Homepage via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 19922
+          command_timeout: 30m
+          script: |
+            set -e
+            cd /gtp/GTProject
+            flock -w 600 /tmp/gtp-deploy-git.lock git pull origin master # 다른 배포와 동시에 pull하지 않게
+
+            # VWorld 키는 서버 /gtp/docker/.env 의 HOMEPAGE_VWORLD_API_KEY(없으면 OSM 바탕지도로 빌드된다)
+            KEY=$(grep -E '^HOMEPAGE_VWORLD_API_KEY=' /gtp/docker/.env 2>/dev/null | head -1 | cut -d= -f2- | tr -d '"\r' || true)
+
+            # 이미지 빌드가 실패하면 set -e로 여기서 멈추고, 돌고 있던 컨테이너는 그대로 남는다
+            docker build --build-arg VITE_VWORLD_API_KEY="$KEY" -t gtp-homepage:latest homepage
+            docker rm -f gtp-homepage 2>/dev/null || true
+            docker run -d --name gtp-homepage --restart always -p 49096:80 gtp-homepage:latest
+
+            for i in 1 2 3 4 5; do curl -fsS -o /dev/null http://127.0.0.1:49096/ && break; sleep 2; done
+            curl -fsS -o /dev/null http://127.0.0.1:49096/
+            echo "홈페이지 배포 완료 (127.0.0.1:49096)"

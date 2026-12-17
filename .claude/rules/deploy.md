@@ -4,6 +4,8 @@ paths:
   - "docker-compose.yml"
   - "**/Dockerfile"
   - "titiler-local.sh"
+  - "homepage/Dockerfile"
+  - "homepage/nginx.conf"
   - "frontend/next.config.ts"
 ---
 
@@ -26,7 +28,12 @@ Secrets: `SERVER_HOST`, `SERVER_USER`, `SSH_PRIVATE_KEY`.
   **되돌리기:** `docker stop gtp-frontend && docker rm gtp-frontend` →
   `docker run --rm -v /gtp:/gtp node:18 sh -c 'mv /gtp/frontend-release /gtp/frontend-bad && mv /gtp/frontend-prev /gtp/frontend-release'` →
   워크플로의 `docker run -d --name gtp-frontend …` 줄을 그대로 실행.
-- 세 워크플로 모두 서버의 `git pull`을 `flock /tmp/gtp-deploy-git.lock`으로 감싸 동시에 pull하지 않는다(프론트·백엔드가 같이 바뀐 커밋은 두 배포가 같은 저장소에서 동시에 돈다).
+- homepage(회사 홈페이지 sisnet.kr, 2026-12-17~): CI에서 `npm ci` → `npm run build` → 서버 `/gtp/GTProject`에서 `docker build -t gtp-homepage:latest homepage` → 성공하면 `gtp-homepage`를 지우고 `docker run -d --restart always -p 49096:80`으로 다시 띄운 뒤 `curl`로 200 확인. **compose를 쓰지 않는다**(서버 compose 파일을 손으로 고치지 않아도 되게).
+  `homepage/Dockerfile`이 `node:18`로 정적 파일을 빌드해 `nginx:alpine`에 담는다(컨테이너 `gtp-homepage`, 49096→80). 빌드가 실패하면 이미지가 안 바뀌어 돌고 있던 컨테이너가 그대로다.
+  VWorld 배경 지도 키는 서버 `/gtp/docker/.env`의 `HOMEPAGE_VWORLD_API_KEY`(워크플로가 읽어 빌드 인자 `VITE_VWORLD_API_KEY`로 넘김, 값은 JS에 박히는 브라우저용 키). 없으면 OSM으로 빌드된다. **VWorld 키 설정에 `sisnet.kr` 도메인을 등록해야 타일이 나온다.**
+  **전환(사용자가 서버에서):** 첫 배포로 `curl -sI http://127.0.0.1:49096/`가 200인지 확인 → `/gtp/nginx/conf.d/gtp.conf`의 `sisnet.kr` 블록 `proxy_pass http://localhost:8081;`을 `http://localhost:49096;`으로 → `docker exec gtp-nginx nginx -t && docker exec gtp-nginx nginx -s reload`.
+  되돌리기는 8081로 바꾸고 reload. 옛 Tomcat(`tomcat-jngis-main`)은 바로 지우지 말 것 — gtp-nginx가 `sisnet.kr` 인증서를 그 폴더(`/project/WAS/SISNET_HOMPAGE/conf/ssl`)에서 읽는다.
+- 네 워크플로 모두 서버의 `git pull`을 `flock /tmp/gtp-deploy-git.lock`으로 감싸 동시에 pull하지 않는다(여러 폴더가 같이 바뀐 커밋은 배포 여러 개가 같은 저장소에서 동시에 돈다).
   지도 패키지 `frontend/packages/gis-map/`은 frontend 안이라 같은 흐름으로 배포된다(앱이 소스를 직접 컴파일). `dist/`는 커밋하지 않는다.
   vite는 6.x(서버 Node 18 호환 — Vite 7은 Node 20.19+)로 둔다.
 - **`npm run build`는 `prebuild`(`npm run build:gis-demo -- --copy-to public/demo/umd`)를 먼저 실행한다**(공개 데모 `/demo/umd/` 정적 예제 사본, `public/demo/umd/`는 gitignore).
@@ -53,6 +60,7 @@ Secrets: `SERVER_HOST`, `SERVER_USER`, `SSH_PRIVATE_KEY`.
 | postgis 16-3.4 | `gtp-postgres` (`postgis/postgis:16-3.4`) | 49091→5432 | DB `gtpdb`, external volume. psql은 `docker exec -it gtp-postgres psql -U <계정> -d <DB>` |
 | geoserver 2.25.2 | `gtp-geoserver` (`kartoza/geoserver:2.25.2`) | 49094→8080 | geo.gitaey-dev.com |
 | titiler | `gtp-titiler` | 49095→8000 | `/gtp/geotiff` 마운트 |
+| homepage | `gtp-homepage` (`nginx:alpine`) | 49096→80 | sisnet.kr(회사 홈페이지, 전환 전까진 Tomcat 8081이 응답). compose 밖에서 워크플로가 `docker run`으로 띄움 |
 
 환경 변수는 서버 `/gtp/docker/.env`. 저장소 루트의 `docker-compose.yml`은 서버 구성을 옮겨 둔 사본이다.
 
