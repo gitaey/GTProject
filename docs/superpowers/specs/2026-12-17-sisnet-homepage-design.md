@@ -27,7 +27,7 @@ GTProject와 같은 docker compose로 운영한다. 첫 목표는 **초안을 �
 
 ## 정해진 것
 - 폴더 `homepage/`(frontend·backend·bot과 나란히), 빌드 결과는 정적 파일
-- 컨테이너 `gtp-homepage`(`nginx:alpine`), 호스트 포트 49096 → 80. gtp-nginx의 `sisnet.kr` `proxy_pass`를 8081 → 49096으로 바꾸면 전환(되돌리기는 다시 8081)
+- 컨테이너 `gtp-homepage`(`nginx:alpine`), 호스트 포트 49180 → 80. gtp-nginx의 `sisnet.kr` `proxy_pass`를 8081 → 49180으로 바꾸면 전환(되돌리기는 다시 8081)
 - 배경 지도: VWorld `midnight` 타일, 키는 빌드 때 환경 변수 `VITE_VWORLD_API_KEY`(없으면 OSM으로 대체). VWorld 키에 `sisnet.kr` 도메인 등록 필요(사용자)
 - 로고·회사소개서 PDF·사진은 지금 사이트에서 받아 와야 함(내려받기는 사용자 허락 뒤). 초안은 글자 로고
 

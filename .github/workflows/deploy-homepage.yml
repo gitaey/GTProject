@@ -47,9 +47,12 @@ jobs:
 
             # 이미지 빌드가 실패하면 set -e로 여기서 멈추고, 돌고 있던 컨테이너는 그대로 남는다
             docker build --build-arg VITE_VWORLD_API_KEY="$KEY" -t gtp-homepage:latest homepage
+            # 다른 컨테이너가 이 포트를 쓰면(2026-12-17 49096은 rims-oracle이 쓰고 있었다) 지금 홈페이지를 지우기 전에 멈춘다
+            OTHER=$(docker ps --format '{{.Names}} {{.Ports}}' | grep ':49180->' | grep -v '^gtp-homepage ' || true)
+            if [ -n "$OTHER" ]; then echo "49180 포트를 다른 컨테이너가 쓰고 있다: $OTHER"; exit 1; fi
             docker rm -f gtp-homepage 2>/dev/null || true
-            docker run -d --name gtp-homepage --restart always -p 49096:80 gtp-homepage:latest
+            docker run -d --name gtp-homepage --restart always -p 127.0.0.1:49180:80 gtp-homepage:latest
 
-            for i in 1 2 3 4 5; do curl -fsS -o /dev/null http://127.0.0.1:49096/ && break; sleep 2; done
-            curl -fsS -o /dev/null http://127.0.0.1:49096/
-            echo "홈페이지 배포 완료 (127.0.0.1:49096)"
+            for i in 1 2 3 4 5; do curl -fsS -o /dev/null http://127.0.0.1:49180/ && break; sleep 2; done
+            curl -fsS -o /dev/null http://127.0.0.1:49180/
+            echo "홈페이지 배포 완료 (127.0.0.1:49180)"

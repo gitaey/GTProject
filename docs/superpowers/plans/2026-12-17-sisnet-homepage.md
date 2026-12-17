@@ -14,7 +14,7 @@
 - 비밀값 금지: VWorld 키는 `VITE_VWORLD_API_KEY`(빌드 때)로만, 저장소·문서엔 이름만
 - 받지 못한 자료(실적·연혁 일부)는 `example: true`로 두고 화면에 "예시" 표시
 - 아이콘은 lucide(정적 사이트라 `lucide` 패키지 SVG), 이모지 금지
-- 호스트 포트 49096 → 컨테이너 80, 컨테이너 이름 `gtp-homepage`
+- 호스트 포트 49180 → 컨테이너 80, 컨테이너 이름 `gtp-homepage`
 - 커밋·푸시는 사용자가 요청할 때만
 
 ## Review Focus
@@ -67,7 +67,7 @@
 **Files:** Create `homepage/Dockerfile`, `homepage/nginx.conf`, `.github/workflows/deploy-homepage.yml`; Modify `docker-compose.yml`, `.claude/rules/deploy.md`, `CLAUDE.md`
 
 - [ ] Dockerfile: `node:18` 빌드 단계(`ARG VITE_VWORLD_API_KEY`) → `nginx:alpine`에 `dist/` 복사, gzip·캐시(해시 붙은 파일 1년, index.html no-cache)
-- [ ] compose `homepage` 서비스: `build.context: /gtp/GTProject/homepage`, `args: VITE_VWORLD_API_KEY: ${VWORLD_API_KEY}`, `ports: "49096:80"`, `restart: always`
+- [ ] compose `homepage` 서비스: `build.context: /gtp/GTProject/homepage`, `args: VITE_VWORLD_API_KEY: ${VWORLD_API_KEY}`, `ports: "49180:80"`, `restart: always`
 - [ ] 워크플로: `homepage/**` 바뀌면 CI `npm ci && npm run build` → 서버 `flock` git pull → `docker compose build homepage && up -d --no-deps homepage`
-- [ ] deploy.md에 전환 방법(gtp-nginx `sisnet.kr` proxy_pass 8081 → 49096, 되돌리기 8081)과 VWorld 키 도메인 등록 안내
+- [ ] deploy.md에 전환 방법(gtp-nginx `sisnet.kr` proxy_pass 8081 → 49180, 되돌리기 8081)과 VWorld 키 도메인 등록 안내
 - [ ] 확인: 워크플로 YAML 파싱·스크립트 `bash -n`, (docker가 있으면) 로컬 이미지 빌드
