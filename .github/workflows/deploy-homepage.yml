@@ -54,7 +54,7 @@ jobs:
             OTHER=$(docker ps --format '{{.Names}} {{.Ports}}' | grep ':49180->' | grep -v '^gtp-homepage ' || true)
             if [ -n "$OTHER" ]; then echo "49180 포트를 다른 컨테이너가 쓰고 있다: $OTHER"; exit 1; fi
             docker rm -f gtp-homepage 2>/dev/null || true
-            docker run -d --name gtp-homepage --restart always -p 127.0.0.1:49180:80 gtp-homepage:latest
+            docker run -d --name gtp-homepage --restart always -p 49180:80 gtp-homepage:latest
 
             for i in 1 2 3 4 5; do curl -fsS -o /dev/null http://127.0.0.1:49180/ && break; sleep 2; done
             curl -fsS -o /dev/null http://127.0.0.1:49180/
