@@ -29,7 +29,7 @@ Secrets: `SERVER_HOST`, `SERVER_USER`, `SSH_PRIVATE_KEY`.
   `docker run --rm -v /gtp:/gtp node:18 sh -c 'mv /gtp/frontend-release /gtp/frontend-bad && mv /gtp/frontend-prev /gtp/frontend-release'` →
   워크플로의 `docker run -d --name gtp-frontend …` 줄을 그대로 실행.
 - homepage(회사 홈페이지 sisnet.kr, 2026-12-17~): CI에서 `npm ci` → `npm run build` → 서버 `/gtp/GTProject`에서 `docker build -t gtp-homepage:latest homepage` → 성공하면 `gtp-homepage`를 지우고 `docker run -d --restart always -p 127.0.0.1:49180:80`으로 다시 띄운 뒤 `curl`로 200 확인. **compose를 쓰지 않는다**(서버 compose 파일을 손으로 고치지 않아도 되게). 서버 안에서만 열리게 127.0.0.1에 묶는다(gtp-nginx가 host network라 닿음). **49096은 다른 서비스의 `rims-oracle`(1521)이 쓰고 있어 못 쓴다(2026-12-17 첫 배포 실패).**
-  `homepage/Dockerfile`이 `node:18`로 정적 파일을 빌드해 `nginx:alpine`에 담는다(컨테이너 `gtp-homepage`, 127.0.0.1:49180→80). 빌드가 실패하면 이미지가 안 바뀌어 돌고 있던 컨테이너가 그대로다.
+  `homepage/Dockerfile`이 `node:18`로 정적 파일을 빌드해 `nginx:1.28-bookworm`에 담는다(alpine 최신판은 이 서버 커널 3.10에서 pid 파일 쓰기가 막혀 재시작만 반복했다)(컨테이너 `gtp-homepage`, 127.0.0.1:49180→80). 빌드가 실패하면 이미지가 안 바뀌어 돌고 있던 컨테이너가 그대로다.
   VWorld 배경 지도 키는 서버 `/gtp/docker/.env`의 `HOMEPAGE_VWORLD_API_KEY`(워크플로가 읽어 빌드 인자 `VITE_VWORLD_API_KEY`로 넘김, 값은 JS에 박히는 브라우저용 키). 없으면 OSM으로 빌드된다. **VWorld 키 설정에 `sisnet.kr` 도메인을 등록해야 타일이 나온다.**
   **전환(사용자가 서버에서):** 첫 배포로 `curl -sI http://127.0.0.1:49180/`가 200인지 확인 → `/gtp/nginx/conf.d/gtp.conf`의 `sisnet.kr` 블록 `proxy_pass http://localhost:8081;`을 `http://localhost:49180;`으로 → `docker exec gtp-nginx nginx -t && docker exec gtp-nginx nginx -s reload`.
   되돌리기는 8081로 바꾸고 reload. 옛 Tomcat(`tomcat-jngis-main`)은 바로 지우지 말 것 — gtp-nginx가 `sisnet.kr` 인증서를 그 폴더(`/project/WAS/SISNET_HOMPAGE/conf/ssl`)에서 읽는다.
@@ -60,7 +60,7 @@ Secrets: `SERVER_HOST`, `SERVER_USER`, `SSH_PRIVATE_KEY`.
 | postgis 16-3.4 | `gtp-postgres` (`postgis/postgis:16-3.4`) | 49091→5432 | DB `gtpdb`, external volume. psql은 `docker exec -it gtp-postgres psql -U <계정> -d <DB>` |
 | geoserver 2.25.2 | `gtp-geoserver` (`kartoza/geoserver:2.25.2`) | 49094→8080 | geo.gitaey-dev.com |
 | titiler | `gtp-titiler` | 49095→8000 | `/gtp/geotiff` 마운트 |
-| homepage | `gtp-homepage` (`nginx:alpine`) | 127.0.0.1:49180→80 | sisnet.kr(회사 홈페이지, 전환 전까진 Tomcat 8081이 응답). compose 밖에서 워크플로가 `docker run`으로 띄움 |
+| homepage | `gtp-homepage` (`nginx:1.28-bookworm`) | 127.0.0.1:49180→80 | sisnet.kr(회사 홈페이지, 전환 전까진 Tomcat 8081이 응답). compose 밖에서 워크플로가 `docker run`으로 띄움 |
 
 환경 변수는 서버 `/gtp/docker/.env`. 저장소 루트의 `docker-compose.yml`은 서버 구성을 옮겨 둔 사본이다.
 
