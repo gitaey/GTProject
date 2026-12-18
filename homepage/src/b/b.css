@@ -1,0 +1,166 @@
+/* B안 — 디지털 트윈: 짙은 우주 남색 + 로고 하늘색을 밝힌 신호색 */
+:root {
+    --void: #040b16;
+    --panel: #0a1a30;
+    --signal: #5ec4ff;
+    --brand: #1f5a8c;
+    --text: #e8f1fb;
+    --dim: #8aa0b8;
+    --hair: rgba(126, 180, 230, 0.16);
+    --wrap: 1200px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; background: var(--void); }
+body.b-body {
+    margin: 0;
+    font-family: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+    color: var(--text);
+    background: var(--void);
+    line-height: 1.65;
+    word-break: keep-all;
+    -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+h1, h2, h3 { margin: 0; letter-spacing: -0.02em; }
+.b-wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 32px; }
+svg.lucide { width: 18px; height: 18px; stroke-width: 1.8; flex: none; }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+
+/* 머리줄 — 첫 화면 위에 투명하게 떠 있다가, 내리면 유리판처럼 */
+.b-bar { position: fixed; inset: 0 0 auto; z-index: 20; border-bottom: 1px solid transparent; transition: background 0.25s, border-color 0.25s; }
+.b-bar.is-scrolled, .b-bar.is-open { background: rgba(4, 11, 22, 0.82); backdrop-filter: blur(12px); border-color: var(--hair); }
+.b-bar__in { display: flex; align-items: center; gap: 32px; height: 72px; }
+.b-logo { position: relative; display: flex; text-decoration: none; }
+/* 원래 로고는 밝은 바탕용(회색 글자) — 파란 S 무늬는 그대로, 글자 부분만 밝힌 두 번째 그림을 겹친다 */
+.b-logo img { display: block; width: 181px; height: auto; clip-path: inset(0 76.8% 0 0); }
+.b-logo img.b-logo__text { position: absolute; inset: 0; clip-path: inset(0 0 0 23.2%); filter: brightness(0) invert(0.92); }
+.b-nav { display: flex; gap: 32px; margin-left: auto; font-size: 15px; }
+.b-nav a { text-decoration: none; color: var(--dim); }
+.b-nav a:hover { color: var(--text); }
+.b-bar__tel { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 15px; text-decoration: none; color: var(--signal); }
+.b-bar__menu { display: none; margin-left: auto; background: none; border: 0; padding: 8px; color: var(--text); cursor: pointer; }
+
+/* 단추 */
+.b-btn { display: inline-flex; align-items: center; gap: 8px; height: 52px; padding: 0 24px; border-radius: 10px; border: 1px solid rgba(232, 241, 251, 0.35); font-weight: 600; font-size: 15px; text-decoration: none; color: var(--text); transition: border-color 0.2s, background 0.2s; }
+.b-btn:hover { border-color: var(--text); }
+.b-btn--signal { background: var(--signal); border-color: var(--signal); color: #04213a; }
+.b-btn--signal:hover { background: #a6e0ff; border-color: #a6e0ff; }
+
+/* ── 첫 화면: 3차원으로 눕힌 위성지도 판 ── */
+.b-hero { position: relative; min-height: max(720px, 100vh); display: flex; align-items: center; overflow: hidden; background: radial-gradient(120% 90% at 70% 40%, #0c2546 0%, var(--void) 62%); }
+.b-hero::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, var(--void) 0%, rgba(4, 11, 22, 0.72) 34%, transparent 62%), linear-gradient(0deg, var(--void) 0%, transparent 22%); }
+.b-stage { position: absolute; inset: 0; perspective: 1600px; perspective-origin: 62% 20%; pointer-events: none; }
+.b-plate {
+    position: absolute; left: 66%; top: 58%;
+    width: 1500px; height: 1500px; margin: -750px 0 0 -750px;
+    transform-style: preserve-3d;
+    transform: rotateX(0deg) rotateZ(0deg) scale(0.62);
+    transition: transform 2.4s cubic-bezier(0.2, 0.75, 0.15, 1);
+}
+.b-plate.is-up { transform: rotateX(calc(60deg + var(--my, 0deg))) rotateZ(calc(-34deg + var(--mx, 0deg))) scale(1); }
+.b-plate.is-live { transition-duration: 0.9s; transition-timing-function: ease-out; }
+/* 판의 그림 층들 — 가장자리는 어둠 속으로 사라지게 */
+.b-plate__map, .b-plate__tint, .b-plate__grid { position: absolute; inset: 0; -webkit-mask-image: radial-gradient(closest-side, #000 48%, transparent 100%); mask-image: radial-gradient(closest-side, #000 48%, transparent 100%); }
+.b-plate__map { filter: grayscale(1) brightness(0.62) contrast(1.35) sepia(1) hue-rotate(168deg) saturate(2.6); }
+.b-plate__map.is-broken .ol-layer { visibility: hidden; }
+.b-plate__tint { background: radial-gradient(closest-side, rgba(30, 110, 200, 0.18), rgba(4, 11, 22, 0.5)); }
+.b-plate__grid { background-image: linear-gradient(rgba(94, 196, 255, 0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(94, 196, 255, 0.22) 1px, transparent 1px); background-size: 75px 75px; }
+
+/* 빛 기둥 — 판에 수직으로 선다(면 두 장을 십자로 세움) */
+.b-col { position: absolute; width: 0; height: 0; transform-style: preserve-3d; }
+.b-col i { position: absolute; left: -4px; bottom: 0; width: 8px; height: var(--h); transform-origin: 50% 100%; transform: rotateX(-90deg); background: linear-gradient(to top, rgba(94, 196, 255, 0.95), rgba(94, 196, 255, 0)); animation: b-rise 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) calc(1.9s + var(--d)) both; }
+.b-col i + i { transform: rotateZ(90deg) rotateX(-90deg); }
+.b-col--main i { width: 14px; left: -7px; background: linear-gradient(to top, #e6f6ff, rgba(94, 196, 255, 0.9) 30%, rgba(94, 196, 255, 0)); }
+@keyframes b-rise { from { height: 0; } }
+/* 가운데 기둥 바닥의 맥박 고리 */
+.b-ring { position: absolute; width: 0; height: 0; }
+.b-ring::before, .b-ring::after { content: ''; position: absolute; left: -90px; top: -90px; width: 180px; height: 180px; border-radius: 50%; border: 2px solid rgba(94, 196, 255, 0.8); animation: b-pulse 3.2s ease-out 2.6s infinite both; }
+.b-ring::after { animation-delay: 4.2s; }
+@keyframes b-pulse { from { transform: scale(0.15); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+
+.b-hero__text { position: relative; z-index: 2; width: 100%; padding-top: 72px; }
+.b-slogan { font-size: clamp(48px, 7vw, 104px); line-height: 1.06; font-weight: 800; letter-spacing: -0.045em; text-shadow: 0 2px 30px rgba(4, 11, 22, 0.6); }
+.b-slogan span { color: var(--signal); margin: 0 0.04em; text-shadow: 0 0 28px rgba(94, 196, 255, 0.55); }
+.b-hero__lead { margin: 30px 0 44px; max-width: 34em; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.75; color: #b9cbe0; }
+.b-hero__cta { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* ── 아래 구역들: 조용하게 ── */
+.b-sec { padding-top: 128px; padding-bottom: 128px; }
+.b-sec--panel { background: var(--panel); border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+.b-sec h2 { font-size: clamp(32px, 3.4vw, 44px); font-weight: 800; letter-spacing: -0.035em; }
+.b-split { display: grid; grid-template-columns: 1fr 1.35fr; gap: 88px; align-items: start; }
+.b-split__head { position: sticky; top: 120px; }
+.b-split__head p { margin: 20px 0 0; color: var(--dim); font-size: 17px; max-width: 26em; }
+
+.b-rows { list-style: none; margin: 0; padding: 0; }
+.b-rows li { display: grid; grid-template-columns: 56px 1fr; gap: 20px; padding: 30px 0; border-top: 1px solid var(--hair); }
+.b-rows li:last-child { border-bottom: 1px solid var(--hair); }
+.b-rows__icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; border: 1px solid rgba(94, 196, 255, 0.35); color: var(--signal); background: rgba(94, 196, 255, 0.06); }
+.b-rows h3 { font-size: 19px; font-weight: 700; }
+.b-rows p { margin: 6px 0 0; color: var(--dim); }
+
+.b-record__head { display: flex; align-items: end; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
+.b-record__head p { margin: 0; color: var(--dim); max-width: 34em; }
+.b-years { display: flex; gap: 8px; flex-wrap: wrap; margin: 40px 0 36px; }
+.b-years button { height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--hair); background: transparent; color: var(--dim); font: inherit; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
+.b-years button:hover { color: var(--text); border-color: rgba(232, 241, 251, 0.4); }
+.b-years button[aria-selected='true'] { background: var(--signal); border-color: var(--signal); color: #04213a; }
+.b-projects { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 36px 48px; }
+.b-projects li { padding-left: 20px; border-left: 2px solid var(--signal); }
+.b-projects h3 { font-size: 17px; font-weight: 700; line-height: 1.5; }
+.b-projects p { margin: 8px 0 0; font-size: 14px; color: var(--dim); }
+
+/* 연혁 — 실제로 순서가 있는 내용이라 세로 연표 */
+.b-time { list-style: none; margin: 0; padding: 0 0 0 28px; border-left: 1px solid var(--hair); }
+.b-time li { position: relative; padding: 0 0 30px; color: #c9d7e6; }
+.b-time li::before { content: ''; position: absolute; left: -33px; top: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 12px rgba(94, 196, 255, 0.7); }
+.b-time span { display: block; font-weight: 700; color: var(--signal); font-variant-numeric: tabular-nums; }
+
+.b-visit { display: grid; grid-template-columns: 1.3fr 1fr; gap: 56px; align-items: center; }
+.b-visit__map { height: 440px; border-radius: 16px; overflow: hidden; border: 1px solid var(--hair); background: #0b1626; }
+.b-visit__map.is-broken .ol-layer { visibility: hidden; }
+/* 일반 바탕지도를 뒤집어 밤 지도로(VWorld 밤 지도는 이 확대에서 거의 비어 보인다) — 표식 층은 그대로 */
+.b-visit__map .ol-layer:not(.loc-pin) canvas { filter: invert(1) hue-rotate(185deg) brightness(0.85) contrast(0.95) saturate(0.6); }
+.b-visit .loc-tag { background: var(--signal); color: #04213a; font-size: 13px; font-weight: 700; padding: 6px 11px; border-radius: 8px; white-space: nowrap; box-shadow: 0 0 18px rgba(94, 196, 255, 0.5); }
+.b-visit dl { margin: 28px 0; display: grid; gap: 16px; }
+.b-visit dl > div { display: grid; grid-template-columns: 96px 1fr; gap: 12px; }
+.b-visit dt { display: flex; align-items: center; gap: 6px; color: var(--dim); font-size: 14px; }
+.b-visit dt svg.lucide { width: 15px; height: 15px; }
+.b-visit dd { margin: 0; font-weight: 500; }
+.b-visit dd a { text-decoration: none; }
+.b-visit .ol-zoom button { background: rgba(10, 26, 48, 0.9); color: var(--text); }
+.b-visit .ol-attribution { background: rgba(10, 26, 48, 0.75); }
+.b-visit .ol-attribution li { color: var(--dim); }
+
+.b-foot { padding: 40px 0 56px; color: var(--dim); font-size: 13px; }
+
+@media (max-width: 960px) {
+    .b-split, .b-visit { grid-template-columns: 1fr; gap: 40px; }
+    .b-split__head { position: static; }
+    .b-plate { left: 56%; top: 66%; }
+    .b-plate.is-up { transform: rotateX(calc(60deg + var(--my, 0deg))) rotateZ(calc(-34deg + var(--mx, 0deg))) scale(0.78); }
+}
+@media (max-width: 720px) {
+    .b-wrap { padding: 0 20px; }
+    .b-bar__tel { display: none; }
+    .b-logo img, .b-logo img.b-logo__text { width: 150px; }
+    .b-bar__menu { display: block; }
+    .b-nav { display: none; position: absolute; top: 72px; left: 0; right: 0; flex-direction: column; gap: 0; background: rgba(4, 11, 22, 0.96); border-bottom: 1px solid var(--hair); padding: 8px 20px 16px; }
+    .b-bar.is-open .b-nav { display: flex; }
+    .b-nav a { padding: 12px 0; color: var(--text); }
+    .b-hero { align-items: flex-start; }
+    .b-hero__text { padding-top: 128px; }
+    .b-hero::after { background: linear-gradient(180deg, var(--void) 0%, rgba(4, 11, 22, 0.6) 46%, transparent 70%), linear-gradient(0deg, var(--void) 0%, transparent 18%); }
+    .b-hero__lead br { display: none; }
+    .b-plate { left: 50%; top: 80%; }
+    .b-plate.is-up { transform: rotateX(60deg) rotateZ(-34deg) scale(0.62); }
+    .b-sec { padding-top: 80px; padding-bottom: 80px; }
+    .b-projects { grid-template-columns: 1fr; }
+    .b-visit__map { height: 300px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .b-plate { transition: none; }
+    .b-col i, .b-ring::before, .b-ring::after { animation: none; }
+    .b-ring::before { transform: scale(0.8); opacity: 0.6; }
+}
