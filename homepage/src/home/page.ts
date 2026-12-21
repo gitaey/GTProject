@@ -1,7 +1,8 @@
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css'
 import './home.css'
 import { ArrowRight, Boxes, Code, createIcons, Database, Layers, Mail, MapPin, Menu, Navigation, Phone, Workflow } from 'lucide'
-import { CLIENTS, esc, HISTORY, KAKAO_MAP_URL, MILESTONES, SERVICES, SITE, TEAMS, type ServiceIcon } from '../content'
+import { companySection } from './company'
+import { CLIENTS, esc, HISTORY, KAKAO_MAP_URL, SERVICES, SITE, type ServiceIcon } from '../content'
 import { mountLocationMap } from '../locationMap'
 import { mountTwin, twinMarkup } from './twin'
 
@@ -75,15 +76,7 @@ export function mount(root: HTMLElement, key: string | undefined): void {
     </div>
   </section>
 
-  <section id="company" class="b-sec b-wrap">
-    <div class="b-head">
-      <h2>회사소개</h2>
-      <p>${esc(SITE.name)}는 광주 본사와 세종 연구소를 거점으로 GIS 시스템 개발, 공간 DB 구축, 데이터 분석 서비스를 제공하는 공간정보 전문기업입니다. ${TEAMS.map(esc).join(', ')}이 고객의 공간정보 업무를 함께합니다.</p>
-    </div>
-    <ol class="b-time">
-      ${MILESTONES.map((m) => `<li><span>${m.year}</span>${esc(m.title)}</li>`).join('')}
-    </ol>
-  </section>
+  ${companySection()}
 
   <section id="visit" class="b-sec b-sec--panel">
     <div class="b-wrap b-visit">

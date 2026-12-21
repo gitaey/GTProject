@@ -114,14 +114,6 @@ svg.lucide { width: 18px; height: 18px; stroke-width: 1.8; flex: none; }
 .b-projects h3 { font-size: 17px; font-weight: 700; line-height: 1.5; }
 .b-projects p { margin: 8px 0 0; font-size: 14px; color: var(--dim); }
 
-/* 연혁 — 실제로 순서가 있는 내용이라 가로 연표(왼쪽이 처음) */
-.b-time { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 24px; }
-.b-time li { position: relative; padding-top: 34px; color: #c9d7e6; font-size: 15px; }
-.b-time li::before { content: ''; position: absolute; left: 0; top: 4px; width: 11px; height: 11px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 14px rgba(94, 196, 255, 0.75); }
-.b-time li::after { content: ''; position: absolute; left: 20px; right: -16px; top: 9px; height: 1px; background: linear-gradient(90deg, rgba(94, 196, 255, 0.5), var(--hair)); }
-.b-time li:last-child::after { display: none; }
-.b-time span { display: block; margin-bottom: 6px; font-size: 22px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
-
 .b-visit { display: grid; grid-template-columns: 1.3fr 1fr; gap: 56px; align-items: center; }
 .b-visit__map { height: 440px; border-radius: 16px; overflow: hidden; border: 1px solid var(--hair); background: #0b1626; }
 .b-visit__map.is-broken .ol-layer { visibility: hidden; }
@@ -140,6 +132,14 @@ svg.lucide { width: 18px; height: 18px; stroke-width: 1.8; flex: none; }
 
 .b-foot { padding: 40px 0 56px; color: var(--dim); font-size: 13px; }
 
+/* 회사소개 — 인증 목록: 상자·아이콘 없이 가는 선 위에 연도·이름·설명 */
+.b-head--plain { border-bottom: 0; padding-bottom: 0; margin-bottom: 56px; }
+.c-certs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; }
+.c-certs li { padding-top: 22px; border-top: 1px solid rgba(232, 241, 251, 0.22); }
+.c-certs span { display: block; margin-bottom: 14px; font-size: 14px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.c-certs h3 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+.c-certs p { margin: 6px 0 0; font-size: 15px; color: var(--dim); }
+
 @media (max-width: 960px) {
     .b-visit { grid-template-columns: 1fr; gap: 40px; }
     .b-head { grid-template-columns: 1fr; gap: 16px; }
@@ -152,11 +152,7 @@ svg.lucide { width: 18px; height: 18px; stroke-width: 1.8; flex: none; }
     .b-record__side { position: static; }
     .b-record__year { font-size: 80px; margin: 0 0 16px; }
     .b-years { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
-    .b-time { grid-auto-flow: row; grid-auto-columns: auto; gap: 0; padding-left: 28px; border-left: 1px solid var(--hair); }
-    .b-time li { padding: 0 0 26px; }
-    .b-time li::before { left: -34px; top: 7px; }
-    .b-time li::after { display: none; }
-    .b-time span { font-size: 17px; margin-bottom: 2px; }
+    .c-certs { grid-template-columns: repeat(2, 1fr); gap: 32px; }
     .b-plate { left: 56%; top: 66%; }
     .b-plate.is-up { transform: rotateX(calc(60deg + var(--my, 0deg))) rotateZ(calc(-34deg + var(--mx, 0deg))) scale(0.78); }
 }
