@@ -27,7 +27,7 @@ export function twinMarkup(): string {
     <div class="b-plate__grid"></div>
     ${COLUMNS.map(
         ([x, y, h], i) =>
-            `<span class="b-col${i === 0 ? ' b-col--main' : ''}" style="left:${x}%;top:${y}%;--h:${h}px;--d:${(i * 0.35).toFixed(2)}s"><i></i><i></i></span>`,
+            `<span class="b-col${i === 0 ? ' b-col--main' : ''}" style="left:${x}%;top:${y}%;--h:${h}px;--d:${(i * 0.25).toFixed(2)}s"><i></i><i></i></span>`,
     ).join('')}
     <span class="b-ring" style="left:50%;top:50%"></span>
   </div>
@@ -43,7 +43,7 @@ export function mountTwin(root: HTMLElement, key: string | undefined): void {
     const plate = root.querySelector<HTMLElement>('[data-plate]')
     if (!mapEl || !plate) return
 
-    new Map({
+    const map = new Map({
         target: mapEl,
         layers: [createBaseLayer('Satellite', key, (broken) => mapEl.classList.toggle('is-broken', broken))],
         view: new View({ center: fromLonLat(CITY), zoom: 14.2 }),
@@ -51,19 +51,29 @@ export function mountTwin(root: HTMLElement, key: string | undefined): void {
         interactions: [],
     })
 
+    // 타일이 다 온 뒤에 판을 보여 주고 일어서게 한다 — 빈 격자만 보이는 몇 초를 없앤다(느리면 3.5초에 그냥 시작)
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (still) {
-        plate.classList.add('is-up')
-        return
-    }
-    requestAnimationFrame(() => requestAnimationFrame(() => plate.classList.add('is-up')))
-
-    // 마우스를 따라 살짝 기울기 — 일어서는 장면이 끝난 뒤부터
     let ready = false
-    window.setTimeout(() => {
-        ready = true
-        plate.classList.add('is-live')
-    }, 2400)
+    let shown = false
+    const show = (): void => {
+        if (shown) return
+        shown = true
+        plate.classList.add('is-ready')
+        if (still) {
+            plate.classList.add('is-up')
+            return
+        }
+        requestAnimationFrame(() => requestAnimationFrame(() => plate.classList.add('is-up')))
+        // 마우스를 따라 살짝 기울기 — 일어서는 장면이 끝난 뒤부터
+        window.setTimeout(() => {
+            ready = true
+            plate.classList.add('is-live')
+        }, 2400)
+    }
+    map.once('rendercomplete', show)
+    window.setTimeout(show, 3500)
+    if (still) return
+
     let raf = 0
     root.addEventListener('pointermove', (e) => {
         if (!ready || e.pointerType !== 'mouse') return
