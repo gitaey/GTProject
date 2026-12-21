@@ -1,5 +1,5 @@
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css'
-import './b.css'
+import './home.css'
 import { ArrowRight, Boxes, Code, createIcons, Database, Layers, Mail, MapPin, Menu, Navigation, Phone, Workflow } from 'lucide'
 import { CLIENTS, esc, HISTORY, KAKAO_MAP_URL, MILESTONES, SERVICES, SITE, TEAMS, type ServiceIcon } from '../content'
 import { mountLocationMap } from '../locationMap'
@@ -44,34 +44,39 @@ export function mount(root: HTMLElement, key: string | undefined): void {
     </div>
   </section>
 
-  <section id="business" class="b-sec b-wrap b-split">
-    <div class="b-split__head">
+  <section id="business" class="b-sec b-wrap">
+    <div class="b-head">
       <h2>사업분야</h2>
       <p>공간정보 전 분야에 걸친 기술력으로 시스템 구축부터 데이터 구축, 운영까지 책임집니다.</p>
     </div>
-    <ul class="b-rows">
+    <ul class="b-fields">
       ${SERVICES.map(
           (s) =>
-              `<li><span class="b-rows__icon"><i data-lucide="${ICON[s.icon]}"></i></span><div><h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div></li>`,
+              `<li><span class="b-fields__icon"><i data-lucide="${ICON[s.icon]}"></i></span><h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></li>`,
       ).join('')}
     </ul>
   </section>
 
   <section id="record" class="b-sec b-sec--panel">
     <div class="b-wrap">
-      <div class="b-record__head">
+      <div class="b-head">
         <h2>사업실적</h2>
         <p>${CLIENTS.map(esc).join(', ')} 등 주요 공공기관과 함께 공간정보 사업을 수행하고 있습니다.</p>
       </div>
-      <div class="b-years" role="tablist" aria-label="연도 고르기">
-        ${YEARS.map((y, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-year="${y.year}">${y.year}</button>`).join('')}
+      <div class="b-record">
+        <div class="b-record__side">
+          <p class="b-record__year" aria-hidden="true" data-year-big>${YEARS[0].year}</p>
+          <div class="b-years" role="tablist" aria-label="연도 고르기">
+            ${YEARS.map((y, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-year="${y.year}">${y.year}</button>`).join('')}
+          </div>
+        </div>
+        <ul class="b-projects" role="tabpanel" data-year-list>${yearItems(YEARS[0].year)}</ul>
       </div>
-      <ul class="b-projects" role="tabpanel" data-year-list>${yearItems(YEARS[0].year)}</ul>
     </div>
   </section>
 
-  <section id="company" class="b-sec b-wrap b-split">
-    <div class="b-split__head">
+  <section id="company" class="b-sec b-wrap">
+    <div class="b-head">
       <h2>회사소개</h2>
       <p>${esc(SITE.name)}는 광주 본사와 세종 연구소를 거점으로 GIS 시스템 개발, 공간 DB 구축, 데이터 분석 서비스를 제공하는 공간정보 전문기업입니다. ${TEAMS.map(esc).join(', ')}이 고객의 공간정보 업무를 함께합니다.</p>
     </div>
@@ -122,9 +127,11 @@ export function mount(root: HTMLElement, key: string | undefined): void {
 
     // 연도 고르기
     const list = document.querySelector<HTMLElement>('[data-year-list]')
+    const big = document.querySelector<HTMLElement>('[data-year-big]')
     document.querySelectorAll<HTMLButtonElement>('[data-year]').forEach((b) =>
         b.addEventListener('click', () => {
             if (list) list.innerHTML = yearItems(Number(b.dataset.year))
+            if (big) big.textContent = b.dataset.year ?? ''
             document.querySelectorAll('[data-year]').forEach((x) => x.setAttribute('aria-selected', String(x === b)))
         }),
     )
