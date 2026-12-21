@@ -180,3 +180,43 @@ svg.lucide { width: 18px; height: 18px; stroke-width: 1.8; flex: none; }
     .b-col i, .b-ring::before, .b-ring::after { animation: none; }
     .b-ring::before { transform: scale(0.8); opacity: 0.6; }
 }
+
+/* ── 밝은 테마 시안(임시) — html.t-mixed: 첫 화면만 어둡게 / html.t-light: 전부 밝게 ── */
+html.t-mixed, html.t-mixed body.b-body { background: #fff; }
+.t-light, .t-mixed .b-sec, .t-mixed .b-foot, .t-mixed .b-bar.is-scrolled, .t-mixed .b-bar.is-open {
+    --void: #fff; --panel: #f2f6fa; --signal: #1668b8; --text: #10243d; --dim: #5b6d82; --hair: rgba(16, 36, 61, 0.1); --line: rgba(16, 36, 61, 0.2);
+}
+.t-mixed .b-sec, .t-mixed .b-foot, .t-mixed .b-bar.is-scrolled, .t-mixed .b-bar.is-open { color: var(--text); }
+/* 머리줄 */
+:is(.t-light .b-bar, .t-mixed .b-bar.is-scrolled, .t-mixed .b-bar.is-open) .b-logo img.b-logo__text { filter: none; }
+.t-light .b-bar:is(.is-scrolled, .is-open), .t-mixed .b-bar:is(.is-scrolled, .is-open) { background: rgba(255, 255, 255, 0.9); }
+:is(.t-light, .t-mixed) .b-bar.is-open .b-nav { background: rgba(255, 255, 255, 0.97); }
+/* 단추·사업분야·실적·인증 */
+:is(.t-light, .t-mixed .b-sec) .b-btn { border-color: var(--line); }
+:is(.t-light, .t-mixed .b-sec) .b-btn:hover { border-color: var(--text); }
+:is(.t-light, .t-mixed .b-sec) .b-btn--signal { background: var(--signal); border-color: var(--signal); color: #fff; }
+:is(.t-light, .t-mixed .b-sec) .b-btn--signal:hover { background: #0f5597; border-color: #0f5597; }
+:is(.t-light, .t-mixed) .b-fields__icon { border-color: rgba(22, 104, 184, 0.22); background: rgba(22, 104, 184, 0.06); box-shadow: none; }
+:is(.t-light, .t-mixed) .b-years button:hover { border-color: var(--line); }
+:is(.t-light, .t-mixed) .b-years button[aria-selected='true'] { color: #fff; }
+:is(.t-light, .t-mixed) .c-certs li { border-top-color: var(--line); }
+/* 오시는 길 — 뒤집은 밤 지도 대신 원래 밝은 지도 */
+:is(.t-light, .t-mixed) .b-visit__map { background: #eef2f6; }
+:is(.t-light, .t-mixed) .b-visit__map .ol-layer:not(.loc-pin) canvas { filter: none; }
+:is(.t-light, .t-mixed) .b-visit .loc-tag { color: #fff; box-shadow: 0 4px 14px rgba(16, 36, 61, 0.22); }
+:is(.t-light, .t-mixed) .b-visit .ol-zoom button { background: rgba(255, 255, 255, 0.92); color: var(--text); }
+:is(.t-light, .t-mixed) .b-visit .ol-attribution { background: rgba(255, 255, 255, 0.8); }
+/* 전부 밝게 — 첫 화면: 옅은 하늘빛 바탕에 원래 색 위성지도, 기둥은 로고 파랑 */
+.t-light .b-hero { --void: #f4f8fc; background: radial-gradient(120% 90% at 70% 40%, #d9e8f7 0%, var(--void) 62%); }
+.t-light .b-hero::after { background: linear-gradient(90deg, var(--void) 0%, rgba(244, 248, 252, 0.8) 34%, transparent 62%), linear-gradient(0deg, var(--void) 0%, transparent 22%); }
+.t-light .b-plate__map { filter: saturate(0.85) contrast(1.05) brightness(1.06); }
+.t-light .b-plate__tint { background: radial-gradient(closest-side, rgba(255, 255, 255, 0), rgba(244, 248, 252, 0.5)); }
+.t-light .b-plate__grid { background-image: linear-gradient(rgba(22, 104, 184, 0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(22, 104, 184, 0.2) 1px, transparent 1px); }
+.t-light .b-col i { background: linear-gradient(to top, rgba(22, 104, 184, 0.85), rgba(22, 104, 184, 0)); }
+.t-light .b-col--main i { background: linear-gradient(to top, #0b3f75, rgba(22, 104, 184, 0.9) 30%, rgba(22, 104, 184, 0)); }
+.t-light .b-ring::before, .t-light .b-ring::after { border-color: rgba(22, 104, 184, 0.8); }
+.t-light .b-slogan, .t-light .b-slogan span { text-shadow: none; }
+.t-light .b-hero__lead { color: #3d5068; }
+@media (max-width: 720px) {
+    .t-light .b-hero::after { background: linear-gradient(180deg, var(--void) 0%, rgba(244, 248, 252, 0.7) 46%, transparent 70%), linear-gradient(0deg, var(--void) 0%, transparent 18%); }
+}

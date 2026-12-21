@@ -7,6 +7,8 @@ import { mountLocationMap } from '../locationMap'
 import { mountTwin, twinMarkup } from './twin'
 
 const SIGNAL = '#5EC4FF' // 로고 하늘색을 밝힌 신호색
+/** 밝은 테마 시안(임시) — ?theme=1 첫 화면만 어둡게 / ?theme=2 전부 밝게 */
+const THEME = ({ '1': 't-mixed', '2': 't-light' } as Record<string, string>)[new URLSearchParams(window.location.search).get('theme') ?? '']
 const YEARS = HISTORY.map((y) => ({ year: y.year, count: y.items.filter((i) => !i.milestone).length })).filter((y) => y.count > 0)
 const ICON: Record<ServiceIcon, string> = { engine: 'layers', open: 'code', db: 'database', auto: 'workflow', data: 'boxes' }
 
@@ -20,6 +22,7 @@ function yearItems(year: number): string {
 /** B안 — 어두운 바탕, 첫 화면에 3차원으로 눕힌 위성지도 판(디지털 트윈) */
 export function mount(root: HTMLElement, key: string | undefined): void {
     document.body.classList.add('b-body')
+    if (THEME) document.documentElement.classList.add(THEME)
     root.innerHTML = `
 <header class="b-bar" data-bar>
   <div class="b-wrap b-bar__in">
@@ -104,7 +107,7 @@ export function mount(root: HTMLElement, key: string | undefined): void {
     const hero = root.querySelector<HTMLElement>('[data-hero]')
     if (hero) mountTwin(hero, key)
     const loc = document.getElementById('b-loc')
-    if (loc) mountLocationMap(loc, key, SITE.office, SIGNAL, '시스넷 · 광주CGI센터 405호')
+    if (loc) mountLocationMap(loc, key, SITE.office, THEME ? '#1668B8' : SIGNAL, '시스넷 · 광주CGI센터 405호')
 
     // 휴대폰 메뉴
     const bar = document.querySelector<HTMLElement>('[data-bar]')
