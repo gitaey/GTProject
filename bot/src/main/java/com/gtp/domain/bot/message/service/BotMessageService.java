@@ -45,7 +45,7 @@ public class BotMessageService {
     private static final Set<String> ACC_TYPES = Set.of("목걸이","귀걸이","반지");
     private static final Set<String> NON_EQUIP_TYPES = Set.of("목걸이","귀걸이","반지","팔찌","어빌리티 스톤");
 
-    // ── 진입점 ─────────────────────────────────────────────────────
+    // ── 진입점 ──────────────────────────────────────
 
     public BotMessageResult handle(BotMessageRequest req) {
         String room   = req.getRoom()   != null ? req.getRoom()   : "";
@@ -76,7 +76,7 @@ public class BotMessageService {
                 .orElse(false);
     }
 
-    // ── 명령어 라우팅 ───────────────────────────────────────────────
+    // ── 명령어 라우팅 ────────────────────────────────
 
     private BotMessageResult route(String room, String text, String sender) {
         if (text.startsWith("/정보 "))        return cmdResult(room, sender, "/정보",       text.substring(4).trim(),  () -> handleInfoResult(text.substring(4).trim(), room));
@@ -151,7 +151,7 @@ public class BotMessageService {
         }
     }
 
-    // ── 명령어 핸들러 ───────────────────────────────────────────────
+    // ── 명령어 핸들러 ────────────────────────────────
 
     private BotMessageResult handleInfoResult(String name, String room) throws Exception {
         CharacterInfoResponse info = lostarkService.getCharacterInfo(name);
@@ -242,7 +242,7 @@ public class BotMessageService {
             if (armorRefine != null) sb.append("완갑").append(armorRefine);
             sb.append("\n");
         }
-        sb.append("───────────────\n");
+        sb.append("──────────\n");
         sb.append("◆ 레벨  템").append(d.getItemAvgLevel()).append("/원").append(d.getExpeditionLevel()).append("\n");
         sb.append("◆ 투력  ").append(d.getCombatPower()).append("\n");
         if (lopecScore != null) sb.append("◆ 로펙  ").append(lopecScore).append("\n");
@@ -267,7 +267,7 @@ public class BotMessageService {
 
         // 연마 합산
         if (!refineSum.isEmpty()) {
-            sb.append("───────────────\n【 연마 】\n");
+            sb.append("──────────\n【 연마 】\n");
             for (var entry : refineSum.entrySet()) {
                 String key = entry.getKey();
                 double val = entry.getValue()[0];
@@ -279,7 +279,7 @@ public class BotMessageService {
         }
         // 마력주입 합산
         if (!manaSum.isEmpty()) {
-            sb.append("───────────────\n【 마력주입 】\n");
+            sb.append("──────────\n【 마력주입 】\n");
             for (var entry : manaSum.entrySet()) {
                 String key = entry.getKey();
                 double val = entry.getValue()[0];
@@ -299,7 +299,7 @@ public class BotMessageService {
                     .filter(ge -> arkGridFilter.contains(ge.getName()))
                     .toList();
             if (!filtered.isEmpty()) {
-                sb.append("───────────────\n【 아크그리드 】\n");
+                sb.append("──────────\n【 아크그리드 】\n");
                 for (ArkGridEffect ge : filtered)
                     sb.append("◆ ").append(ge.getName()).append("  Lv.").append(ge.getLevel()).append("\n");
             }
@@ -314,7 +314,7 @@ public class BotMessageService {
                 aptLine.append(n.charAt(0)).append("(").append(st.getPoint()).append(")");
             }
             if (aptLine.length() > 0)
-                sb.append("───────────────\n【 아크패시브 】\n◆ ").append(aptLine).append("\n");
+                sb.append("──────────\n【 아크패시브 】\n◆ ").append(aptLine).append("\n");
         }
 
         return sb.toString().trim();
@@ -325,7 +325,7 @@ public class BotMessageService {
         List<EngravingEffect> effects = (en != null && en.getEffects() != null) ? en.getEffects() : List.of();
         if (effects.isEmpty()) return name + "의 각인 정보가 없습니다.";
 
-        StringBuilder sb = new StringBuilder("【 ").append(name).append(" 각인 】\n───────────────\n");
+        StringBuilder sb = new StringBuilder("【 ").append(name).append(" 각인 】\n──────────\n");
         for (EngravingEffect ee : effects) {
             sb.append("◆ ").append(ee.getName()).append(" Lv.").append(ee.getLevel());
             if (ee.getEnhanceLevel() > 0) sb.append(" (강화+").append(ee.getEnhanceLevel()).append(")");
@@ -340,7 +340,7 @@ public class BotMessageService {
 
         StringBuilder sb = new StringBuilder("【 ").append(name).append(" 아크패시브 】\n");
         sb.append("  ").append(d.getTitle()).append("\n");
-        sb.append("───────────────\n");
+        sb.append("──────────\n");
 
         // 전투 특성 포인트
         if (d.getStats() != null && !d.getStats().isEmpty()) {
@@ -351,7 +351,7 @@ public class BotMessageService {
             }
             if (!pts.isEmpty()) {
                 sb.append("✦ ").append(String.join("  ", pts)).append("\n");
-                sb.append("───────────────\n");
+                sb.append("──────────\n");
             }
         }
 
@@ -373,12 +373,12 @@ public class BotMessageService {
         List<ArkGridEffect> effs = d.getEffects() != null ? d.getEffects() : List.of();
         if (slots.isEmpty() && effs.isEmpty()) return name + "의 아크그리드 정보가 없습니다.";
 
-        StringBuilder sb = new StringBuilder("【 ").append(name).append(" 아크그리드 】\n───────────────\n");
+        StringBuilder sb = new StringBuilder("【 ").append(name).append(" 아크그리드 】\n──────────\n");
         if (!slots.isEmpty()) {
             sb.append("【 장착 슬롯 】\n");
             for (ArkGridSlot s : slots)
                 sb.append("◆ ").append(s.getName()).append("  ").append(s.getPoint()).append("pt  [").append(s.getGrade()).append("]\n");
-            sb.append("───────────────\n");
+            sb.append("──────────\n");
         }
         if (!effs.isEmpty()) {
             sb.append("【 발동 효과 】\n");
@@ -410,7 +410,7 @@ public class BotMessageService {
 
     private void appendGemGroup(StringBuilder sb, String label, List<String> items) {
         if (!items.isEmpty()) {
-            sb.append("\n───────────────\n[ ").append(label).append(" ]\n");
+            sb.append("\n──────────\n[ ").append(label).append(" ]\n");
             items.forEach(i -> sb.append(i).append("\n"));
         }
     }
@@ -420,7 +420,7 @@ public class BotMessageService {
         List<SkillItem> active = skills.stream().filter(s -> s.getLevel() >= 4).toList();
         if (active.isEmpty()) return name + "의 스킬 정보가 없습니다.";
 
-        StringBuilder sb = new StringBuilder("【 ").append(name).append(" 스킬 】\n───────────────\n");
+        StringBuilder sb = new StringBuilder("【 ").append(name).append(" 스킬 】\n──────────\n");
         for (SkillItem s : active) {
             StringBuilder extras = new StringBuilder();
             if (s.getDamageGem() != null && s.getDamageGem().getLevel() != null)
@@ -443,7 +443,7 @@ public class BotMessageService {
 
         String skillCode = lostarkService.getSkillCode(name);
         if (skillCode != null && !skillCode.isBlank()) {
-            sb.append("───────────────\n스킬코드: ").append(skillCode);
+            sb.append("──────────\n스킬코드: ").append(skillCode);
         }
         return sb.toString().trim();
     }
@@ -455,7 +455,7 @@ public class BotMessageService {
                 .toList();
         if (acc.isEmpty()) return name + "의 악세 정보가 없습니다.";
 
-        StringBuilder sb = new StringBuilder("【 ").append(name).append(" 악세 】\n───────────────\n");
+        StringBuilder sb = new StringBuilder("【 ").append(name).append(" 악세 】\n──────────\n");
         for (EquipmentItem item : acc) {
             sb.append("◆ [").append(item.getType()).append("] ").append(item.getName()).append("\n");
             if (item.getTooltip() != null) {
@@ -472,7 +472,7 @@ public class BotMessageService {
                 .findFirst().orElse(null);
         if (bracelet == null) return name + "의 팔찌 정보가 없습니다.";
 
-        StringBuilder sb = new StringBuilder("【 ").append(name).append(" 팔찌 】\n───────────────\n");
+        StringBuilder sb = new StringBuilder("【 ").append(name).append(" 팔찌 】\n──────────\n");
         sb.append("◆ ").append(bracelet.getName()).append("\n");
         if (bracelet.getTooltip() != null) {
             try { sb.append(parseBraceletEffect(bracelet.getTooltip())); } catch (Exception ignored) {}
@@ -487,7 +487,7 @@ public class BotMessageService {
                 .toList();
         if (equip.isEmpty()) return name + "의 장비 정보가 없습니다.";
 
-        StringBuilder sb = new StringBuilder("【 ").append(name).append(" 장비 】\n───────────────\n");
+        StringBuilder sb = new StringBuilder("【 ").append(name).append(" 장비 】\n──────────\n");
         for (EquipmentItem item : equip)
             sb.append("◆ [").append(item.getType()).append("] ").append(item.getName())
               .append("  [").append(item.getGrade()).append("]\n");
@@ -499,7 +499,7 @@ public class BotMessageService {
         if (items.isEmpty()) return name + "의 내실 정보가 없습니다.";
 
         int totalPoint = 0, totalMax = 0;
-        StringBuilder sb = new StringBuilder("【 ").append(name).append(" 내실 】\n───────────────\n");
+        StringBuilder sb = new StringBuilder("【 ").append(name).append(" 내실 】\n──────────\n");
         for (CollectibleItem c : items) {
             int pct = (int) ((double) c.getPoint() / c.getMaxPoint() * 100);
             sb.append("[").append(pct).append("%] ").append(c.getType())
@@ -508,14 +508,14 @@ public class BotMessageService {
             totalMax   += c.getMaxPoint();
         }
         int totalPct = totalMax > 0 ? (int) ((double) totalPoint / totalMax * 100) : 0;
-        sb.append("───────────────\n전체  ").append(totalPct).append("%  (").append(totalPoint).append("/").append(totalMax).append(")");
+        sb.append("──────────\n전체  ").append(totalPct).append("%  (").append(totalPoint).append("/").append(totalMax).append(")");
         return sb.toString().trim();
     }
 
     private String handleChance(String name) {
         if (name.isEmpty()) return "캐릭터 이름을 입력해주세요.\n예) /가능성 캐릭명";
         int percent = java.util.concurrent.ThreadLocalRandom.current().nextInt(0, 101);
-        return "【 가능성 】\n───────────────\n" + name + "  " + percent + "%";
+        return "【 가능성 】\n──────────\n" + name + "  " + percent + "%";
     }
 
     private String handleDistribution(String amountStr) {
@@ -529,7 +529,7 @@ public class BotMessageService {
         long fair8 = price * 7 / 8;
         long sel8  = (long)(price * 0.95 * 7 / 8 * 54 / 55);
 
-        return "【 분배금 】\n───────────────\n" +
+        return "【 분배금 】\n──────────\n" +
                "경매가  " + comma(price) + "G\n\n" +
                "4인 공동분배  " + comma(fair4) + "G\n" +
                "4인 선점가     " + comma(sel4)  + "G\n\n" +
@@ -562,14 +562,14 @@ public class BotMessageService {
             else hidden++;
         }
 
-        StringBuilder sb = new StringBuilder("【 ").append(name).append(" 원정대 】\n───────────────\n");
+        StringBuilder sb = new StringBuilder("【 ").append(name).append(" 원정대 】\n──────────\n");
         if (filtered.isEmpty()) {
             sb.append(minLevel).append(" 이상 캐릭터가 없습니다.");
         } else {
             for (SiblingCharacter c : filtered)
                 sb.append(c.getItemAvgLevel()).append("  ").append(c.getCharacterName())
                   .append("[").append(c.getCharacterClassName()).append("]\n");
-            if (hidden > 0) sb.append("───────────────\n").append(minLevel).append(" 미만 ").append(hidden).append("명 생략");
+            if (hidden > 0) sb.append("──────────\n").append(minLevel).append(" 미만 ").append(hidden).append("명 생략");
         }
         return sb.toString().trim();
     }
@@ -580,7 +580,7 @@ public class BotMessageService {
 
         StringBuilder sb = new StringBuilder("【 ").append(name).append(" 이번주 일정 】\n");
         for (CharacterScheduleItem item : schedules) {
-            sb.append("───────────────\n");
+            sb.append("──────────\n");
             sb.append("◆ ").append(item.getRaidName()).append("  ").append(item.getSchedule()).append("\n");
             sb.append("   · ").append(item.getSelfDisplay()).append("\n");
             if (item.getParticipants() != null)
@@ -653,7 +653,7 @@ public class BotMessageService {
         int dow = LocalDate.now(java.time.ZoneId.of("Asia/Seoul")).getDayOfWeek().getValue() % 7;
         StringBuilder sb = new StringBuilder("【 오늘의 레이드 파티 】 ").append(DAY_FULL[dow]).append("\n");
         for (var party : parties) {
-            sb.append("───────────────\n◆ ").append(party.getRaidName());
+            sb.append("──────────\n◆ ").append(party.getRaidName());
             if (party.getTime() != null) sb.append("  ").append(party.getTime());
             sb.append("\n");
             if (party.getMembers() != null) party.getMembers().forEach(m -> sb.append(m).append("\n"));
@@ -662,7 +662,7 @@ public class BotMessageService {
     }
 
     private String buildHelp(String room) {
-        String SEP = "───────────────\n";
+        String SEP = "──────────\n";
         StringBuilder sb = new StringBuilder();
         sb.append("【 기빵봇 도움말 】\n").append(SEP);
         sb.append("◆ 기본 정보\n");
@@ -696,7 +696,7 @@ public class BotMessageService {
         return sb.toString().trim();
     }
 
-    // ── 유틸리티 ────────────────────────────────────────────────────
+    // ── 유틸리티 ─────────────────────────────────────
 
     private boolean isSupportClass(String className, ArmoryArkPassive ap) {
         if (className == null) return false;
