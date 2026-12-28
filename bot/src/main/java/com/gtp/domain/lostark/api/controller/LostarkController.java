@@ -21,12 +21,6 @@ public class LostarkController {
         return ApiResponse.ok(lostarkService.getCharacter(name));
     }
 
-    // /보석 - 보석 정보
-    @GetMapping("/character/{name}/gems")
-    public ApiResponse<ArmoryGem> getGems(@PathVariable String name) {
-        return ApiResponse.ok(lostarkService.getGems(name));
-    }
-
     // /스킬 - 스킬 정보
     @GetMapping("/character/{name}/skills")
     public ApiResponse<List<SkillItem>> getSkills(@PathVariable String name) {

@@ -14,6 +14,12 @@ public class EngravingEffect {
     @JsonProperty("Description")
     private String description;
 
-    @JsonProperty("Icon")
-    private String icon;
+    @JsonProperty("Grade")
+    private String grade;
+
+    @JsonProperty("Level")
+    private int level;
+
+    @JsonProperty("EnhanceLevel")
+    private int enhanceLevel;
 }

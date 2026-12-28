@@ -13,9 +13,6 @@ public class SkillItem {
     @JsonProperty("Name")
     private String name;
 
-    @JsonProperty("Icon")
-    private String icon;
-
     @JsonProperty("Level")
     private int level;
 
@@ -28,6 +25,9 @@ public class SkillItem {
     @JsonProperty("Tripods")
     private List<SkillTripod> tripods;
 
-    @JsonProperty("Rune")
-    private SkillRune rune;
+    @JsonProperty("DamageGem")
+    private SkillGem damageGem;
+
+    @JsonProperty("HasteGem")
+    private SkillGem hasteGem;
 }

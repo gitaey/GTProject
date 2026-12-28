@@ -6,14 +6,14 @@ import lombok.Getter;
 
 @Getter
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class EngravingSlot {
-
-    @JsonProperty("Slot")
-    private int slot;
+public class ArkPassiveCombatStyle {
 
     @JsonProperty("Name")
     private String name;
 
-    @JsonProperty("Icon")
-    private String icon;
+    @JsonProperty("IsLearned")
+    private boolean isLearned;
+
+    @JsonProperty("Tooltip")
+    private String tooltip;
 }

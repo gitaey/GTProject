@@ -22,9 +22,6 @@ public class ArmoryResponse {
     @JsonProperty("ArmoryEngraving")
     private ArmoryEngraving armoryEngraving;
 
-    @JsonProperty("ArmoryGem")
-    private ArmoryGem armoryGem;
-
     @JsonProperty("Collectibles")
     private List<CollectibleItem> collectibles;
 }

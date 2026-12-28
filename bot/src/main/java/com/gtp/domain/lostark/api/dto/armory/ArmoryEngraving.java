@@ -10,13 +10,6 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ArmoryEngraving {
 
-    @JsonProperty("Engravings")
-    private List<EngravingSlot> engravings;
-
     @JsonProperty("Effects")
     private List<EngravingEffect> effects;
-
-    // 아크패시브 캐릭터의 각인 정보
-    @JsonProperty("ArkPassiveEffects")
-    private List<ArkPassiveEngraving> arkPassiveEffects;
 }

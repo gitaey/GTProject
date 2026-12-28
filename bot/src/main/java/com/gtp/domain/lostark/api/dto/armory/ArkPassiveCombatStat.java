@@ -4,14 +4,13 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 
-import java.util.List;
 @Getter
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class ArmoryGem {
+public class ArkPassiveCombatStat {
 
-    @JsonProperty("Gems")
-    private List<GemItem> gems;
+    @JsonProperty("Name")
+    private String name;
 
-    @JsonProperty("Effects")
-    private GemEffects effects;
+    @JsonProperty("Point")
+    private int point;
 }

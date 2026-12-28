@@ -11,17 +11,13 @@ import com.gtp.domain.bot.room.entity.BotRoomStatus;
 import com.gtp.domain.bot.room.repository.BotRoomRepository;
 import com.gtp.domain.bot.room.service.BotRoomService;
 import com.gtp.domain.lostark.api.dto.armory.*;
-import com.gtp.domain.lostark.api.dto.calendar.CalendarContent;
-import com.gtp.domain.lostark.api.dto.calendar.CalendarRewardEntry;
 import com.gtp.domain.lostark.api.service.LostarkService;
 import com.gtp.domain.lostark.raid.dto.CharacterScheduleItem;
 import com.gtp.domain.lostark.raid.dto.ExpeditionScheduleResponse;
 import com.gtp.domain.lostark.raid.service.GoogleSheetsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -58,14 +54,12 @@ public class BotMessageService {
 
         if (!msg.startsWith("/")) return BotMessageResult.silent();
 
-        // 방 자동 등록/갱신
         if (!room.isEmpty()) {
             try { botRoomService.upsert(room); } catch (Exception e) {
                 log.warn("[BotMessage] 방 upsert 실패: {}", e.getMessage());
             }
         }
 
-        // 방 차단 체크
         if (isBlocked(room)) return BotMessageResult.silent();
 
         try {
@@ -96,18 +90,14 @@ public class BotMessageService {
         if (text.startsWith("/장비 "))        return cmd(room, sender, "/장비",             text.substring(4).trim(),  () -> handleEquipment(text.substring(4).trim()));
         if (text.startsWith("/내실 "))        return cmd(room, sender, "/내실",             text.substring(4).trim(),  () -> handleCollectibles(text.substring(4).trim()));
         if (text.startsWith("/분배금 "))      return cmd(room, sender, "/분배금",           text.substring(5).trim(),  () -> handleDistribution(text.substring(5).trim()));
-        if (text.startsWith("/로펙 "))        return cmd(room, sender, "/로펙",             text.substring(4).trim(),  () -> handleLopec(text.substring(4).trim()));
         if (text.startsWith("/원정대 "))      return cmd(room, sender, "/원정대",           text.substring(5).trim(),  () -> handleSiblings(text.substring(5).trim()));
         if (text.startsWith("/가능성 "))      return cmd(room, sender, "/가능성",           text.substring(5).trim(),  () -> handleChance(text.substring(5).trim()));
-        if (text.equals("/모험섬"))            return cmd(room, sender, "/모험섬",          "",                        () -> handleAdventureIsland());
         if (text.equals("/기빵봇"))           return BotMessageResult.of(buildHelp(room));
         if (text.equals("/오늘파티테스트"))   return cmd(room, sender, "/오늘파티테스트",   "",                        () -> handleTodayPartyTest());
 
-        // 길드 전용 명령어
         boolean isGuildCmd = text.startsWith("/일정 ") || text.startsWith("/일정전체 ")
                 || text.startsWith("/오늘일정 ") || text.equals("/일정새로고침");
         if (isGuildCmd) {
-            // if (!room.equals(GUILD_ROOM)) return BotMessageResult.silent();
             if (text.startsWith("/일정 "))       return cmd(room, sender, "/일정",       text.substring(4).trim(),  () -> handleSchedule(text.substring(4).trim()));
             if (text.startsWith("/일정전체 "))   return cmd(room, sender, "/일정전체",   text.substring(6).trim(),  () -> handleScheduleAll(text.substring(6).trim()));
             if (text.startsWith("/오늘일정 "))   return cmd(room, sender, "/오늘일정",   text.substring(6).trim(),  () -> handleTodaySchedule(text.substring(6).trim()));
@@ -117,7 +107,6 @@ public class BotMessageService {
         return BotMessageResult.silent();
     }
 
-    /** 로스트아크 정기점검 시간대 여부 (매주 수요일 05:00~10:00) */
     private boolean isLostArkMaintenance() {
         LocalDateTime now = LocalDateTime.now(java.time.ZoneId.of("Asia/Seoul"));
         if (now.getDayOfWeek() != DayOfWeek.WEDNESDAY) return false;
@@ -127,7 +116,6 @@ public class BotMessageService {
 
     private static final String MAINTENANCE_MSG = "🔧 로스트아크 정기점검 중입니다.\n(매주 수요일 06:00 ~ 10:00)\n점검 종료 후 다시 시도해주세요!";
 
-    /** 명령어 실행 + 로그 저장 (텍스트 반환) */
     private BotMessageResult cmd(String room, String sender, String command, String args, java.util.concurrent.Callable<String> fn) {
         try {
             String reply = fn.call();
@@ -140,7 +128,6 @@ public class BotMessageService {
         }
     }
 
-    /** 명령어 실행 + 로그 저장 (BotMessageResult 직접 반환) */
     private BotMessageResult cmdResult(String room, String sender, String command, String args, java.util.concurrent.Callable<BotMessageResult> fn) {
         try {
             BotMessageResult result = fn.call();
@@ -174,13 +161,8 @@ public class BotMessageService {
         return BotMessageResult.of(reply, previewUrl);
     }
 
-    private String handleInfo(String name, String room) throws Exception {
-        CharacterInfoResponse info = lostarkService.getCharacterInfo(name);
-        return handleInfo(name, room, info);
-    }
-
     private String handleInfo(String name, String room, CharacterInfoResponse info) throws Exception {
-        ArmoryProfile d  = info.getProfile();
+        ArmoryProfile    d  = info.getProfile();
         if (d == null) return name + " 캐릭터를 찾을 수 없습니다.";
         ArmoryArkPassive ap = info.getArkPassive();
         ArmoryEngraving  en = info.getEngraving();
@@ -196,15 +178,14 @@ public class BotMessageService {
                 }
             }
         }
-        String arkTitle = (ap != null && ap.isArkPassive() && ap.getTitle() != null) ? ap.getTitle() : "";
 
-        // 로펙 점수
-        String lopecScore = fetchLopecScore(name);
+        // 아크패시브 타이틀
+        String arkTitle = (ap != null && ap.getTitle() != null) ? ap.getTitle() : "";
 
-        // 어빌리티 스톤 각인 파싱 + 무기/완갑 강화 단계
+        // 어빌리티 스톤 각인 + 무기/완갑 강화 단계
         Map<String, Integer> stoneEngravings = new HashMap<>();
         String weaponRefine = null;
-        String armorRefine = null;
+        String armorRefine  = null;
         java.util.regex.Pattern refinePattern = java.util.regex.Pattern.compile("\\+(\\d+)");
         try {
             List<EquipmentItem> equipment = lostarkService.getEquipment(name);
@@ -233,6 +214,9 @@ public class BotMessageService {
                 ? ag.getSlots().stream().filter(s -> "고대".equals(s.getGrade())).count()
                 : 0;
 
+        // 로펙 점수
+        String lopecScore = fetchLopecScore(name);
+
         StringBuilder sb = new StringBuilder();
         if (d.getTitle() != null && !d.getTitle().isEmpty()) sb.append("❖ ").append(d.getTitle()).append("\n");
         sb.append("【 ").append(d.getCharacterName()).append(" 】\n");
@@ -255,35 +239,21 @@ public class BotMessageService {
         sb.append("◆ 길드  ").append(guild).append("\n");
         if (!statParts.isEmpty()) sb.append("◆ 특성  ").append(String.join("/", statParts)).append("\n");
 
-        // 각인
-        List<?> engEffects = null;
-        if (en != null) {
-            if (en.getArkPassiveEffects() != null && !en.getArkPassiveEffects().isEmpty())
-                engEffects = en.getArkPassiveEffects();
-            else if (en.getEffects() != null && !en.getEffects().isEmpty())
-                engEffects = en.getEffects();
-        }
-        if (engEffects != null && !engEffects.isEmpty()) {
+        // 각인 (V11: Effects 직접 사용, Level 필드)
+        List<EngravingEffect> engEffects = (en != null && en.getEffects() != null) ? en.getEffects() : List.of();
+        if (!engEffects.isEmpty()) {
             List<String> engParts = new ArrayList<>();
-            for (Object ef : engEffects) {
-                String engName; int level = 0; Integer stoneLv = null;
-                if (ef instanceof ArkPassiveEngraving ape) {
-                    engName = ape.getName(); level = ape.getLevel();
-                } else if (ef instanceof EngravingEffect ee) {
-                    engName = ee.getName() != null ? ee.getName() : "";
-                    int lvIdx = engName.indexOf(" Lv.");
-                    if (lvIdx >= 0) {
-                        try { level = Integer.parseInt(engName.substring(lvIdx + 4).trim()); } catch (Exception ignored) {}
-                        engName = engName.substring(0, lvIdx);
-                    }
-                } else continue;
-                stoneLv = stoneEngravings.get(engName);
+            for (EngravingEffect ee : engEffects) {
+                String engName = ee.getName() != null ? ee.getName() : "";
+                if (engName.isEmpty()) continue;
+                int level = ee.getLevel();
+                Integer stoneLv = stoneEngravings.get(engName);
                 engParts.add(engName.charAt(0) + "(" + level + (stoneLv != null ? "," + stoneLv : "") + ")");
             }
             if (!engParts.isEmpty()) sb.append("◆ 각인  ").append(String.join("", engParts)).append("\n");
         }
 
-        // 아크그리드 (딜러/서폿 분리 표시)
+        // 아크그리드 (딜러/서폿 분리)
         if (ag != null && ag.getEffects() != null && !ag.getEffects().isEmpty()) {
             Set<String> arkGridFilter = isSupportClass(d.getCharacterClassName(), ap)
                     ? Set.of("낙인력", "아군 피해 강화", "아군 공격 강화")
@@ -298,15 +268,16 @@ public class BotMessageService {
             }
         }
 
-        // 아크패시브 포인트
-        if (ap != null && ap.isArkPassive() && ap.getPoints() != null && !ap.getPoints().isEmpty()) {
-            sb.append("───────────────\n");
-            for (ArkPassivePoint pt : ap.getPoints()) {
-                String pad = pt.getName().length() <= 2 ? "     " : "  ";
-                sb.append("◆ ").append(pt.getName()).append(pad).append(pt.getValue());
-                if (pt.getDescription() != null && !pt.getDescription().isEmpty())
-                    sb.append("  (").append(pt.getDescription()).append(")");
-                sb.append("\n");
+        // 아크패시브 Stats (치명/특화/신속 포인트)
+        if (ap != null && ap.getStats() != null && !ap.getStats().isEmpty()) {
+            List<String> pts = new ArrayList<>();
+            for (ArkPassiveCombatStat st : ap.getStats()) {
+                if (st.getPoint() > 0)
+                    pts.add(st.getName() + " " + st.getPoint() + "pt");
+            }
+            if (!pts.isEmpty()) {
+                sb.append("───────────────\n");
+                sb.append("◆ 아크  ").append(String.join("  ", pts)).append("\n");
             }
         }
 
@@ -315,64 +286,55 @@ public class BotMessageService {
 
     private String handleEngraving(String name) throws Exception {
         ArmoryEngraving en = lostarkService.getEngravings(name);
-        List<?> effects = null;
-        if (en.getArkPassiveEffects() != null && !en.getArkPassiveEffects().isEmpty())
-            effects = en.getArkPassiveEffects();
-        else if (en.getEffects() != null && !en.getEffects().isEmpty())
-            effects = en.getEffects();
-        if (effects == null || effects.isEmpty()) return name + "의 각인 정보가 없습니다.";
+        List<EngravingEffect> effects = (en != null && en.getEffects() != null) ? en.getEffects() : List.of();
+        if (effects.isEmpty()) return name + "의 각인 정보가 없습니다.";
 
         StringBuilder sb = new StringBuilder("【 ").append(name).append(" 각인 】\n───────────────\n");
-        for (Object ef : effects) {
-            if (ef instanceof ArkPassiveEngraving ape) {
-                // ArkPassiveEngraving: Name + Level 분리됨
-                sb.append("◆ ").append(ape.getName()).append(" Lv.").append(ape.getLevel()).append("\n");
-            } else if (ef instanceof EngravingEffect ee) {
-                // EngravingEffect: Name에 "마나흐름 Lv.3" 형태로 포함됨
-                sb.append("◆ ").append(ee.getName()).append("\n");
-            }
+        for (EngravingEffect ee : effects) {
+            sb.append("◆ ").append(ee.getName()).append(" Lv.").append(ee.getLevel());
+            if (ee.getEnhanceLevel() > 0) sb.append(" (강화+").append(ee.getEnhanceLevel()).append(")");
+            sb.append("\n");
         }
         return sb.toString().trim();
     }
 
     private String handleArkPassive(String name) throws Exception {
         ArmoryArkPassive d = lostarkService.getArkPassive(name);
-        if (d == null || !d.isArkPassive()) return name + "의 아크패시브가 해금되지 않았습니다.";
+        if (d == null || d.getTitle() == null) return name + "의 아크패시브 정보가 없습니다.";
 
         StringBuilder sb = new StringBuilder("【 ").append(name).append(" 아크패시브 】\n");
-        if (d.getTitle() != null) sb.append("  ").append(d.getTitle()).append("\n");
+        sb.append("  ").append(d.getTitle()).append("\n");
         sb.append("───────────────\n");
 
-        if (d.getPoints() != null && !d.getPoints().isEmpty()) {
+        // 전투 특성 포인트
+        if (d.getStats() != null && !d.getStats().isEmpty()) {
             List<String> pts = new ArrayList<>();
-            for (ArkPassivePoint pt : d.getPoints()) {
-                String s = pt.getName() + " " + pt.getValue();
-                if (pt.getDescription() != null) s += " (" + pt.getDescription() + ")";
-                pts.add(s);
+            for (ArkPassiveCombatStat st : d.getStats()) {
+                if (st.getPoint() > 0)
+                    pts.add(st.getName() + " " + st.getPoint() + "pt");
             }
-            sb.append("✦ ").append(String.join("\n✦ ", pts)).append("\n───────────────\n");
+            if (!pts.isEmpty()) {
+                sb.append("✦ ").append(String.join("  ", pts)).append("\n");
+                sb.append("───────────────\n");
+            }
         }
 
-        if (d.getEffects() != null) {
-            Map<String, List<String>> catMap = new LinkedHashMap<>();
-            for (ArkPassiveEffect ef : d.getEffects()) {
-                catMap.computeIfAbsent(ef.getName(), k -> new ArrayList<>())
-                      .add(stripHtml(ef.getDescription()));
-            }
-            Map<String, String> icons = Map.of("깨달음","🔵","진화","🟡","도약","🟢");
-            for (Map.Entry<String, List<String>> e : catMap.entrySet()) {
-                sb.append(icons.getOrDefault(e.getKey(), "▸")).append(" [").append(e.getKey()).append("]\n");
-                for (String desc : e.getValue()) sb.append("   · ").append(desc).append("\n");
+        // 전투 스타일 (IsLearned=true인 것만)
+        if (d.getStyles() != null) {
+            for (ArkPassiveCombatStyle style : d.getStyles()) {
+                if (style.isLearned())
+                    sb.append("▸ ").append(style.getName()).append("\n");
             }
         }
+
         return sb.toString().trim();
     }
 
     private String handleArkGrid(String name) throws Exception {
         ArmoryArkGrid d = lostarkService.getArkGrid(name);
         if (d == null) return name + "의 아크그리드 정보가 없습니다.";
-        List<ArkGridSlot> slots   = d.getSlots()   != null ? d.getSlots()   : List.of();
-        List<ArkGridEffect> effs  = d.getEffects() != null ? d.getEffects() : List.of();
+        List<ArkGridSlot> slots  = d.getSlots()   != null ? d.getSlots()   : List.of();
+        List<ArkGridEffect> effs = d.getEffects() != null ? d.getEffects() : List.of();
         if (slots.isEmpty() && effs.isEmpty()) return name + "의 아크그리드 정보가 없습니다.";
 
         StringBuilder sb = new StringBuilder("【 ").append(name).append(" 아크그리드 】\n───────────────\n");
@@ -391,38 +353,22 @@ public class BotMessageService {
     }
 
     private String handleGems(String name) throws Exception {
-        ArmoryGem data = lostarkService.getGems(name);
-        List<GemItem> gems = data.getGems() != null ? data.getGems() : List.of();
-        List<GemEffect> effects = (data.getEffects() != null && data.getEffects().getSkills() != null)
-                ? data.getEffects().getSkills() : List.of();
-        if (gems.isEmpty()) return name + "의 보석 정보가 없습니다.";
-
-        List<String> jak = new ArrayList<>(), geop = new ArrayList<>(), etc = new ArrayList<>();
-        for (GemItem g : gems) {
-            GemEffect eff = effects.stream().filter(e -> e.getGemSlot() == g.getSlot()).findFirst().orElse(null);
-            String skillName = eff != null && eff.getName() != null ? eff.getName() : "";
-            String desc = (eff != null && eff.getDescription() != null && !eff.getDescription().isEmpty())
-                    ? eff.getDescription().get(0) : "";
-
-            String gemName = g.getName();
-            int bonIdx = gemName.indexOf("의 보석");
-            if (bonIdx >= 0) gemName = gemName.substring(0, bonIdx);
-
-            if (gemName.contains("광휘")) {
-                if (desc.contains("재사용 대기시간")) gemName = gemName.replace("광휘", "작열");
-                else if (desc.contains("피해") || desc.contains("지원 효과")) gemName = gemName.replace("광휘", "겁화");
+        List<SkillItem> skills = lostarkService.getSkills(name);
+        List<String> geop = new ArrayList<>(), jak = new ArrayList<>();
+        for (SkillItem s : skills) {
+            if (s.getDamageGem() != null && s.getDamageGem().getLevel() != null) {
+                String lv = s.getDamageGem().getLevel();
+                geop.add("[" + s.getName() + "] " + lv);
             }
-
-            String line = (skillName.isEmpty() ? "" : "[" + skillName + "]") + gemName;
-            if (gemName.contains("작열")) jak.add(line);
-            else if (gemName.contains("겁화")) geop.add(line);
-            else etc.add(line);
+            if (s.getHasteGem() != null && s.getHasteGem().getLevel() != null) {
+                String lv = s.getHasteGem().getLevel();
+                jak.add("[" + s.getName() + "] " + lv);
+            }
         }
-
+        if (geop.isEmpty() && jak.isEmpty()) return name + "의 보석 정보가 없습니다.";
         StringBuilder sb = new StringBuilder("【 ").append(name).append(" 보석 】");
-        appendGemGroup(sb, "겁화", geop);
-        appendGemGroup(sb, "작열", jak);
-        appendGemGroup(sb, "기타", etc);
+        appendGemGroup(sb, "겁화(피해)", geop);
+        appendGemGroup(sb, "작열(쿨감)", jak);
         return sb.toString().trim();
     }
 
@@ -440,9 +386,12 @@ public class BotMessageService {
 
         StringBuilder sb = new StringBuilder("【 ").append(name).append(" 스킬 】\n───────────────\n");
         for (SkillItem s : active) {
-            String runeStr = (s.getRune() != null && s.getRune().getName() != null)
-                    ? "  [" + s.getRune().getName() + "]" : "";
-            sb.append("▸ ").append(s.getName()).append("  Lv.").append(s.getLevel()).append(runeStr).append("\n");
+            StringBuilder extras = new StringBuilder();
+            if (s.getDamageGem() != null && s.getDamageGem().getLevel() != null)
+                extras.append("  [겁").append(s.getDamageGem().getLevel().replace("Lv.", "")).append("]");
+            if (s.getHasteGem() != null && s.getHasteGem().getLevel() != null)
+                extras.append("  [작").append(s.getHasteGem().getLevel().replace("Lv.", "")).append("]");
+            sb.append("▸ ").append(s.getName()).append("  Lv.").append(s.getLevel()).append(extras).append("\n");
             if (s.getTripods() != null) {
                 Map<Integer, Integer> tierMap = new HashMap<>();
                 for (SkillTripod t : s.getTripods()) {
@@ -460,7 +409,6 @@ public class BotMessageService {
         if (skillCode != null && !skillCode.isBlank()) {
             sb.append("───────────────\n스킬코드: ").append(skillCode);
         }
-
         return sb.toString().trim();
     }
 
@@ -528,7 +476,6 @@ public class BotMessageService {
         return sb.toString().trim();
     }
 
-    /** 재미용: 캐릭터 이름에 대한 0~100% 랜덤 "가능성" (호출할 때마다 새로 뽑는다) */
     private String handleChance(String name) {
         if (name.isEmpty()) return "캐릭터 이름을 입력해주세요.\n예) /가능성 캐릭명";
         int percent = java.util.concurrent.ThreadLocalRandom.current().nextInt(0, 101);
@@ -552,12 +499,6 @@ public class BotMessageService {
                "4인 선점가     " + comma(sel4)  + "G\n\n" +
                "8인 공동분배  " + comma(fair8) + "G\n" +
                "8인 선점가     " + comma(sel8)  + "G";
-    }
-
-    private String handleLopec(String name) throws Exception {
-        String score = fetchLopecScore(name);
-        if (score == null) return name + "의 로펙 정보를 찾을 수 없습니다.";
-        return "【 " + name + " 로펙 】\n───────────────\n달성 최고 점수  " + score;
     }
 
     private String handleSiblings(String args) throws Exception {
@@ -632,7 +573,7 @@ public class BotMessageService {
         ExpeditionScheduleResponse data = googleSheetsService.getExpeditionSchedule(name);
         if (data == null) return name + "의 원정대를 찾을 수 없습니다.";
 
-        int dow = LocalDate.now(java.time.ZoneId.of("Asia/Seoul")).getDayOfWeek().getValue() % 7; // 0=일, 1=월, ..., 6=토
+        int dow = LocalDate.now(java.time.ZoneId.of("Asia/Seoul")).getDayOfWeek().getValue() % 7;
         String todayChar = DAY_CHARS[dow];
         String todayFull = DAY_FULL[dow];
 
@@ -684,78 +625,38 @@ public class BotMessageService {
         return sb.toString().trim();
     }
 
-    private String handleAdventureIsland() throws Exception {
-        List<CalendarContent> islands = lostarkService.getAdventureIslands();
-        if (islands.isEmpty()) return "오늘의 모험섬 정보가 없습니다.";
-
-        StringBuilder sb = new StringBuilder("【 오늘의 모험섬 】\n───────────────\n");
-        for (CalendarContent island : islands) {
-            String reward = pickKeyReward(island);
-            sb.append(island.getContentsName());
-            if (reward != null) sb.append("  [").append(reward).append("]");
-            sb.append("\n");
-        }
-        return sb.toString().trim();
-    }
-
-    /** 골드 → 카드 → 실링 우선순위로 핵심 보상 하나 반환. 없으면 null. */
-    private String pickKeyReward(CalendarContent island) {
-        if (island.getRewardItems() == null) return null;
-        String today = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Seoul")).toString();
-        List<String> names = island.getRewardItems().stream()
-                .filter(r -> r.getItems() != null)
-                .flatMap(r -> r.getItems().stream())
-                .filter(e -> e.getName() != null && isTodayReward(e, today))
-                .map(CalendarRewardEntry::getName)
-                .toList();
-        if (names.stream().anyMatch(n -> n.equals("골드"))) return "골드";
-        if (names.stream().anyMatch(n -> n.contains("카드 팩"))) return "카드";
-        if (names.stream().anyMatch(n -> n.contains("대양의 주화"))) return "주화";
-        if (names.stream().anyMatch(n -> n.equals("실링"))) return "실링";
-        return null;
-    }
-
-    /** StartTimes가 null(항상)이거나 오늘 날짜를 포함하면 오늘 보상 */
-    private boolean isTodayReward(CalendarRewardEntry entry, String today) {
-        if (entry.getStartTimes() == null || entry.getStartTimes().isEmpty()) return true;
-        return entry.getStartTimes().stream().anyMatch(t -> t.startsWith(today));
-    }
-
     private String buildHelp(String room) {
-        StringBuilder sb = new StringBuilder("""
-                【 기빵봇 도움말 】
-                ───────────────
-                ◆ 기본 정보
-                  /정보 캐릭명
-                  /각인 캐릭명
-                  /원정대 캐릭명
-                  /스킬 캐릭명
-                  /내실 캐릭명
-                  /로펙 캐릭명
-                ───────────────
-                ◆ 장비
-                  /장비 캐릭명
-                  /악세 캐릭명
-                  /팔찌 캐릭명
-                  /보석 캐릭명
-                ───────────────
-                ◆ 아크
-                  /아크패시브 캐릭명
-                  /아크그리드 캐릭명
-                """);
+        String SEP = "───────────────\n";
+        StringBuilder sb = new StringBuilder();
+        sb.append("【 기빵봇 도움말 】\n").append(SEP);
+        sb.append("◆ 기본 정보\n");
+        sb.append("  /정보 캐릭명\n");
+        sb.append("  /각인 캐릭명\n");
+        sb.append("  /원정대 캐릭명\n");
+        sb.append("  /스킬 캐릭명\n");
+        sb.append("  /내실 캐릭명\n");
+        sb.append(SEP);
+        sb.append("◆ 장비\n");
+        sb.append("  /장비 캐릭명\n");
+        sb.append("  /악세 캐릭명\n");
+        sb.append("  /팔찌 캐릭명\n");
+        sb.append("  /보석 캐릭명\n");
+        sb.append(SEP);
+        sb.append("◆ 아크\n");
+        sb.append("  /아크패시브 캐릭명\n");
+        sb.append("  /아크그리드 캐릭명\n");
         if (GUILD_ROOM.equals(room)) {
-            sb.append("""
-                    ───────────────
-                    ◆ 길드
-                      /일정 캐릭명
-                      /일정전체 캐릭명
-                      /오늘일정 캐릭명
-                      /일정새로고침
-                    """);
+            sb.append(SEP);
+            sb.append("◆ 길드\n");
+            sb.append("  /일정 캐릭명\n");
+            sb.append("  /일정전체 캐릭명\n");
+            sb.append("  /오늘일정 캐릭명\n");
+            sb.append("  /일정새로고침\n");
         }
-        sb.append("───────────────\n◆ 게임 정보\n  /모험섬");
-        sb.append("\n───────────────\n◆ 경매\n  /분배금 금액");
-        sb.append("\n───────────────\n◆ 재미\n  /가능성 캐릭명");
+        sb.append(SEP);
+        sb.append("◆ 경매\n  /분배금 금액");
+        sb.append("\n").append(SEP);
+        sb.append("◆ 재미\n  /가능성 캐릭명");
         return sb.toString().trim();
     }
 
@@ -765,19 +666,12 @@ public class BotMessageService {
         if (className == null) return false;
         String title = (ap != null && ap.getTitle() != null) ? ap.getTitle() : "";
         return switch (className) {
-            case "바드"      -> title.contains("절실한 구원");   // 진실된 용맹 = 딜러
-            case "도화가"    -> title.contains("만개");           // 회귀 = 딜러
-            case "홀리나이트"-> title.contains("축복의 오라");    // 심판자 = 딜러
-            case "발키리"    -> title.contains("해방자");         // 빛의기사 = 딜러
+            case "바드"      -> title.contains("절실한 구원");
+            case "도화가"    -> title.contains("만개");
+            case "홀리나이트"-> title.contains("축복의 오라");
+            case "발키리"    -> title.contains("해방자");
             default          -> false;
         };
-    }
-
-    private RestTemplate lopecRestTemplate() {
-        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(3_000);
-        factory.setReadTimeout(5_000);
-        return new RestTemplate(factory);
     }
 
     private String fetchLopecScore(String name) {

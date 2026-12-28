@@ -3,7 +3,6 @@ package com.gtp.domain.lostark.api.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gtp.domain.lostark.api.dto.armory.*;
-import com.gtp.domain.lostark.api.dto.calendar.CalendarContent;
 import com.gtp.global.exception.CustomException;
 import com.gtp.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
@@ -38,7 +37,6 @@ public class LostarkService {
 
     private static final String BASE_URL = "https://developer-lostark.game.onstove.com";
 
-    // 연결 5초, 읽기 8초 타임아웃 설정
     private RestTemplate restTemplate() {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(5_000);
@@ -53,11 +51,9 @@ public class LostarkService {
         return new HttpEntity<>(headers);
     }
 
-    // !캐릭터 - 기본 프로필
     public ArmoryProfile getCharacter(String name) {
-        RestTemplate restTemplate = restTemplate();
         try {
-            ResponseEntity<ArmoryProfile> response = restTemplate.exchange(
+            ResponseEntity<ArmoryProfile> response = restTemplate().exchange(
                 BASE_URL + "/armories/characters/" + name + "/profiles",
                 HttpMethod.GET, authEntity(), ArmoryProfile.class
             );
@@ -68,26 +64,9 @@ public class LostarkService {
         }
     }
 
-    // !보석 - 보석 정보
-    public ArmoryGem getGems(String name) {
-        RestTemplate restTemplate = restTemplate();
-        try {
-            ResponseEntity<ArmoryGem> response = restTemplate.exchange(
-                BASE_URL + "/armories/characters/" + name + "/gems",
-                HttpMethod.GET, authEntity(), ArmoryGem.class
-            );
-            return response.getBody();
-        } catch (Exception e) {
-            log.error("LostArk 보석 조회 오류: {}", e.getMessage());
-            throw new CustomException(ErrorCode.LOSTARK_API_ERROR);
-        }
-    }
-
-    // !스킬 - 스킬 정보
     public List<SkillItem> getSkills(String name) {
-        RestTemplate restTemplate = restTemplate();
         try {
-            ResponseEntity<List<SkillItem>> response = restTemplate.exchange(
+            ResponseEntity<List<SkillItem>> response = restTemplate().exchange(
                 BASE_URL + "/armories/characters/" + name + "/combat-skills",
                 HttpMethod.GET, authEntity(), new ParameterizedTypeReference<List<SkillItem>>() {}
             );
@@ -98,11 +77,9 @@ public class LostarkService {
         }
     }
 
-    // !악세 - 장비 전체 (악세는 봇에서 필터링)
     public List<EquipmentItem> getEquipment(String name) {
-        RestTemplate restTemplate = restTemplate();
         try {
-            ResponseEntity<List<EquipmentItem>> response = restTemplate.exchange(
+            ResponseEntity<List<EquipmentItem>> response = restTemplate().exchange(
                 BASE_URL + "/armories/characters/" + name + "/equipment",
                 HttpMethod.GET, authEntity(), new ParameterizedTypeReference<List<EquipmentItem>>() {}
             );
@@ -113,11 +90,9 @@ public class LostarkService {
         }
     }
 
-    // !내실 - 내실 수집품
     public List<CollectibleItem> getCollectibles(String name) {
-        RestTemplate restTemplate = restTemplate();
         try {
-            ResponseEntity<List<CollectibleItem>> response = restTemplate.exchange(
+            ResponseEntity<List<CollectibleItem>> response = restTemplate().exchange(
                 BASE_URL + "/armories/characters/" + name + "/collectibles",
                 HttpMethod.GET, authEntity(), new ParameterizedTypeReference<List<CollectibleItem>>() {}
             );
@@ -128,11 +103,9 @@ public class LostarkService {
         }
     }
 
-    // !원정대 - 원정대 캐릭터 목록
     public List<SiblingCharacter> getSiblings(String name) {
-        RestTemplate restTemplate = restTemplate();
         try {
-            ResponseEntity<List<SiblingCharacter>> response = restTemplate.exchange(
+            ResponseEntity<List<SiblingCharacter>> response = restTemplate().exchange(
                 BASE_URL + "/characters/" + name + "/siblings",
                 HttpMethod.GET, authEntity(), new ParameterizedTypeReference<List<SiblingCharacter>>() {}
             );
@@ -143,11 +116,9 @@ public class LostarkService {
         }
     }
 
-    // !각인 - 각인 정보
     public ArmoryEngraving getEngravings(String name) {
-        RestTemplate restTemplate = restTemplate();
         try {
-            ResponseEntity<ArmoryEngraving> response = restTemplate.exchange(
+            ResponseEntity<ArmoryEngraving> response = restTemplate().exchange(
                 BASE_URL + "/armories/characters/" + name + "/engravings",
                 HttpMethod.GET, authEntity(), ArmoryEngraving.class
             );
@@ -158,11 +129,9 @@ public class LostarkService {
         }
     }
 
-    // !아크패시브 - 아크 패시브 노드
     public ArmoryArkPassive getArkPassive(String name) {
-        RestTemplate restTemplate = restTemplate();
         try {
-            ResponseEntity<ArmoryArkPassive> response = restTemplate.exchange(
+            ResponseEntity<ArmoryArkPassive> response = restTemplate().exchange(
                 BASE_URL + "/armories/characters/" + name + "/arkpassive",
                 HttpMethod.GET, authEntity(), ArmoryArkPassive.class
             );
@@ -173,11 +142,9 @@ public class LostarkService {
         }
     }
 
-    // !아크그리드 - 아크 그리드
     public ArmoryArkGrid getArkGrid(String name) {
-        RestTemplate restTemplate = restTemplate();
         try {
-            ResponseEntity<ArmoryArkGrid> response = restTemplate.exchange(
+            ResponseEntity<ArmoryArkGrid> response = restTemplate().exchange(
                 BASE_URL + "/armories/characters/" + name + "/arkgrid",
                 HttpMethod.GET, authEntity(), ArmoryArkGrid.class
             );
@@ -188,7 +155,6 @@ public class LostarkService {
         }
     }
 
-    // /스킬 - 공식 사이트 크롤링으로 스킬코드 조회
     public String getSkillCode(String name) {
         try {
             String encodedName = URLEncoder.encode(name, StandardCharsets.UTF_8);
@@ -205,8 +171,8 @@ public class LostarkService {
             String html = getResponse.body();
 
             String memberNo = extractScriptVar(html, "_memberNo");
-            String worldNo = extractScriptVar(html, "_worldNo");
-            String pcId = extractScriptVar(html, "_pcId");
+            String worldNo  = extractScriptVar(html, "_worldNo");
+            String pcId     = extractScriptVar(html, "_pcId");
 
             if (memberNo == null || worldNo == null || pcId == null) {
                 log.warn("스킬코드 변수 추출 실패 - name={}", name);
@@ -240,34 +206,6 @@ public class LostarkService {
         }
     }
 
-    // /모험섬 - 오늘의 모험섬 목록
-    public List<CalendarContent> getAdventureIslands() {
-        RestTemplate restTemplate = restTemplate();
-        try {
-            ResponseEntity<List<CalendarContent>> response = restTemplate.exchange(
-                BASE_URL + "/gamecontents/calendar",
-                HttpMethod.GET, authEntity(), new ParameterizedTypeReference<List<CalendarContent>>() {}
-            );
-            List<CalendarContent> all = response.getBody() != null ? response.getBody() : new ArrayList<>();
-            String today = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Seoul")).toString();
-            return all.stream()
-                    .filter(c -> "모험 섬".equals(c.getCategoryName()))
-                    .filter(c -> c.getStartTimes() != null &&
-                                 c.getStartTimes().stream().anyMatch(t -> t.startsWith(today)))
-                    .toList();
-        } catch (Exception e) {
-            log.error("LostArk 모험섬 조회 오류: {}", e.getMessage());
-            throw new CustomException(ErrorCode.LOSTARK_API_ERROR);
-        }
-    }
-
-    private String extractScriptVar(String html, String varName) {
-        Pattern p = Pattern.compile("var\\s+" + Pattern.quote(varName) + "\\s*=\\s*['\"]([^'\"]+)['\"]");
-        Matcher m = p.matcher(html);
-        return m.find() ? m.group(1) : null;
-    }
-
-    // /정보 통합 조회 (프로필 + 아크패시브 + 각인 + 아크그리드) - 병렬 호출
     public CharacterInfoResponse getCharacterInfo(String name) {
         long total = System.currentTimeMillis();
 
@@ -327,5 +265,11 @@ public class LostarkService {
             engravingFuture.join(),
             arkGridFuture.join()
         );
+    }
+
+    private String extractScriptVar(String html, String varName) {
+        Pattern p = Pattern.compile("var\\s+" + Pattern.quote(varName) + "\\s*=\\s*['\"]([^'\"]+)['\"]");
+        Matcher m = p.matcher(html);
+        return m.find() ? m.group(1) : null;
     }
 }

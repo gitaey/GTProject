@@ -4,24 +4,16 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 
-import java.util.List;
-
 @Getter
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class GemEffect {
-
-    @JsonProperty("GemSlot")
-    private int gemSlot;
+public class SkillGem {
 
     @JsonProperty("Name")
     private String name;
 
-    @JsonProperty("Description")
-    private List<String> description;
+    @JsonProperty("Level")
+    private String level; // "Lv.10" 형태
 
-    @JsonProperty("Option")
-    private String option;
-
-    @JsonProperty("Icon")
-    private String icon;
+    @JsonProperty("Grade")
+    private String grade;
 }
