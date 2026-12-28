@@ -187,8 +187,12 @@ public class BotMessageService {
         String weaponRefine = null;
         String armorRefine  = null;
         java.util.regex.Pattern refinePattern = java.util.regex.Pattern.compile("\\+(\\d+)");
+        Map<String, double[]> refineSum = new java.util.LinkedHashMap<>();
+        Map<String, double[]> manaSum   = new java.util.LinkedHashMap<>();
         try {
             List<EquipmentItem> equipment = lostarkService.getEquipment(name);
+            Set<String> mainEquipTypes = Set.of("무기", "투구", "상의", "하의", "장갑", "견갑");
+            Set<String> accTypes = Set.of("목걸이", "귀걸이", "반지");
             for (EquipmentItem item : equipment) {
                 String type = item.getType();
                 if (type == null) continue;
@@ -204,6 +208,14 @@ public class BotMessageService {
                     if (m.find()) {
                         String grade = item.getGrade() != null ? "(" + item.getGrade() + ")" : "";
                         armorRefine = grade + "+" + m.group(1);
+                    }
+                }
+                if (item.getTooltip() != null) {
+                    if (mainEquipTypes.contains(type)) {
+                        accumulateTooltipSums(item.getTooltip(), "[연마]", refineSum);
+                        accumulateTooltipSums(item.getTooltip(), "마력 주입 효과", manaSum);
+                    } else if (accTypes.contains(type)) {
+                        accumulateTooltipSums(item.getTooltip(), "마력 주입 효과", manaSum);
                     }
                 }
             }
@@ -239,18 +251,46 @@ public class BotMessageService {
         sb.append("◆ 길드  ").append(guild).append("\n");
         if (!statParts.isEmpty()) sb.append("◆ 특성  ").append(String.join("/", statParts)).append("\n");
 
-        // 각인 (V11: Effects 직접 사용, Level 필드)
+        // 각인 (풀 이름 + 레벨 + 강화단계)
         List<EngravingEffect> engEffects = (en != null && en.getEffects() != null) ? en.getEffects() : List.of();
         if (!engEffects.isEmpty()) {
-            List<String> engParts = new ArrayList<>();
+            sb.append("◆ 각인\n");
             for (EngravingEffect ee : engEffects) {
                 String engName = ee.getName() != null ? ee.getName() : "";
                 if (engName.isEmpty()) continue;
                 int level = ee.getLevel();
+                int enhance = ee.getEnhanceLevel();
                 Integer stoneLv = stoneEngravings.get(engName);
-                engParts.add(engName.charAt(0) + "(" + level + (stoneLv != null ? "," + stoneLv : "") + ")");
+                sb.append("   ").append(engName).append(" Lv.").append(level);
+                if (enhance > 0) sb.append("(강화+").append(enhance).append(")");
+                if (stoneLv != null) sb.append("[스톤").append(stoneLv).append("]");
+                sb.append("\n");
             }
-            if (!engParts.isEmpty()) sb.append("◆ 각인  ").append(String.join("", engParts)).append("\n");
+        }
+
+        // 연마 합산
+        if (!refineSum.isEmpty()) {
+            sb.append("───────────────\n【 연마 】\n");
+            for (var entry : refineSum.entrySet()) {
+                String key = entry.getKey();
+                double val = entry.getValue()[0];
+                boolean isPct = key.endsWith("%");
+                String dispName = isPct ? key.substring(0, key.length() - 1) : key;
+                String dispVal  = isPct ? formatPct(val) : "+" + (long) val;
+                sb.append("◆ ").append(dispName).append(" ").append(dispVal).append("\n");
+            }
+        }
+        // 마력주입 합산
+        if (!manaSum.isEmpty()) {
+            sb.append("【 마력주입 】\n");
+            for (var entry : manaSum.entrySet()) {
+                String key = entry.getKey();
+                double val = entry.getValue()[0];
+                boolean isPct = key.endsWith("%");
+                String dispName = isPct ? key.substring(0, key.length() - 1) : key;
+                String dispVal  = isPct ? formatPct(val) : "+" + (long) val;
+                sb.append("◆ ").append(dispName).append(" ").append(dispVal).append("\n");
+            }
         }
 
         // 아크그리드 (딜러/서폿 분리)
@@ -268,17 +308,16 @@ public class BotMessageService {
             }
         }
 
-        // 아크패시브 Stats (치명/특화/신속 포인트)
+        // 아크패시브 Stats — 한 줄 요약 (치(15)특(16)신(1)기(0))
         if (ap != null && ap.getStats() != null && !ap.getStats().isEmpty()) {
-            List<String> pts = new ArrayList<>();
+            StringBuilder aptLine = new StringBuilder();
             for (ArkPassiveCombatStat st : ap.getStats()) {
-                if (st.getPoint() > 0)
-                    pts.add(st.getName() + " " + st.getPoint() + "pt");
+                String n = st.getName();
+                if (n == null || n.isEmpty()) continue;
+                aptLine.append(n.charAt(0)).append("(").append(st.getPoint()).append(")");
             }
-            if (!pts.isEmpty()) {
-                sb.append("───────────────\n【 아크패시브 】\n");
-                for (String pt : pts) sb.append("◆ ").append(pt).append("\n");
-            }
+            if (aptLine.length() > 0)
+                sb.append("───────────────\n【 아크패시브 】").append(aptLine).append("\n");
         }
 
         return sb.toString().trim();
@@ -723,6 +762,40 @@ public class BotMessageService {
             }
         }
         return result;
+    }
+
+    private void accumulateTooltipSums(String tooltip, String labelKeyword, Map<String, double[]> sums) {
+        try {
+            JsonNode root = objectMapper.readTree(tooltip);
+            java.util.regex.Pattern valPat = java.util.regex.Pattern.compile("([\\d.]+)(%?)\\s*$");
+            for (JsonNode el : root) {
+                if (!"ItemPartBox".equals(getStr(el, "type"))) continue;
+                JsonNode val = el.path("value");
+                String label = stripHtml(getStr(val, "Element_000"));
+                if (!label.contains(labelKeyword)) continue;
+                String content = getStr(val, "Element_001");
+                for (String raw : content.split("(?i)<BR>")) {
+                    String text = stripHtml(raw).trim();
+                    if (text.isEmpty()) continue;
+                    java.util.regex.Matcher m = valPat.matcher(text);
+                    if (!m.find()) continue;
+                    double num = Double.parseDouble(m.group(1));
+                    boolean isPct = !m.group(2).isEmpty();
+                    String effName = text.substring(0, m.start()).replaceAll("[+\\-\\s]+$", "").trim();
+                    if (effName.isEmpty()) continue;
+                    String key = effName + (isPct ? "%" : "");
+                    sums.computeIfAbsent(key, k -> new double[]{0.0});
+                    sums.get(key)[0] += num;
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private String formatPct(double val) {
+        if (val == Math.floor(val)) return "+" + (long) val + "%";
+        String s = String.format("+%.2f%%", val);
+        // 불필요한 trailing zero 제거 (1.60% → +1.60%, 0.40% → +0.40%)
+        return s;
     }
 
     private String parseTooltipEffect(String tooltip, String labelKeyword) throws Exception {
