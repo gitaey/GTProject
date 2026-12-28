@@ -276,8 +276,8 @@ public class BotMessageService {
                     pts.add(st.getName() + " " + st.getPoint() + "pt");
             }
             if (!pts.isEmpty()) {
-                sb.append("───────────────\n");
-                sb.append("◆ 아크  ").append(String.join("  ", pts)).append("\n");
+                sb.append("───────────────\n【 아크패시브 】\n");
+                for (String pt : pts) sb.append("◆ ").append(pt).append("\n");
             }
         }
 
