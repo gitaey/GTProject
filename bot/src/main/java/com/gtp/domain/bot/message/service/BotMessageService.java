@@ -192,7 +192,7 @@ public class BotMessageService {
         try {
             List<EquipmentItem> equipment = lostarkService.getEquipment(name);
             Set<String> mainEquipTypes = Set.of("무기", "투구", "상의", "하의", "장갑", "견갑");
-            Set<String> accTypes = Set.of("목걸이", "귀걸이", "반지");
+            Set<String> accTypes = Set.of("목걸이", "귀걸이", "반지", "팔찌", "성물", "인장");
             for (EquipmentItem item : equipment) {
                 String type = item.getType();
                 if (type == null) continue;
