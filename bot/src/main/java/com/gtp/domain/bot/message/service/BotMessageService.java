@@ -251,21 +251,18 @@ public class BotMessageService {
         sb.append("◆ 길드  ").append(guild).append("\n");
         if (!statParts.isEmpty()) sb.append("◆ 특성  ").append(String.join("/", statParts)).append("\n");
 
-        // 각인 (풀 이름 + 레벨 + 강화단계)
+        // 각인 — 첫 글자+레벨(강화) 한 줄 요약: 원(4,7)아(4,7)슈(4)...
         List<EngravingEffect> engEffects = (en != null && en.getEffects() != null) ? en.getEffects() : List.of();
         if (!engEffects.isEmpty()) {
-            sb.append("◆ 각인\n");
+            List<String> engParts = new ArrayList<>();
             for (EngravingEffect ee : engEffects) {
                 String engName = ee.getName() != null ? ee.getName() : "";
                 if (engName.isEmpty()) continue;
-                int level = ee.getLevel();
                 int enhance = ee.getEnhanceLevel();
-                Integer stoneLv = stoneEngravings.get(engName);
-                sb.append("   ").append(engName).append(" Lv.").append(level);
-                if (enhance > 0) sb.append("(강화+").append(enhance).append(")");
-                if (stoneLv != null) sb.append("[스톤").append(stoneLv).append("]");
-                sb.append("\n");
+                String part = engName.charAt(0) + "(" + ee.getLevel() + (enhance > 0 ? "," + enhance : "") + ")";
+                engParts.add(part);
             }
+            if (!engParts.isEmpty()) sb.append("◆ 각인  ").append(String.join("", engParts)).append("\n");
         }
 
         // 연마 합산
@@ -282,7 +279,7 @@ public class BotMessageService {
         }
         // 마력주입 합산
         if (!manaSum.isEmpty()) {
-            sb.append("【 마력주입 】\n");
+            sb.append("───────────────\n【 마력주입 】\n");
             for (var entry : manaSum.entrySet()) {
                 String key = entry.getKey();
                 double val = entry.getValue()[0];
@@ -317,7 +314,7 @@ public class BotMessageService {
                 aptLine.append(n.charAt(0)).append("(").append(st.getPoint()).append(")");
             }
             if (aptLine.length() > 0)
-                sb.append("───────────────\n【 아크패시브 】").append(aptLine).append("\n");
+                sb.append("───────────────\n【 아크패시브 】\n◆ ").append(aptLine).append("\n");
         }
 
         return sb.toString().trim();
