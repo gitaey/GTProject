@@ -40,6 +40,14 @@ public class BotMessageService {
 
     private static final String GUILD_ROOM = "이쁜말";
     private static final Set<String> MANA_EXCLUDE = Set.of("최대 마나", "마법 방어력", "물리 방어력");
+    private static final Set<String> REFINE_EXCLUDE = Set.of("최대 마나", "최대 생명력", "무력화 피해");
+    private static final List<String> ACCESSORY_ORDER = List.of("성물", "인장", "목걸이", "귀걸이", "반지", "팔찌");
+    private static final java.util.regex.Pattern PHASE_PATTERN = java.util.regex.Pattern.compile("위상\\s*(\\d+)단계");
+    private static final Map<String, String> SHORT_NAMES = Map.ofEntries(
+            Map.entry("목걸이", "목걸"), Map.entry("귀걸이", "귀걸"), Map.entry("허리띠", "허리"),
+            Map.entry("기본 공격력", "공"), Map.entry("무기 공격력", "무공"),
+            Map.entry("극대화", "극"), Map.entry("숙련도", "숙"), Map.entry("힘 / 민첩 / 지능", "힘"),
+            Map.entry("스킬 위력", "위력"), Map.entry("스킬 피해", "피해"));
 
     private static final String[] DAY_CHARS   = {"일","월","화","수","목","금","토"};
     private static final String[] DAY_FULL    = {"일요일","월요일","화요일","수요일","목요일","금요일","토요일"};
@@ -267,13 +275,12 @@ public class BotMessageService {
         }
 
         // 연마 합산
-        Set<String> refineExclude = Set.of("최대 마나", "최대 생명력", "무력화 피해");
         if (!refineSum.isEmpty()) {
             sb.append("──────────\n【 연마 】\n");
             for (var entry : refineSum.entrySet()) {
                 String key = entry.getKey();
                 String dispName = key.endsWith("%") ? key.substring(0, key.length() - 1) : key;
-                if (refineExclude.contains(dispName.trim())) continue;
+                if (REFINE_EXCLUDE.contains(dispName.trim())) continue;
                 double val = entry.getValue()[0];
                 boolean isPct = key.endsWith("%");
                 String dispVal  = isPct ? formatPct(val) : "+" + (long) val;
@@ -488,18 +495,11 @@ public class BotMessageService {
         List<EquipmentItem> items = lostarkService.getEquipment(name);
         if (items.isEmpty()) return name + "의 장비 정보가 없습니다.";
 
-        List<String> weaponOrder = List.of("무기", "완갑");
-        List<String> armorOrder  = List.of("투구", "상의", "하의", "장갑", "견갑", "허리띠");
-        List<String> accOrder    = List.of("성물", "인장", "목걸이", "귀걸이", "반지", "팔찌");
-        Map<String, List<EquipmentItem>> byType = new java.util.LinkedHashMap<>();
-        for (EquipmentItem item : items)
-            if (item.getType() != null) byType.computeIfAbsent(item.getType(), k -> new ArrayList<>()).add(item);
-
         StringBuilder sb = new StringBuilder("【 ").append(name).append(" 연마 】\n──────────\n");
-        for (String type : weaponOrder) appendRefineGroup(sb, byType.getOrDefault(type, List.of()));
-        for (String type : armorOrder)  appendRefineGroup(sb, byType.getOrDefault(type, List.of()));
+        for (String type : List.of("무기", "완갑", "투구", "상의", "하의", "장갑", "견갑", "허리띠"))
+            appendCompactLines(sb, items, type, false);
         sb.append("──────────\n");
-        for (String type : accOrder)    appendRefineGroup(sb, byType.getOrDefault(type, List.of()));
+        for (String type : ACCESSORY_ORDER) appendCompactLines(sb, items, type, false);
         return sb.toString().trim();
     }
 
@@ -507,56 +507,33 @@ public class BotMessageService {
         List<EquipmentItem> items = lostarkService.getEquipment(name);
         if (items.isEmpty()) return name + "의 장비 정보가 없습니다.";
 
-        List<String> manaOrder = List.of("성물", "인장", "목걸이", "귀걸이", "반지", "팔찌");
-        Map<String, List<EquipmentItem>> byType = new java.util.LinkedHashMap<>();
-        for (EquipmentItem item : items)
-            if (item.getType() != null) byType.computeIfAbsent(item.getType(), k -> new ArrayList<>()).add(item);
-
         StringBuilder sb = new StringBuilder("【 ").append(name).append(" 마력주입 】\n──────────\n");
-        for (String type : manaOrder) {
-            for (EquipmentItem item : byType.getOrDefault(type, List.of())) {
-                sb.append("[").append(type).append("] ").append(item.getName());
-                if (item.getGrade() != null) sb.append(" [").append(item.getGrade()).append("]");
-                sb.append("\n");
-                appendItemEffects(sb, item, false, true);
-            }
-        }
+        for (String type : ACCESSORY_ORDER) appendCompactLines(sb, items, type, true);
         return sb.toString().trim();
     }
 
-    private void appendRefineGroup(StringBuilder sb, List<EquipmentItem> items) {
+    // 카톡에서 줄바꿈이 생기지 않도록 장비 하나를 짧은 한 줄로 만든다
+    private void appendCompactLines(StringBuilder sb, List<EquipmentItem> items, String type, boolean mana) {
         for (EquipmentItem item : items) {
-            sb.append("[").append(item.getType()).append("] ").append(item.getName());
-            if (item.getGrade() != null) sb.append(" [").append(item.getGrade()).append("]");
-            sb.append("\n");
-            appendItemEffects(sb, item, true, false);
-        }
-    }
+            if (!type.equals(item.getType()) || item.getTooltip() == null) continue;
+            Map<String, double[]> sums = new java.util.LinkedHashMap<>();
+            accumulateTooltipSums(item.getTooltip(), mana ? "마력 주입 효과" : "[연마]", sums);
 
-    private void appendItemEffects(StringBuilder sb, EquipmentItem item, boolean includeRefine, boolean includeMana) {
-        if (item.getTooltip() == null) return;
-        try {
-            JsonNode root = objectMapper.readTree(item.getTooltip());
-            java.util.regex.Pattern valPat = java.util.regex.Pattern.compile("([\\d.]+)(%?)\\s*$");
-            for (JsonNode el : root) {
-                if (!"ItemPartBox".equals(getStr(el, "type"))) continue;
-                JsonNode val = el.path("value");
-                String label = stripHtml(getStr(val, "Element_000"));
-                boolean isRefine = label.contains("[연마]");
-                boolean isMana   = label.contains("마력 주입 효과");
-                if ((!includeRefine || !isRefine) && (!includeMana || !isMana)) continue;
-                String prefix = isRefine ? "  연마 " : "  마력 ";
-                String content = getStr(val, "Element_001");
-                Set<String> excludeKeywords = Set.of("최대 마나", "최대 생명력", "무력화 피해");
-                for (String raw : content.split("(?i)<BR>")) {
-                    String text = stripHtml(raw).trim();
-                    if (text.isEmpty()) continue;
-                    if (isRefine && excludeKeywords.stream().anyMatch(text::contains)) continue;
-                    if (isMana && MANA_EXCLUDE.stream().anyMatch(text::contains)) continue;
-                    sb.append(prefix).append(text).append("\n");
-                }
+            sb.append(SHORT_NAMES.getOrDefault(type, type));
+            if (mana) {
+                java.util.regex.Matcher m = PHASE_PATTERN.matcher(stripHtml(item.getTooltip()));
+                if (m.find()) sb.append("(").append(m.group(1)).append(")");
             }
-        } catch (Exception ignored) {}
+            for (var entry : sums.entrySet()) {
+                String key = entry.getKey();
+                String effName = key.endsWith("%") ? key.substring(0, key.length() - 1) : key;
+                if ((mana ? MANA_EXCLUDE : REFINE_EXCLUDE).contains(effName)) continue;
+                double val = entry.getValue()[0];
+                sb.append(" ").append(SHORT_NAMES.getOrDefault(effName, effName))
+                  .append(val == Math.floor(val) ? String.valueOf((long) val) : String.format("%.2f", val));
+            }
+            sb.append("\n");
+        }
     }
 
     private String handleCollectibles(String name) throws Exception {
