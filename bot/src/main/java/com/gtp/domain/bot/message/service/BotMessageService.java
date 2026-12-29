@@ -191,7 +191,7 @@ public class BotMessageService {
         Map<String, double[]> manaSum   = new java.util.LinkedHashMap<>();
         try {
             List<EquipmentItem> equipment = lostarkService.getEquipment(name);
-            Set<String> mainEquipTypes = Set.of("무기", "투구", "상의", "하의", "장갑", "견갑");
+            Set<String> mainEquipTypes = Set.of("무기", "투구", "상의", "하의", "장갑", "견갑", "완갑", "허리띠");
             Set<String> accTypes = Set.of("목걸이", "귀걸이", "반지", "팔찌", "성물", "인장");
             for (EquipmentItem item : equipment) {
                 String type = item.getType();
