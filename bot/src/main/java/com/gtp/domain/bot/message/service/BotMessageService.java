@@ -266,13 +266,15 @@ public class BotMessageService {
         }
 
         // 연마 합산
+        Set<String> refineExclude = Set.of("최대 마나", "최대 생명력", "무력화 피해");
         if (!refineSum.isEmpty()) {
             sb.append("──────────\n【 연마 】\n");
             for (var entry : refineSum.entrySet()) {
                 String key = entry.getKey();
+                String dispName = key.endsWith("%") ? key.substring(0, key.length() - 1) : key;
+                if (refineExclude.contains(dispName.trim())) continue;
                 double val = entry.getValue()[0];
                 boolean isPct = key.endsWith("%");
-                String dispName = isPct ? key.substring(0, key.length() - 1) : key;
                 String dispVal  = isPct ? formatPct(val) : "+" + (long) val;
                 sb.append("◆ ").append(dispName).append(" ").append(dispVal).append("\n");
             }
@@ -543,9 +545,11 @@ public class BotMessageService {
                 if ((!includeRefine || !isRefine) && (!includeMana || !isMana)) continue;
                 String prefix = isRefine ? "  연마 " : "  마력 ";
                 String content = getStr(val, "Element_001");
+                Set<String> excludeKeywords = Set.of("최대 마나", "최대 생명력", "무력화 피해");
                 for (String raw : content.split("(?i)<BR>")) {
                     String text = stripHtml(raw).trim();
                     if (text.isEmpty()) continue;
+                    if (isRefine && excludeKeywords.stream().anyMatch(text::contains)) continue;
                     sb.append(prefix).append(text).append("\n");
                 }
             }
