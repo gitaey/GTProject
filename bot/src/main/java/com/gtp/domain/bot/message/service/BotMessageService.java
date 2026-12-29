@@ -508,6 +508,7 @@ public class BotMessageService {
                 if (m.find()) sb.append("(").append(m.group(1)).append(")");
             }
             sb.append("\n  ");
+            int lineStart = sb.length();
             for (var entry : sums.entrySet()) {
                 String key = entry.getKey();
                 String effName = key.endsWith("%") ? key.substring(0, key.length() - 1) : key;
@@ -516,6 +517,7 @@ public class BotMessageService {
                 sb.append(" ").append(SHORT_NAMES.getOrDefault(effName, effName))
                   .append(val == Math.floor(val) ? String.valueOf((long) val) : String.format("%.2f", val));
             }
+            if (sb.length() == lineStart) sb.append(" 효과 없음");
             sb.append("\n");
         }
     }
