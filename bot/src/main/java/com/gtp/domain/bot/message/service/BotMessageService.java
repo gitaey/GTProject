@@ -39,6 +39,7 @@ public class BotMessageService {
     private final ObjectMapper objectMapper;
 
     private static final String GUILD_ROOM = "이쁜말";
+    private static final Set<String> MANA_EXCLUDE = Set.of("최대 마나", "마법 방어력", "물리 방어력");
 
     private static final String[] DAY_CHARS   = {"일","월","화","수","목","금","토"};
     private static final String[] DAY_FULL    = {"일요일","월요일","화요일","수요일","목요일","금요일","토요일"};
@@ -287,6 +288,7 @@ public class BotMessageService {
                 double val = entry.getValue()[0];
                 boolean isPct = key.endsWith("%");
                 String dispName = isPct ? key.substring(0, key.length() - 1) : key;
+                if (MANA_EXCLUDE.contains(dispName.trim())) continue;
                 String dispVal  = isPct ? formatPct(val) : "+" + (long) val;
                 sb.append("◆ ").append(dispName).append(" ").append(dispVal).append("\n");
             }
@@ -550,6 +552,7 @@ public class BotMessageService {
                     String text = stripHtml(raw).trim();
                     if (text.isEmpty()) continue;
                     if (isRefine && excludeKeywords.stream().anyMatch(text::contains)) continue;
+                    if (isMana && MANA_EXCLUDE.stream().anyMatch(text::contains)) continue;
                     sb.append(prefix).append(text).append("\n");
                 }
             }
