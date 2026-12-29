@@ -44,7 +44,6 @@ public class BotMessageService {
     private static final List<String> ACCESSORY_ORDER = List.of("성물", "인장", "목걸이", "귀걸이", "반지", "팔찌");
     private static final java.util.regex.Pattern PHASE_PATTERN = java.util.regex.Pattern.compile("위상\\s*(\\d+)단계");
     private static final Map<String, String> SHORT_NAMES = Map.ofEntries(
-            Map.entry("목걸이", "목걸"), Map.entry("귀걸이", "귀걸"), Map.entry("허리띠", "허리"),
             Map.entry("기본 공격력", "공"), Map.entry("무기 공격력", "무공"),
             Map.entry("극대화", "극"), Map.entry("숙련도", "숙"), Map.entry("힘 / 민첩 / 지능", "힘"),
             Map.entry("스킬 위력", "위력"), Map.entry("스킬 피해", "피해"));
@@ -96,7 +95,6 @@ public class BotMessageService {
         if (text.startsWith("/스킬 "))        return cmd(room, sender, "/스킬",             text.substring(4).trim(),  () -> handleSkills(text.substring(4).trim()));
         if (text.startsWith("/연마 "))        return cmd(room, sender, "/연마",             text.substring(4).trim(),  () -> handleRefine(text.substring(4).trim()));
         if (text.startsWith("/마력 "))        return cmd(room, sender, "/마력",             text.substring(4).trim(),  () -> handleMana(text.substring(4).trim()));
-        if (text.startsWith("/팔찌 "))        return cmd(room, sender, "/팔찌",             text.substring(4).trim(),  () -> handleBracelet(text.substring(4).trim()));
         if (text.startsWith("/내실 "))        return cmd(room, sender, "/내실",             text.substring(4).trim(),  () -> handleCollectibles(text.substring(4).trim()));
         if (text.startsWith("/분배금 "))      return cmd(room, sender, "/분배금",           text.substring(5).trim(),  () -> handleDistribution(text.substring(5).trim()));
         if (text.startsWith("/원정대 "))      return cmd(room, sender, "/원정대",           text.substring(5).trim(),  () -> handleSiblings(text.substring(5).trim()));
@@ -476,21 +474,6 @@ public class BotMessageService {
         return sb.toString().trim();
     }
 
-    private String handleBracelet(String name) throws Exception {
-        List<EquipmentItem> items = lostarkService.getEquipment(name);
-        EquipmentItem bracelet = items.stream()
-                .filter(i -> i.getType() != null && i.getType().contains("팔찌"))
-                .findFirst().orElse(null);
-        if (bracelet == null) return name + "의 팔찌 정보가 없습니다.";
-
-        StringBuilder sb = new StringBuilder("【 ").append(name).append(" 팔찌 】\n──────────\n");
-        sb.append("◆ ").append(bracelet.getName()).append("\n");
-        if (bracelet.getTooltip() != null) {
-            try { sb.append(parseBraceletEffect(bracelet.getTooltip())); } catch (Exception ignored) {}
-        }
-        return sb.toString().trim();
-    }
-
     private String handleRefine(String name) throws Exception {
         List<EquipmentItem> items = lostarkService.getEquipment(name);
         if (items.isEmpty()) return name + "의 장비 정보가 없습니다.";
@@ -512,18 +495,19 @@ public class BotMessageService {
         return sb.toString().trim();
     }
 
-    // 카톡에서 줄바꿈이 생기지 않도록 장비 하나를 짧은 한 줄로 만든다
+    // 카톡에서 줄바꿈이 생기지 않도록 부위 한 줄 + 옵션 한 줄로 만든다
     private void appendCompactLines(StringBuilder sb, List<EquipmentItem> items, String type, boolean mana) {
         for (EquipmentItem item : items) {
             if (!type.equals(item.getType()) || item.getTooltip() == null) continue;
             Map<String, double[]> sums = new java.util.LinkedHashMap<>();
             accumulateTooltipSums(item.getTooltip(), mana ? "마력 주입 효과" : "[연마]", sums);
 
-            sb.append(SHORT_NAMES.getOrDefault(type, type));
+            sb.append("◆ ").append(type);
             if (mana) {
                 java.util.regex.Matcher m = PHASE_PATTERN.matcher(stripHtml(item.getTooltip()));
                 if (m.find()) sb.append("(").append(m.group(1)).append(")");
             }
+            sb.append("\n  ");
             for (var entry : sums.entrySet()) {
                 String key = entry.getKey();
                 String effName = key.endsWith("%") ? key.substring(0, key.length() - 1) : key;
@@ -717,7 +701,6 @@ public class BotMessageService {
         sb.append("◆ 장비\n");
         sb.append("  /연마 캐릭명\n");
         sb.append("  /마력 캐릭명\n");
-        sb.append("  /팔찌 캐릭명\n");
         sb.append("  /보석 캐릭명\n");
         sb.append(SEP);
         sb.append("◆ 아크\n");
@@ -854,37 +837,6 @@ public class BotMessageService {
                 String text = stripHtml(part).trim();
                 if (!text.isEmpty()) sb.append("   · ").append(accGrade(part)).append(text).append("\n");
             }
-        }
-        return sb.toString();
-    }
-
-    private String parseBraceletEffect(String tooltip) throws Exception {
-        StringBuilder sb = new StringBuilder();
-        JsonNode root = objectMapper.readTree(tooltip);
-        for (JsonNode el : root) {
-            if (!"ItemPartBox".equals(getStr(el, "type"))) continue;
-            JsonNode val = el.path("value");
-            String label = stripHtml(getStr(val, "Element_000"));
-            if (!label.contains("팔찌 효과")) continue;
-            String content = getStr(val, "Element_001");
-            String[] rawParts = content.split("(?i)<BR>");
-            List<Map.Entry<String, String>> options = new ArrayList<>();
-            String cur = "", curRaw = "";
-            for (String part : rawParts) {
-                if (part.trim().isEmpty()) continue;
-                if (part.trim().toLowerCase().startsWith("<img")) {
-                    if (!cur.isEmpty()) options.add(Map.entry(cur, curRaw));
-                    cur = stripHtml(part).trim(); curRaw = part;
-                } else {
-                    String cont = stripHtml(part).trim();
-                    if (!cont.isEmpty()) cur += (cur.isEmpty() ? "" : " ") + cont;
-                    curRaw += part;
-                }
-            }
-            if (!cur.isEmpty()) options.add(Map.entry(cur, curRaw));
-            for (var opt : options)
-                if (!opt.getKey().isEmpty())
-                    sb.append("   · ").append(accGrade(opt.getValue())).append(opt.getKey()).append("\n");
         }
         return sb.toString();
     }

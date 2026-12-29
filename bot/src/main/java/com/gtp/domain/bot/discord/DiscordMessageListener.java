@@ -81,7 +81,6 @@ public class DiscordMessageListener extends ListenerAdapter {
             case "/스킬"                             -> new Color(0xE74C3C);
             case "/연마"                             -> new Color(0xE67E22);
             case "/마력"                             -> new Color(0x9B59B6);
-            case "/팔찌"                             -> new Color(0x1ABC9C);
             case "/내실"                             -> new Color(0xE91E63);
             case "/아크패시브"                       -> new Color(0x00BCD4);
             case "/아크그리드"                       -> new Color(0x3498DB);

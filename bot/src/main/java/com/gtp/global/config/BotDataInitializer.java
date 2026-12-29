@@ -57,8 +57,6 @@ public class BotDataInitializer implements CommandLineRunner {
                                 "/장비 [캐릭명]",                            true),
             cmd("/악세",        "목걸이/귀걸이/반지 연마 효과",
                                 "/악세 [캐릭명]",                            true),
-            cmd("/팔찌",        "팔찌 옵션 상세",
-                                "/팔찌 [캐릭명]",                            true),
             cmd("/보석",        "겁화/작열 보석 및 적용 스킬",
                                 "/보석 [캐릭명]",                            true),
             // ── 경매 ──
