@@ -85,9 +85,9 @@ public class BotMessageService {
         if (text.startsWith("/아크그리드 "))  return cmd(room, sender, "/아크그리드",       text.substring(7).trim(),  () -> handleArkGrid(text.substring(7).trim()));
         if (text.startsWith("/보석 "))        return cmd(room, sender, "/보석",             text.substring(4).trim(),  () -> handleGems(text.substring(4).trim()));
         if (text.startsWith("/스킬 "))        return cmd(room, sender, "/스킬",             text.substring(4).trim(),  () -> handleSkills(text.substring(4).trim()));
-        if (text.startsWith("/악세 "))        return cmd(room, sender, "/악세",             text.substring(4).trim(),  () -> handleAccessory(text.substring(4).trim()));
+        if (text.startsWith("/연마 "))        return cmd(room, sender, "/연마",             text.substring(4).trim(),  () -> handleRefine(text.substring(4).trim()));
+        if (text.startsWith("/마력 "))        return cmd(room, sender, "/마력",             text.substring(4).trim(),  () -> handleMana(text.substring(4).trim()));
         if (text.startsWith("/팔찌 "))        return cmd(room, sender, "/팔찌",             text.substring(4).trim(),  () -> handleBracelet(text.substring(4).trim()));
-        if (text.startsWith("/장비 "))        return cmd(room, sender, "/장비",             text.substring(4).trim(),  () -> handleEquipment(text.substring(4).trim()));
         if (text.startsWith("/내실 "))        return cmd(room, sender, "/내실",             text.substring(4).trim(),  () -> handleCollectibles(text.substring(4).trim()));
         if (text.startsWith("/분배금 "))      return cmd(room, sender, "/분배금",           text.substring(5).trim(),  () -> handleDistribution(text.substring(5).trim()));
         if (text.startsWith("/원정대 "))      return cmd(room, sender, "/원정대",           text.substring(5).trim(),  () -> handleSiblings(text.substring(5).trim()));
@@ -480,18 +480,76 @@ public class BotMessageService {
         return sb.toString().trim();
     }
 
-    private String handleEquipment(String name) throws Exception {
+    private String handleRefine(String name) throws Exception {
         List<EquipmentItem> items = lostarkService.getEquipment(name);
-        List<EquipmentItem> equip = items.stream()
-                .filter(i -> i.getType() != null && NON_EQUIP_TYPES.stream().noneMatch(t -> i.getType().contains(t)))
-                .toList();
-        if (equip.isEmpty()) return name + "의 장비 정보가 없습니다.";
+        if (items.isEmpty()) return name + "의 장비 정보가 없습니다.";
 
-        StringBuilder sb = new StringBuilder("【 ").append(name).append(" 장비 】\n──────────\n");
-        for (EquipmentItem item : equip)
-            sb.append("◆ [").append(item.getType()).append("] ").append(item.getName())
-              .append("  [").append(item.getGrade()).append("]\n");
+        List<String> weaponOrder = List.of("무기", "완갑");
+        List<String> armorOrder  = List.of("투구", "상의", "하의", "장갑", "견갑", "허리띠");
+        List<String> accOrder    = List.of("성물", "인장", "목걸이", "귀걸이", "반지", "팔찌");
+        Map<String, List<EquipmentItem>> byType = new java.util.LinkedHashMap<>();
+        for (EquipmentItem item : items)
+            if (item.getType() != null) byType.computeIfAbsent(item.getType(), k -> new ArrayList<>()).add(item);
+
+        StringBuilder sb = new StringBuilder("【 ").append(name).append(" 연마 】\n──────────\n");
+        for (String type : weaponOrder) appendRefineGroup(sb, byType.getOrDefault(type, List.of()));
+        for (String type : armorOrder)  appendRefineGroup(sb, byType.getOrDefault(type, List.of()));
+        sb.append("──────────\n");
+        for (String type : accOrder)    appendRefineGroup(sb, byType.getOrDefault(type, List.of()));
         return sb.toString().trim();
+    }
+
+    private String handleMana(String name) throws Exception {
+        List<EquipmentItem> items = lostarkService.getEquipment(name);
+        if (items.isEmpty()) return name + "의 장비 정보가 없습니다.";
+
+        List<String> manaOrder = List.of("성물", "인장", "목걸이", "귀걸이", "반지", "팔찌");
+        Map<String, List<EquipmentItem>> byType = new java.util.LinkedHashMap<>();
+        for (EquipmentItem item : items)
+            if (item.getType() != null) byType.computeIfAbsent(item.getType(), k -> new ArrayList<>()).add(item);
+
+        StringBuilder sb = new StringBuilder("【 ").append(name).append(" 마력주입 】\n──────────\n");
+        for (String type : manaOrder) {
+            for (EquipmentItem item : byType.getOrDefault(type, List.of())) {
+                sb.append("[").append(type).append("] ").append(item.getName());
+                if (item.getGrade() != null) sb.append(" [").append(item.getGrade()).append("]");
+                sb.append("\n");
+                appendItemEffects(sb, item, false, true);
+            }
+        }
+        return sb.toString().trim();
+    }
+
+    private void appendRefineGroup(StringBuilder sb, List<EquipmentItem> items) {
+        for (EquipmentItem item : items) {
+            sb.append("[").append(item.getType()).append("] ").append(item.getName());
+            if (item.getGrade() != null) sb.append(" [").append(item.getGrade()).append("]");
+            sb.append("\n");
+            appendItemEffects(sb, item, true, false);
+        }
+    }
+
+    private void appendItemEffects(StringBuilder sb, EquipmentItem item, boolean includeRefine, boolean includeMana) {
+        if (item.getTooltip() == null) return;
+        try {
+            JsonNode root = objectMapper.readTree(item.getTooltip());
+            java.util.regex.Pattern valPat = java.util.regex.Pattern.compile("([\\d.]+)(%?)\\s*$");
+            for (JsonNode el : root) {
+                if (!"ItemPartBox".equals(getStr(el, "type"))) continue;
+                JsonNode val = el.path("value");
+                String label = stripHtml(getStr(val, "Element_000"));
+                boolean isRefine = label.contains("[연마]");
+                boolean isMana   = label.contains("마력 주입 효과");
+                if ((!includeRefine || !isRefine) && (!includeMana || !isMana)) continue;
+                String prefix = isRefine ? "  연마 " : "  마력 ";
+                String content = getStr(val, "Element_001");
+                for (String raw : content.split("(?i)<BR>")) {
+                    String text = stripHtml(raw).trim();
+                    if (text.isEmpty()) continue;
+                    sb.append(prefix).append(text).append("\n");
+                }
+            }
+        } catch (Exception ignored) {}
     }
 
     private String handleCollectibles(String name) throws Exception {
@@ -673,8 +731,8 @@ public class BotMessageService {
         sb.append("  /내실 캐릭명\n");
         sb.append(SEP);
         sb.append("◆ 장비\n");
-        sb.append("  /장비 캐릭명\n");
-        sb.append("  /악세 캐릭명\n");
+        sb.append("  /연마 캐릭명\n");
+        sb.append("  /마력 캐릭명\n");
         sb.append("  /팔찌 캐릭명\n");
         sb.append("  /보석 캐릭명\n");
         sb.append(SEP);
